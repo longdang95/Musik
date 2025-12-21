@@ -41,6 +41,10 @@ final class ExploreViewModel {
             loadingState = .loaded
             let sectionCount = sections.count
             logger.info("Explore content loaded: \(sectionCount) sections")
+        } catch is CancellationError {
+            // Task was cancelled (e.g., user navigated away) — reset to idle so it can retry
+            logger.debug("Explore load cancelled")
+            loadingState = .idle
         } catch {
             logger.error("Failed to load explore: \(error.localizedDescription)")
             loadingState = .error(error.localizedDescription)
