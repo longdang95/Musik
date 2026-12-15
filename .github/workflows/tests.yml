@@ -11,7 +11,7 @@ on:
       - "**.swift"
       - "Package.swift"
       - "Info.plist"
-      - "Kaset.entitlements"
+      - "Musik.entitlements"
       - "Sources/**"
       - "Scripts/**"
       - "Tests/**"
@@ -22,7 +22,7 @@ on:
       - "**.swift"
       - "Package.swift"
       - "Info.plist"
-      - "Kaset.entitlements"
+      - "Musik.entitlements"
       - "Sources/**"
       - "Scripts/**"
       - "Tests/**"
@@ -80,9 +80,9 @@ jobs:
       - name: Run unit tests
         run: |
           if [ "${{ matrix.os }}" = "macos-26" ]; then
-            swift test -q --skip KasetUITests --no-parallel
+            swift test -q --skip MusikUITests --no-parallel
           else
-            swift test -q --skip KasetUITests --disable-xctest --no-parallel
+            swift test -q --skip MusikUITests --disable-xctest --no-parallel
           fi
 
   compile_main_assets:
@@ -117,7 +117,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .build/prebuilt-assets
-          xcrun actool Sources/Kaset/Resources/AppIcon.icon Sources/Kaset/Resources/Assets.xcassets \
+          xcrun actool Sources/Musik/Resources/AppIcon.icon Sources/Musik/Resources/Assets.xcassets \
             --compile .build/prebuilt-assets \
             --notices --warnings --errors \
             --output-partial-info-plist .build/AppIconPartialInfo.plist \
@@ -193,24 +193,24 @@ jobs:
 
       - name: Build app bundle for UI tests
         env:
-          KASET_SIGNING: adhoc
-          KASET_PREBUILT_ASSETS_DIR: ${{ matrix.os == 'macos-15' && '.build/prebuilt-assets' || '' }}
+          MUSIK_SIGNING: adhoc
+          MUSIK_PREBUILT_ASSETS_DIR: ${{ matrix.os == 'macos-15' && '.build/prebuilt-assets' || '' }}
         run: Scripts/build-app.sh debug
 
       - name: Verify packaged app
-        run: Scripts/verify-release-app.sh --bundle-id com.sertacozercan.Kaset.debug .build/app/Kaset.app
+        run: Scripts/verify-release-app.sh --bundle-id com.longdang95.Musik.debug .build/app/Musik.app
 
       - name: Install app for UI tests
         run: |
-          sudo cp -R .build/app/Kaset.app /Applications/Kaset.app
-          /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister -f /Applications/Kaset.app
+          sudo cp -R .build/app/Musik.app /Applications/Musik.app
+          /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister -f /Applications/Musik.app
 
       - name: Run UI tests
         run: |
           set -o pipefail
           xcodebuild \
-            -project KasetUITests.xcodeproj \
-            -scheme KasetUITests \
+            -project MusikUITests.xcodeproj \
+            -scheme MusikUITests \
             -destination 'platform=macOS' \
             -derivedDataPath ./build \
             CODE_SIGN_IDENTITY="-" \

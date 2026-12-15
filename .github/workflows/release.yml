@@ -59,7 +59,7 @@ jobs:
         run: rm -rf ~/Library/Caches/org.swift.swiftpm/artifacts
 
       - name: Run unit tests
-        run: swift test -q --skip KasetUITests --no-parallel
+        run: swift test -q --skip MusikUITests --no-parallel
 
       - name: Determine version from tag
         id: version
@@ -126,7 +126,7 @@ jobs:
             exit 0
           fi
 
-          KEYCHAIN_PATH="$RUNNER_TEMP/kaset-signing.keychain-db"
+          KEYCHAIN_PATH="$RUNNER_TEMP/musik-signing.keychain-db"
           CERT_PATH="$RUNNER_TEMP/cert.p12"
 
           if ! printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$CERT_PATH"; then
@@ -174,7 +174,7 @@ jobs:
 
       - name: Build release app
         env:
-          KASET_SIGNING: ${{ steps.import_cert.outputs.signing_mode }}
+          MUSIK_SIGNING: ${{ steps.import_cert.outputs.signing_mode }}
           APP_IDENTITY: ${{ steps.import_cert.outputs.identity }}
           ARCHES: "arm64 x86_64"
         run: |
@@ -188,7 +188,7 @@ jobs:
           if [ "${{ steps.import_cert.outputs.signing_mode }}" = "developer-id" ]; then
             VERIFY_ARGS+=(--require-developer-id)
           fi
-          Scripts/verify-release-app.sh "${VERIFY_ARGS[@]}" .build/app/Kaset.app
+          Scripts/verify-release-app.sh "${VERIFY_ARGS[@]}" .build/app/Musik.app
 
       - name: Cache Homebrew
         id: cache-homebrew
@@ -204,15 +204,15 @@ jobs:
 
       - name: Create DMG
         run: |
-          APP_PATH=".build/app/Kaset.app"
+          APP_PATH=".build/app/Musik.app"
 
           if [ ! -d "$APP_PATH" ]; then
-            echo "Error: Could not find Kaset.app"
+            echo "Error: Could not find Musik.app"
             exit 1
           fi
 
           echo "Found app at: $APP_PATH"
-          rm -f kaset.dmg || true
+          rm -f musik.dmg || true
 
           PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP_PATH/Contents/Info.plist")
           EXPECTED_VERSION="${{ steps.version.outputs.version }}"
@@ -223,8 +223,8 @@ jobs:
             exit 1
           fi
 
-          if [ -f "$APP_PATH/Contents/MacOS/Kaset" ]; then
-            ARCHS=$(lipo -archs "$APP_PATH/Contents/MacOS/Kaset" 2>/dev/null || echo "unknown")
+          if [ -f "$APP_PATH/Contents/MacOS/Musik" ]; then
+            ARCHS=$(lipo -archs "$APP_PATH/Contents/MacOS/Musik" 2>/dev/null || echo "unknown")
           else
             ARCHS="unknown"
           fi
@@ -235,15 +235,15 @@ jobs:
           fi
 
           create-dmg \
-            --volname "Kaset" \
+            --volname "Musik" \
             --window-pos 200 120 \
             --window-size 660 400 \
             --icon-size 100 \
-            --icon "Kaset.app" 180 190 \
+            --icon "Musik.app" 180 190 \
             --app-drop-link 480 190 \
-            --hide-extension "Kaset.app" \
+            --hide-extension "Musik.app" \
             --no-internet-enable \
-            kaset.dmg \
+            musik.dmg \
             "$APP_PATH"
 
       - name: Determine artifact name
@@ -263,12 +263,12 @@ jobs:
 
           {
             echo "tag=$TAG"
-            echo "filename=kaset-$TAG.dmg"
-            echo "chrome_extension=open-in-kaset-chrome-$TAG.zip"
+            echo "filename=musik-$TAG.dmg"
+            echo "chrome_extension=open-in-musik-chrome-$TAG.zip"
           } >> "$GITHUB_OUTPUT"
 
       - name: Rename DMG
-        run: mv kaset.dmg "${{ steps.artifact.outputs.filename }}"
+        run: mv musik.dmg "${{ steps.artifact.outputs.filename }}"
 
       - name: Package Chrome extension
         run: Scripts/package-chrome-extension.sh "${{ steps.version.outputs.version }}" "${{ steps.artifact.outputs.chrome_extension }}"
@@ -342,7 +342,7 @@ jobs:
             exit 0
           fi
 
-          SPARKLE_KEY_FILE=$(mktemp "$RUNNER_TEMP/kaset-sparkle-key.XXXXXX")
+          SPARKLE_KEY_FILE=$(mktemp "$RUNNER_TEMP/musik-sparkle-key.XXXXXX")
           trap 'rm -f "$SPARKLE_KEY_FILE"' EXIT
           printf '%s' "$SPARKLE_PRIVATE_KEY" > "$SPARKLE_KEY_FILE"
           chmod 600 "$SPARKLE_KEY_FILE"
@@ -436,37 +436,37 @@ jobs:
           cd homebrew-repo
 
           mkdir -p Casks
-          cat > Casks/kaset.rb << EOF
-          cask "kaset" do
+          cat > Casks/musik.rb << EOF
+          cask "musik" do
             version "$VERSION"
             sha256 "${{ steps.sha256.outputs.sha256 }}"
 
-            url "https://github.com/sozercan/kaset/releases/download/v#{version}/kaset-v#{version}.dmg"
-            name "Kaset"
+            url "https://github.com/longdang95/Musik/releases/download/v#{version}/musik-v#{version}.dmg"
+            name "Musik"
             desc "Native YouTube Music client"
-            homepage "https://github.com/sozercan/kaset"
+            homepage "https://github.com/longdang95/Musik"
 
             auto_updates true
             depends_on macos: :sequoia
 
-            app "Kaset.app"
+            app "Musik.app"
 
             postflight_steps do
-              run "/usr/bin/xattr", args: ["-cr", "{{appdir}}/Kaset.app"], sudo: false
+              run "/usr/bin/xattr", args: ["-cr", "{{appdir}}/Musik.app"], sudo: false
             end
 
             zap trash: [
-              "~/Library/Application Support/Kaset",
-              "~/Library/Caches/com.sertacozercan.Kaset",
-              "~/Library/Preferences/com.sertacozercan.Kaset.plist",
-              "~/Library/Saved Application State/com.sertacozercan.Kaset.savedState",
-              "~/Library/WebKit/com.sertacozercan.Kaset",
+              "~/Library/Application Support/Musik",
+              "~/Library/Caches/com.longdang95.Musik",
+              "~/Library/Preferences/com.longdang95.Musik.plist",
+              "~/Library/Saved Application State/com.longdang95.Musik.savedState",
+              "~/Library/WebKit/com.longdang95.Musik",
             ]
           end
           EOF
 
-          git add Casks/kaset.rb
-          git diff --cached --quiet || git commit -m "Update kaset to ${TAG}"
+          git add Casks/musik.rb
+          git diff --cached --quiet || git commit -m "Update musik to ${TAG}"
           git push origin main
 
       - name: Update Appcast
@@ -498,9 +498,9 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
               <channel>
-                  <title>Kaset Updates</title>
+                  <title>Musik Updates</title>
                   <link>https://github.com/${{ github.repository }}/releases</link>
-                  <description>Most recent updates for Kaset, a native macOS YouTube Music client.</description>
+                  <description>Most recent updates for Musik, a native macOS YouTube Music client.</description>
                   <language>en</language>
 
                   <item>

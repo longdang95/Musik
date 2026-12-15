@@ -7,10 +7,10 @@ on displayResult(commandName, result)
 	end if
 end displayResult
 
-tell application "Kaset"
+tell application "Musik"
 
 	log "========================================="
-	log "Kaset AppleScript Commands Test"
+	log "Musik AppleScript Commands Test"
 	log "========================================="
 	log ""
 

@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Kaset is distributed outside the Mac App Store via GitHub Releases and Homebrew Cask. Users need a reliable way to receive updates without manually downloading new versions. The lack of automatic updates creates friction for users and delays security fixes and feature rollouts.
+Musik is distributed outside the Mac App Store via GitHub Releases and Homebrew Cask. Users need a reliable way to receive updates without manually downloading new versions. The lack of automatic updates creates friction for users and delays security fixes and feature rollouts.
 
 Requirements:
 - **Non-App Store distribution**: App Store's built-in update mechanism is not available
@@ -43,8 +43,8 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
    - Settings UI showing last check date
 
 5. **Sandboxed installer support**
-   - Kaset is sandboxed, so Sparkle's installer launcher XPC service must be enabled
-   - Kaset entitlements must allow Sparkle's installer/status mach lookup services
+   - Musik is sandboxed, so Sparkle's installer launcher XPC service must be enabled
+   - Musik entitlements must allow Sparkle's installer/status mach lookup services
    - CI verifies packaged apps so future releases cannot regress this configuration
 
 6. **Signing tiers**
@@ -56,7 +56,7 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                        KasetApp                              │
+│                        MusikApp                              │
 │  ┌─────────────────┐    ┌────────────────────────────────┐  │
 │  │  UpdaterService │───▶│ SPUStandardUpdaterController   │  │
 │  │  (@Observable)  │    │        (Sparkle)               │  │
@@ -73,7 +73,7 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
               ┌───────────────────────────────┐
               │   GitHub (appcast.xml)        │
               │   https://raw.githubusercontent│
-              │   .com/sozercan/kaset/main/   │
+              │   .com/longdang95/Musik/main/   │
               │   appcast.xml                 │
               └───────────────────────────────┘
 ```
@@ -91,7 +91,7 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
    - Extracts and replaces app bundle
    - Relaunches the app
 
-3. **Manual check** (Kaset → Check for Updates...):
+3. **Manual check** (Musik → Check for Updates...):
    - Same flow but user-initiated
    - Shows "You're up to date" if no update available
 
@@ -138,7 +138,7 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
 
 ```xml
 <key>SUFeedURL</key>
-<string>https://raw.githubusercontent.com/sozercan/kaset/main/appcast.xml</string>
+<string>https://raw.githubusercontent.com/longdang95/Musik/main/appcast.xml</string>
 
 <key>SUPublicEDKey</key>
 <string>YOUR_BASE64_ENCODED_PUBLIC_KEY</string>
@@ -158,12 +158,12 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
 ```xml
 <key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
 <array>
-    <string>com.sertacozercan.Kaset-spks</string>
-    <string>com.sertacozercan.Kaset-spki</string>
+    <string>com.longdang95.Musik-spks</string>
+    <string>com.longdang95.Musik-spki</string>
 </array>
 ```
 
-These exceptions are required because Kaset is sandboxed and Sparkle installs updates through its installer launcher/status services outside the app sandbox.
+These exceptions are required because Musik is sandboxed and Sparkle installs updates through its installer launcher/status services outside the app sandbox.
 
 ### Key Generation
 
@@ -192,15 +192,15 @@ For the preferred Developer ID path, `MACOS_CERTIFICATE` should instead contain 
 
 ```bash
 # No-paid-account path verifies Sparkle packaging and signing integrity, but not Developer ID.
-Scripts/verify-release-app.sh .build/app/Kaset.app
-Scripts/sign-update.sh ./build/Kaset-v1.2.3.dmg
+Scripts/verify-release-app.sh .build/app/Musik.app
+Scripts/sign-update.sh ./build/Musik-v1.2.3.dmg
 
 # Preferred paid-account path adds Developer ID and notarization checks.
-Scripts/verify-release-app.sh --require-developer-id .build/app/Kaset.app
-codesign --force --timestamp --sign "Developer ID Application: ..." kaset-v1.2.3.dmg
-xcrun notarytool submit kaset-v1.2.3.dmg --wait ...
-xcrun stapler staple kaset-v1.2.3.dmg
-Scripts/sign-update.sh ./build/Kaset-v1.2.3.dmg
+Scripts/verify-release-app.sh --require-developer-id .build/app/Musik.app
+codesign --force --timestamp --sign "Developer ID Application: ..." musik-v1.2.3.dmg
+xcrun notarytool submit musik-v1.2.3.dmg --wait ...
+xcrun stapler staple musik-v1.2.3.dmg
+Scripts/sign-update.sh ./build/Musik-v1.2.3.dmg
 ```
 
 Non-Developer-ID releases may show Gatekeeper warnings because a paid Apple Developer Program membership is required for Developer ID signing and notarization. Sparkle's EdDSA signature still protects update integrity, and Homebrew/GitHub distribution still provides checksums/transport integrity, but this is not equivalent to a notarized Developer ID distribution artifact.

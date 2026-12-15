@@ -1,4 +1,4 @@
-# Contributing to Kaset
+# Contributing to Musik
 
 Thank you for your interest in contributing! This document provides guidelines and information for developers.
 
@@ -14,21 +14,21 @@ Thank you for your interest in contributing! This document provides guidelines a
 
 ```bash
 # Clone the repository
-git clone https://github.com/sozercan/kaset.git
-cd kaset
+git clone https://github.com/longdang95/Musik.git
+cd musik
 
 # Build from command line
 swift build
 
 # Run unit tests serially, as CI does (do not combine with UI tests)
-swift test --skip KasetUITests --no-parallel
+swift test --skip MusikUITests --no-parallel
 
 # Package and run the app
 Scripts/compile_and_run.sh
 
 # If you don't have Apple Development certificates configured,
 # use ad-hoc signing instead
-KASET_SIGNING=adhoc ./Scripts/compile_and_run.sh
+MUSIK_SIGNING=adhoc ./Scripts/compile_and_run.sh
 
 # Lint & Format
 swiftlint --strict && swiftformat .
@@ -44,7 +44,7 @@ CI rejects new or rewritten source comments, even when a change deletes more com
 ```
 Package.swift           → SPM manifest (build configuration)
 Sources/
-  └── Kaset/            → Main app target
+  └── Musik/            → Main app target
       ├── Models/       → Data models (Song, Playlist, Album, Artist, etc.)
       ├── Services/
       │   ├── API/      → YTMusicClient + YouTubeClient (InnerTube API calls)
@@ -55,7 +55,7 @@ Sources/
       ├── Utilities/    → DiagnosticsLogger, extensions
       └── Views/        → SwiftUI views (MainWindow, Sidebar, PlayerBar, YouTube views, etc.)
   └── APIExplorer/      → API explorer CLI tool
-Tests/                  → Unit tests (KasetTests/)
+Tests/                  → Unit tests (MusikTests/)
 Scripts/                → Build scripts
 docs/                   → Detailed documentation
 ```
@@ -64,17 +64,17 @@ docs/                   → Detailed documentation
 
 | File                                                | Purpose                                    |
 | --------------------------------------------------- | ------------------------------------------ |
-| `Sources/Kaset/AppDelegate.swift`                   | Window lifecycle, background audio support |
-| `Sources/Kaset/Services/WebKit/WebKitManager.swift` | Cookie store & persistence                 |
-| `Sources/Kaset/Services/Auth/AuthService.swift`     | Login state machine                        |
-| `Sources/Kaset/Services/API/YTMusicClient.swift`    | YouTube Music API client                   |
-| `Sources/Kaset/Services/API/YouTubeClient.swift`    | Regular YouTube API client                 |
-| `Sources/Kaset/Services/Player/PlayerService.swift` | Playback state & control                   |
-| `Sources/Kaset/Services/Player/YouTubePlayerService.swift` | Regular YouTube playback state & control   |
-| `Sources/Kaset/Views/MiniPlayerWebView.swift`       | Singleton WebView, playback UI             |
-| `Sources/Kaset/Views/YouTube/YouTubeWatchWebView.swift` | Singleton WebView for regular YouTube watch playback |
-| `Sources/Kaset/Views/MainWindow.swift`              | Main app window                            |
-| `Sources/Kaset/Utilities/DiagnosticsLogger.swift`   | Logging                                    |
+| `Sources/Musik/AppDelegate.swift`                   | Window lifecycle, background audio support |
+| `Sources/Musik/Services/WebKit/WebKitManager.swift` | Cookie store & persistence                 |
+| `Sources/Musik/Services/Auth/AuthService.swift`     | Login state machine                        |
+| `Sources/Musik/Services/API/YTMusicClient.swift`    | YouTube Music API client                   |
+| `Sources/Musik/Services/API/YouTubeClient.swift`    | Regular YouTube API client                 |
+| `Sources/Musik/Services/Player/PlayerService.swift` | Playback state & control                   |
+| `Sources/Musik/Services/Player/YouTubePlayerService.swift` | Regular YouTube playback state & control   |
+| `Sources/Musik/Views/MiniPlayerWebView.swift`       | Singleton WebView, playback UI             |
+| `Sources/Musik/Views/YouTube/YouTubeWatchWebView.swift` | Singleton WebView for regular YouTube watch playback |
+| `Sources/Musik/Views/MainWindow.swift`              | Main app window                            |
+| `Sources/Musik/Utilities/DiagnosticsLogger.swift`   | Logging                                    |
 
 ## Architecture
 
@@ -97,7 +97,7 @@ The app uses a clean architecture with:
 
 ### Playback Architecture
 
-Kaset has two playback paths. YouTube Music uses `PlayerService` plus the
+Musik has two playback paths. YouTube Music uses `PlayerService` plus the
 `SingletonPlayerWebView` at `music.youtube.com`; regular YouTube uses
 `YouTubePlayerService` plus `YouTubeWatchWebView` at `www.youtube.com`.
 `PlaybackArbiter` keeps one audio source active at a time and media keys route
@@ -234,7 +234,7 @@ final class MyServiceTests: XCTestCase {
 
 1. **No Third-Party Frameworks** — Do not introduce third-party dependencies without discussion first
 2. **Build Must Pass** — Run `swift build`
-3. **Tests Must Pass** — Run `swift test --skip KasetUITests --no-parallel` for unit tests
+3. **Tests Must Pass** — Run `swift test --skip MusikUITests --no-parallel` for unit tests
 4. **Linting** — Run `swiftlint --strict && swiftformat .` before submitting
 5. **Small PRs** — Keep changes focused and reviewable
 6. **Share AI Prompts** — If you used AI assistance, include the prompt in your PR (see below)
@@ -285,17 +285,17 @@ Requirements:
 - Follow existing haptic patterns used in volume controls
 - Add unit test in PlayerServiceTests.swift
 
-Reference: Sources/Kaset/Services/HapticService.swift for existing patterns
+Reference: Sources/Musik/Services/HapticService.swift for existing patterns
 ```
 
 ## Testing
 
 ```bash
 # Run unit tests serially, as CI does (several suites share singletons)
-swift test --skip KasetUITests --no-parallel
+swift test --skip MusikUITests --no-parallel
 
 # Run specific unit test (use --filter)
-swift test --skip KasetUITests --filter PlayerServiceTests
+swift test --skip MusikUITests --filter PlayerServiceTests
 ```
 
 See [docs/testing.md](docs/testing.md) for detailed testing patterns and debugging tips.

@@ -208,14 +208,14 @@ fixes; a timestamped trace settles it in one launch.
 
 Use a throwaway file tracer in the app's **container** tmp
 (`NSTemporaryDirectory()`), `synchronize()` after each line, and read it from
-`~/Library/Containers/com.sertacozercan.Kaset/Data/tmp/` (packaged debug builds use
-`com.sertacozercan.Kaset.debug`):
+`~/Library/Containers/com.longdang95.Musik/Data/tmp/` (packaged debug builds use
+`com.longdang95.Musik.debug`):
 
 ```swift
 // TEMPORARY DIAGNOSTIC — remove before commit.
 enum LoadTrace {
     nonisolated(unsafe) private static let path =
-        NSTemporaryDirectory() + "kaset_trace.log"        // container tmp, NOT /tmp
+        NSTemporaryDirectory() + "musik_trace.log"        // container tmp, NOT /tmp
     nonisolated(unsafe) private static let handle: FileHandle? = {
         FileManager.default.createFile(atPath: path, contents: nil)
         return FileHandle(forWritingAtPath: path)

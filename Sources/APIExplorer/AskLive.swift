@@ -35,7 +35,7 @@ enum AskLive {
             return nil
         }
         guard let credentials = Credentials.load(.youtube), credentials.isUsable else {
-            print("❌ No usable Kaset cookie export is available")
+            print("❌ No usable Musik cookie export is available")
             return nil
         }
         return credentials

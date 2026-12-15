@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Kaset displays the same artwork in small cards and larger playback surfaces. URL-only decoded caching lets a small prefetch make larger artwork blurry. Serializing disk reads and ImageIO decoding on the cache actor also delays visible cards during scrolling.
+Musik displays the same artwork in small cards and larger playback surfaces. URL-only decoded caching lets a small prefetch make larger artwork blurry. Serializing disk reads and ImageIO decoding on the cache actor also delays visible cards during scrolling.
 
 ## Decision
 

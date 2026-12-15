@@ -20,7 +20,7 @@ The hidden YouTube Music WebView reported more than playback state:
 - **Teardown.** Both playback WebViews paused through scripts that query `video`/`audio` elements,
   which misses Web Audio and media in iframes.
 
-Kaset already has native sources for all of this: `musicVideoType` and like status from the `next`
+Musik already has native sources for all of this: `musicVideoType` and like status from the `next`
 endpoint, the like-status cache, the `STATE_UPDATE` clock that `MusicWebSync` already accepts or
 rejects by load token, and WebKit's `pauseAllMediaPlayback(completionHandler:)`.
 
@@ -45,10 +45,10 @@ rejects by load token, and WebKit's `pauseAllMediaPlayback(completionHandler:)`.
 
 ### Synced lyrics timing
 
-- The in-page lyrics poll, `window.__kaset.startLyrics`/`stopLyrics`, and the `LYRICS_LINE` message
+- The in-page lyrics poll, `window.__musik.startLyrics`/`stopLyrics`, and the `LYRICS_LINE` message
   are removed. `STATE_UPDATE` gains `playbackRate`, and a `ratechange` forces an update.
 - `SyncedLyricsPlaybackClock` anchors on each `STATE_UPDATE` that `MusicWebSync` applies (progress,
-  whether Kaset wants and the page reports playback, rate, video ID, and the time Swift received
+  whether Musik wants and the page reports playback, rate, video ID, and the time Swift received
   it). While playing, position is `anchor + elapsed × rate`.
 - Extrapolation stops one second (the observer's update interval) after the last anchor. A playing
   anchor whose position has not moved more than 5 ms after at least 150 ms is treated as a stall,

@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Pushed pages in Kaset go back only with the toolbar button. Browsers and Finder also go back with
+Pushed pages in Musik go back only with the toolbar button. Browsers and Finder also go back with
 the trackpad's "Swipe between pages" gesture, which users expect in a native macOS app.
 
 SwiftUI has no swipe-back for `NavigationStack` on macOS, and its view tree limits where a recognizer

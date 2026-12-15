@@ -3,19 +3,19 @@
 import PackageDescription
 
 let package = Package(
-    name: "Kaset",
+    name: "Musik",
     defaultLocalization: "en",
     platforms: [
         .macOS("15.4"),
     ],
     products: [
         .executable(
-            name: "Kaset",
-            targets: ["Kaset"]
+            name: "Musik",
+            targets: ["Musik"]
         ),
         .executable(
-            name: "KasetSafariExtension",
-            targets: ["KasetSafariExtension"]
+            name: "MusikSafariExtension",
+            targets: ["MusikSafariExtension"]
         ),
         .executable(
             name: "api-explorer",
@@ -27,14 +27,14 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "Kaset",
+            name: "Musik",
             dependencies: [
                 "YouTubeAskCore",
                 .product(name: "Sparkle", package: "Sparkle"),
             ],
             exclude: [
                 "Resources/AppIcon.icon",
-                "Resources/kaset.icns",
+                "Resources/musik.icns",
                 "Resources/Localizable.xcstrings",
                 "Resources/AppShortcuts.xcstrings",
             ],
@@ -58,7 +58,7 @@ let package = Package(
                 .process("Resources/uk.lproj"),
                 .process("Resources/zh-Hans.lproj"),
                 .process("Resources/zh-Hant.lproj"),
-                .process("Resources/Kaset.sdef"),
+                .process("Resources/Musik.sdef"),
                 .copy("Extensions"),
             ],
             swiftSettings: [
@@ -67,7 +67,7 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "KasetSafariExtension",
+            name: "MusikSafariExtension",
             swiftSettings: [
                 .swiftLanguageMode(.v6),
             ],
@@ -106,8 +106,8 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "KasetTests",
-            dependencies: ["Kaset"],
+            name: "MusikTests",
+            dependencies: ["Musik"],
             resources: [
                 .process("Fixtures"),
             ],

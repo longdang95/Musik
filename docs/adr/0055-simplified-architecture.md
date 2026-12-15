@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Kaset grew to about 110k lines of app code and 100k lines of tests. Most of that volume came from a
+Musik grew to about 110k lines of app code and 100k lines of tests. Most of that volume came from a
 few repeated patterns rather than from features:
 
 - Response parsing walked `[String: Any]` with chains of `as?` casts (about 1,500 sites).

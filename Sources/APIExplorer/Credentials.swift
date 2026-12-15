@@ -38,9 +38,9 @@ struct Credentials: Sendable {
     ) -> URL? {
         guard let appSupport else { return nil }
         let exists = { (url: URL) in FileManager.default.fileExists(atPath: url.path) }
-        for bundleID in ["com.sertacozercan.Kaset.debug", "com.sertacozercan.Kaset"] {
+        for bundleID in ["com.longdang95.Musik.debug", "com.longdang95.Musik"] {
             let file = homeDirectory.appendingPathComponent(
-                "Library/Containers/\(bundleID)/Data/Library/Application Support/Kaset/cookies.dat"
+                "Library/Containers/\(bundleID)/Data/Library/Application Support/Musik/cookies.dat"
             )
             if exists(file) {
                 return file
@@ -49,7 +49,7 @@ struct Credentials: Sendable {
                 return nil
             }
         }
-        let legacy = appSupport.appendingPathComponent("Kaset/cookies.dat")
+        let legacy = appSupport.appendingPathComponent("Musik/cookies.dat")
         return exists(legacy) ? legacy : nil
     }
 

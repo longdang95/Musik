@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-APP_PATH="$ROOT/.build/app/Kaset.app"
+APP_PATH="$ROOT/.build/app/Musik.app"
 REQUIRE_DEVELOPER_ID=false
-EXPECTED_BUNDLE_ID="com.sertacozercan.Kaset"
+EXPECTED_BUNDLE_ID="com.longdang95.Musik"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -20,7 +20,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --help|-h)
       cat <<USAGE
-Usage: Scripts/verify-release-app.sh [--require-developer-id] [--bundle-id ID] [path/to/Kaset.app]
+Usage: Scripts/verify-release-app.sh [--require-developer-id] [--bundle-id ID] [path/to/Musik.app]
 
 Checks:
   - Info.plist contains Sparkle's sandboxed installer launcher key
@@ -41,8 +41,8 @@ USAGE
 done
 
 INFO_PLIST="$APP_PATH/Contents/Info.plist"
-ENTITLEMENTS_PLIST=$(mktemp "${TMPDIR:-/tmp}/kaset-entitlements.XXXXXX.plist")
-CODESIGN_DETAILS=$(mktemp "${TMPDIR:-/tmp}/kaset-codesign.XXXXXX.txt")
+ENTITLEMENTS_PLIST=$(mktemp "${TMPDIR:-/tmp}/musik-entitlements.XXXXXX.plist")
+CODESIGN_DETAILS=$(mktemp "${TMPDIR:-/tmp}/musik-codesign.XXXXXX.txt")
 trap 'rm -f "$ENTITLEMENTS_PLIST" "$CODESIGN_DETAILS"' EXIT
 
 fail() {
@@ -100,7 +100,7 @@ assets_car = app_path / "Contents/Resources/Assets.car"
 if not assets_car.exists():
     errors.append(f"Compiled main asset catalog is missing at {assets_car}")
 
-safari_extension = app_path / "Contents/PlugIns/KasetSafariExtension.appex"
+safari_extension = app_path / "Contents/PlugIns/MusikSafariExtension.appex"
 safari_info_path = safari_extension / "Contents/Info.plist"
 safari_manifest_path = safari_extension / "Contents/Resources/manifest.json"
 if not safari_info_path.exists() or not safari_manifest_path.exists():
@@ -131,7 +131,7 @@ if entitlements.get("com.apple.security.app-sandbox") is True:
             + ", ".join(missing)
         )
 else:
-    errors.append("Kaset release app must be sandboxed")
+    errors.append("Musik release app must be sandboxed")
 
 if errors:
     for error in errors:

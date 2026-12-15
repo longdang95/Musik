@@ -20,7 +20,7 @@ A signed-in `next` request for a single video returns its row as a
 `counterpart[0].counterpartRenderer` is the other one: an `ATV` row lists its `OMV`, and an `OMV`
 row lists its `ATV` (verified 2026-12-11, recorded in `docs/api-discovery.md`).
 
-YouTube Music's own Song/Video toggle switches recordings in the page. Kaset binds playback to the
+YouTube Music's own Song/Video toggle switches recordings in the page. Musik binds playback to the
 video ID it loaded and treats any other ID as drift, so clicking that toggle would be reloaded away.
 The toggle is also labelled in the UI language.
 
@@ -57,7 +57,7 @@ The toggle is also labelled in the UI language.
 ### Negative
 
 - Opening or closing the video window reloads the recording, with a short gap in audio.
-- The audio and video recordings can differ in length and arrangement. Kaset keeps the position in
+- The audio and video recordings can differ in length and arrangement. Musik keeps the position in
   seconds, so the video can start slightly off the musical position, and synced lyrics follow the
   audio recording's timing while the video plays.
 - An audio track's first play needs the `next` response before the button enables.

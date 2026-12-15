@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Kaset needs to play YouTube Music content, including Premium-only tracks and formats. There are several approaches to consider:
+Musik needs to play YouTube Music content, including Premium-only tracks and formats. There are several approaches to consider:
 
 1. **Direct audio streaming** - Download and play audio files directly
 2. **AVPlayer with HLS** - Use Apple's native player with streaming URLs
@@ -38,7 +38,7 @@ Key implementation details:
 ### Positive
 - **Premium support** - Premium content plays correctly with the user's subscription
 - **No reverse engineering** - Uses official web interface
-- **Feature parity** - Any content playable on web works in Kaset
+- **Feature parity** - Any content playable on web works in Musik
 - **Authentication reuse** - Same cookies as browser login
 
 ### Negative

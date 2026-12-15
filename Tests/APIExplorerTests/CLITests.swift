@@ -90,9 +90,9 @@ struct CLITests {
         let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: home) }
         let appSupport = home.appendingPathComponent("Library/Application Support")
-        let legacy = appSupport.appendingPathComponent("Kaset/cookies.dat")
-        let container = { (id: String) in home.appendingPathComponent("Library/Containers/\(id)/Data/Library/Application Support/Kaset/cookies.dat") }
-        let (release, debug) = (container("com.sertacozercan.Kaset"), container("com.sertacozercan.Kaset.debug"))
+        let legacy = appSupport.appendingPathComponent("Musik/cookies.dat")
+        let container = { (id: String) in home.appendingPathComponent("Library/Containers/\(id)/Data/Library/Application Support/Musik/cookies.dat") }
+        let (release, debug) = (container("com.longdang95.Musik"), container("com.longdang95.Musik.debug"))
         let selected = { Credentials.backupFile(appSupport: appSupport, homeDirectory: home) }
         #expect(selected() == nil)
         for (url, expected) in [(legacy, legacy), (release, nil), (release, release), (debug, nil), (debug, debug)] as [(URL, URL?)] {

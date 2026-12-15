@@ -6,10 +6,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.sertacozercan.kaset</string>
+			<string>com.longdang95.musik</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>kaset</string>
+				<string>musik</string>
 			</array>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
@@ -17,7 +17,7 @@
 	</array>
 
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/sozercan/kaset/main/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/longdang95/Musik/main/appcast.xml</string>
 
 	<key>SUPublicEDKey</key>
 	<string>qa2zoeXHqn+pluxQSGjn5HyIYA/iFtrEJz7S1BoslpI=</string>
@@ -37,11 +37,11 @@
 	<key>NSAppleScriptEnabled</key>
 	<true/>
 	<key>OSAScriptingDefinition</key>
-	<string>Kaset.sdef</string>
+	<string>Musik.sdef</string>
 
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Kaset processes its own music output through a built-in equalizer. This permission only covers Kaset's own playback — no other app's audio is captured.</string>
+	<string>Musik processes its own music output through a built-in equalizer. This permission only covers Musik's own playback — no other app's audio is captured.</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>Kaset taps its own audio output (not the screen) so the built-in equalizer can apply effects to your music. No screen content is recorded.</string>
+	<string>Musik taps its own audio output (not the screen) so the built-in equalizer can apply effects to your music. No screen content is recorded.</string>
 </dict>
 </plist>

@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Kaset coordinates lightweight native state with asynchronous WebKit events, account changes, and platform callbacks. Event delivery is neither immediate nor confined to the currently visible window or session. The following constraints explain where the app deliberately refuses to infer ownership from timing alone.
+Musik coordinates lightweight native state with asynchronous WebKit events, account changes, and platform callbacks. Event delivery is neither immediate nor confined to the currently visible window or session. The following constraints explain where the app deliberately refuses to infer ownership from timing alone.
 
 ## Decision
 

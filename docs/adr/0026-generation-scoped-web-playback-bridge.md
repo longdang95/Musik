@@ -10,10 +10,10 @@ helpers.
 
 ## Context
 
-Kaset's YouTube Music and regular YouTube players both keep one persistent
+Musik's YouTube Music and regular YouTube players both keep one persistent
 `WKWebView` and translate JavaScript bridge messages into native playback
 state. Full-page navigation is asynchronous: the outgoing document remains
-alive while Kaset pauses it and prepares the next watch page.
+alive while Musik pauses it and prepares the next watch page.
 
 The outgoing page can therefore publish late state, progress, ended, media-key,
 AirPlay, lyrics, or metadata events after native state has already selected the
@@ -52,7 +52,7 @@ Every full-page playback navigation receives a monotonically increasing
   invalidates every prior generation, clears WebView identity, and leaves the
   selected item as a deferred retry rather than re-authorizing an outgoing page
   that may represent different content.
-- Main-frame document navigations not initiated by Kaset are cancelled; the
+- Main-frame document navigations not initiated by Musik are cancelled; the
   playback document itself remains a hidden media surface rather than a general
   browser tab. Fragment-only same-document navigation is left alone. While a
   navigation is reserved, other document-changing page actions are cancelled;
@@ -84,7 +84,7 @@ Every full-page playback navigation receives a monotonically increasing
 - Teardown or WebView replacement invalidates every earlier generation.
 - The reserved generation is encoded in a watch URL query item. A stable
   document-start bootstrap reads that navigation-bound token into
-  `window.__kasetDocumentGeneration`; this avoids assigning a later token to an
+  `window.__musikDocumentGeneration`; this avoids assigning a later token to an
   earlier provisional document through the WebView-wide user-script list.
 - Every playback bridge payload includes the document generation.
 - Coordinators accept a payload only when both conditions hold:
@@ -163,7 +163,7 @@ which keeps the same guarantee with less state.
   the requested video, its start position, and whether playback is wanted.
   `PlayerService.binding` (`idle`, `deferred`, `loading`, `loaded`) is the only
   record of which load the page is allowed to report for.
-- The token reaches the page as `window.__kasetLoad = {token, playing}` through
+- The token reaches the page as `window.__musikLoad = {token, playing}` through
   the document-start bootstrap for full loads, or through the router script for
   in-page navigation. Every state and ended message carries it.
 - `SingletonPlayerWebView` accepts a message only from its current WebView's
@@ -171,8 +171,8 @@ which keeps the same guarantee with less state.
   and ended events whose token is not the current load's token. A load is
   confirmed only when a matching state reports the requested video with ready
   media.
-- Main-frame navigations that Kaset did not start are cancelled, except
-  fragment-only changes. While Kaset's own navigation is in progress, the music
+- Main-frame navigations that Musik did not start are cancelled, except
+  fragment-only changes. While Musik's own navigation is in progress, the music
   origin and the trusted consent and sign-in intermediaries are allowed.
 - Navigation failure, teardown, and content-process termination are handled by
   moving the binding (to `deferred` for retry, or by reloading at the last

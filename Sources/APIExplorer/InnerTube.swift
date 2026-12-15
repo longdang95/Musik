@@ -50,7 +50,7 @@ enum Client: Sendable {
 }
 
 struct InnerTube: Sendable {
-    static let apiKeyVariable = "KASET_YTMUSIC_API_KEY"
+    static let apiKeyVariable = "MUSIK_YTMUSIC_API_KEY"
     static let responseLimit = 32 * 1_048_576
 
     let settings: Settings
@@ -149,7 +149,7 @@ struct InnerTube: Sendable {
             headers["X-Goog-PageId"] = self.settings.brand
         }
         var user: [String: JSON] = ["lockedSafetyMode": false]
-        if let brand = self.settings.brand, ProcessInfo.processInfo.environment["KASET_PROBE_NO_OBOU"] != "1" {
+        if let brand = self.settings.brand, ProcessInfo.processInfo.environment["MUSIK_PROBE_NO_OBOU"] != "1" {
             user["onBehalfOfUser"] = .string(brand)
         }
         var clientContext: JSON = [

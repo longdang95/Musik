@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug or unexpected behavior in Kaset
+description: Report a bug or unexpected behavior in Musik
 title: "[Bug]: "
 labels: ["bug", "triage"]
 body:
@@ -63,8 +63,8 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: Kaset Version
-      description: What version of Kaset are you using? (Check About Kaset)
+      label: Musik Version
+      description: What version of Musik are you using? (Check About Musik)
       placeholder: e.g., 1.0.0
     validations:
       required: true

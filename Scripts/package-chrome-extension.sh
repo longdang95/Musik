@@ -12,7 +12,7 @@ fi
 VERSION="$1"
 OUTPUT_DIR=$(mkdir -p "$(dirname "$2")" && cd "$(dirname "$2")" && pwd)
 OUTPUT="$OUTPUT_DIR/$(basename "$2")"
-STAGE=$(mktemp -d "${TMPDIR:-/tmp}/kaset-chrome-extension.XXXXXX")
+STAGE=$(mktemp -d "${TMPDIR:-/tmp}/musik-chrome-extension.XXXXXX")
 trap 'rm -rf "$STAGE"' EXIT
 
 cp -R "$ROOT/BrowserExtension/." "$STAGE/"

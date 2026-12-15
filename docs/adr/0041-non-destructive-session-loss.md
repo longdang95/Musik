@@ -37,7 +37,7 @@ This clear never escalates to removing every WebKit cookie; if it fails, the
 attempt rolls back. Cancelling deletes the attempt's cookies and restores the
 baseline. Committing allows restoration, then saves the new archive.
 
-`Scripts/build-app.sh debug` packages `com.sertacozercan.Kaset.debug` with
+`Scripts/build-app.sh debug` packages `com.longdang95.Musik.debug` with
 matching Sparkle mach-lookup exceptions. API Explorer reads the debug
 container's `cookies.dat` first.
 

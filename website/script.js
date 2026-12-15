@@ -48,7 +48,7 @@
     });
   });
 
-  fetch("https://api.github.com/repos/sozercan/kaset/releases/latest", {
+  fetch("https://api.github.com/repos/longdang95/Musik/releases/latest", {
     headers: { Accept: "application/vnd.github+json" },
   })
     .then(function (response) {

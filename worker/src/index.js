@@ -58,7 +58,7 @@ export default {
 
 		if (path === "/health" && request.method === "GET") {
 			return new Response(
-				JSON.stringify({ status: "ok", service: "kaset-lastfm-proxy" }),
+				JSON.stringify({ status: "ok", service: "musik-lastfm-proxy" }),
 				{ status: 200, headers: { "Content-Type": "application/json" } },
 			);
 		}

@@ -1,24 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
     <channel>
-        <title>Kaset Updates</title>
-        <link>https://github.com/sozercan/kaset/releases</link>
-        <description>Most recent updates for Kaset, a native macOS YouTube Music client.</description>
+        <title>Musik Updates</title>
+        <link>https://github.com/longdang95/Musik/releases</link>
+        <description>Most recent updates for Musik, a native macOS YouTube Music client.</description>
         <language>en</language>
-
-        <item>
-            <title>Version 0.15.0</title>
-            <sparkle:releaseNotesLink>https://github.com/sozercan/kaset/releases/tag/v0.15.0</sparkle:releaseNotesLink>
-            <pubDate>Sun, 29 Nov 2026 18:42:57 +0000</pubDate>
-            <enclosure
-                url="https://github.com/sozercan/kaset/releases/download/v0.15.0/kaset-v0.15.0.dmg"
-                sparkle:version="28"
-                sparkle:shortVersionString="0.15.0"
-                length="20129071"
-                type="application/octet-stream"
-                sparkle:edSignature="8YMXZ0tEmLhiMJydNLn+qwivMt/pAEQQwf0XTNzNnwvHH3CVGVmqWFy91nu93NpWT37Rsf+qlUTb76ce1WtJAA=="/>
-            <sparkle:minimumSystemVersion>15.4</sparkle:minimumSystemVersion>
-        </item>
 
     </channel>
 </rss>

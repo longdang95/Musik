@@ -111,9 +111,9 @@ custom_rules:
     message: "Use the JSON enum instead of [String: Any] / [Any]"
     severity: error
     excluded:
-      - "Sources/Kaset/Utilities/JSON.swift"
-      - "Sources/Kaset/Views/SharedViews/CopyLinkSharingPickerDelegate.swift"
-      - "Sources/KasetSafariExtension/SafariWebExtensionHandler.swift"
+      - "Sources/Musik/Utilities/JSON.swift"
+      - "Sources/Musik/Views/SharedViews/CopyLinkSharingPickerDelegate.swift"
+      - "Sources/MusikSafariExtension/SafariWebExtensionHandler.swift"
 
   no_unchecked_concurrency:
     name: "No unchecked concurrency"
@@ -121,9 +121,9 @@ custom_rules:
     message: "Make the type genuinely Sendable or isolate it to an actor"
     severity: error
     excluded:
-      - "Sources/KasetSafariExtension/SafariWebExtensionHandler.swift"
-      - "Tests/KasetTests/BiquadFilterTests.swift"
-      - "Tests/KasetTests/HomeRefreshCacheTests.swift"
+      - "Sources/MusikSafariExtension/SafariWebExtensionHandler.swift"
+      - "Tests/MusikTests/BiquadFilterTests.swift"
+      - "Tests/MusikTests/HomeRefreshCacheTests.swift"
 
   no_optional_boolean:
     name: "No optional Bool"
@@ -131,7 +131,7 @@ custom_rules:
     message: "Use a non-optional Bool, or an enum when unknown is a real state"
     severity: error
     excluded:
-      - "Sources/Kaset/Utilities/JSON.swift"
+      - "Sources/Musik/Utilities/JSON.swift"
     excluded_match_kinds:
       - comment
       - doccomment
@@ -143,11 +143,11 @@ custom_rules:
     message: "Give the function a body or remove it; only required no-op overrides are exempt"
     severity: error
     excluded:
-      - "Sources/Kaset/Views/LoginWebView.swift"
-      - "Sources/Kaset/Views/WindowDragHandle.swift"
-      - "Tests/KasetTests/Helpers/MockURLProtocol.swift"
-      - "Tests/KasetTests/HomeRefreshCacheTests.swift"
-      - "Tests/KasetTests/MiniPlayerWindowControllerTests.swift"
+      - "Sources/Musik/Views/LoginWebView.swift"
+      - "Sources/Musik/Views/WindowDragHandle.swift"
+      - "Tests/MusikTests/Helpers/MockURLProtocol.swift"
+      - "Tests/MusikTests/HomeRefreshCacheTests.swift"
+      - "Tests/MusikTests/MiniPlayerWindowControllerTests.swift"
     excluded_match_kinds:
       - comment
       - doccomment
@@ -171,7 +171,7 @@ custom_rules:
     message: "Use Swift concurrency (async/await, MainActor) instead of DispatchQueue"
     severity: error
     excluded:
-      - "Sources/Kaset/Services/NetworkMonitor.swift"
+      - "Sources/Musik/Services/NetworkMonitor.swift"
 
   no_print:
     name: "No print statements"

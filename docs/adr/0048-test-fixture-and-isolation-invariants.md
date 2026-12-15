@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Kaset's tests exercise undocumented response formats, Apple frameworks with OS-specific behavior, and services that ordinarily share app state. Some fixture details look incidental but are necessary to reproduce a regression or keep a test isolated.
+Musik's tests exercise undocumented response formats, Apple frameworks with OS-specific behavior, and services that ordinarily share app state. Some fixture details look incidental but are necessary to reproduce a regression or keep a test isolated.
 
 ## Decision
 

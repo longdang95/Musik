@@ -1,8 +1,8 @@
 # URL Scheme and YouTube Links
 
-Kaset supports deep links for opening content directly from other apps, scripts, or the command line. There are two URL families:
+Musik supports deep links for opening content directly from other apps, scripts, or the command line. There are two URL families:
 
-- `kaset://...` custom-scheme links for YouTube Music content
+- `musik://...` custom-scheme links for YouTube Music content
 - Regular YouTube watch links (`youtube.com/watch` and `youtu.be`) routed into the YouTube source
 
 ## YouTube Music Custom Scheme
@@ -12,7 +12,7 @@ Kaset supports deep links for opening content directly from other apps, scripts,
 Play a song by its YouTube Music video ID:
 
 ```bash
-open "kaset://play?v=VIDEO_ID"
+open "musik://play?v=VIDEO_ID"
 ```
 
 ### Open Music Content
@@ -21,26 +21,26 @@ open "kaset://play?v=VIDEO_ID"
 
 | URL | Parsed content |
 |-----|----------------|
-| `kaset://play?v=VIDEO_ID` | Song playback through YouTube Music |
-| `kaset://playlist?list=PLAYLIST_ID` | Music playlist |
-| `kaset://album?id=ALBUM_ID` | Music album |
-| `kaset://artist?id=CHANNEL_OR_LIBRARY_ARTIST_ID` | Music artist |
+| `musik://play?v=VIDEO_ID` | Song playback through YouTube Music |
+| `musik://playlist?list=PLAYLIST_ID` | Music playlist |
+| `musik://album?id=ALBUM_ID` | Music album |
+| `musik://artist?id=CHANNEL_OR_LIBRARY_ARTIST_ID` | Music artist |
 
 ### Open a Web Link
 
-`kaset://open?url=URL` takes a percent-encoded `http` or `https` link and routes it exactly as if Kaset had received the link itself, using the YouTube Music and YouTube rules below. The [Open in Kaset](browser-extension.md) browser extension uses this route, because a browser hands a custom-scheme link to Kaset without needing `open -a Kaset`.
+`musik://open?url=URL` takes a percent-encoded `http` or `https` link and routes it exactly as if Musik had received the link itself, using the YouTube Music and YouTube rules below. The [Open in Musik](browser-extension.md) browser extension uses this route, because a browser hands a custom-scheme link to Musik without needing `open -a Musik`.
 
 ```bash
-open "kaset://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DVIDEO_ID"
+open "musik://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DVIDEO_ID"
 ```
 
-Links that aren't `http` or `https`, including nested `kaset://` links, are ignored.
+Links that aren't `http` or `https`, including nested `musik://` links, are ignored.
 
-> Current app routing starts playback for `kaset://play`, and for `kaset://open` links that resolve to a song or a YouTube video. Song links switch Kaset to the YouTube Music source. Playlist, album, and artist parsing is available for navigation flows but is not exposed as a full external-routing UI yet.
+> Current app routing starts playback for `musik://play`, and for `musik://open` links that resolve to a song or a YouTube video. Song links switch Musik to the YouTube Music source. Playlist, album, and artist parsing is available for navigation flows but is not exposed as a full external-routing UI yet.
 
 ## YouTube Music Web Links
 
-Kaset also recognizes common `music.youtube.com` URLs:
+Musik also recognizes common `music.youtube.com` URLs:
 
 | URL | Parsed content |
 |-----|----------------|
@@ -52,11 +52,11 @@ Kaset also recognizes common `music.youtube.com` URLs:
 
 ## Regular YouTube Links
 
-Regular YouTube watch links switch Kaset to the YouTube source and open the video's watch page in the main window when they are delivered to Kaset. From Terminal, target the app explicitly so macOS does not hand the HTTPS URL to the default browser:
+Regular YouTube watch links switch Musik to the YouTube source and open the video's watch page in the main window when they are delivered to Musik. From Terminal, target the app explicitly so macOS does not hand the HTTPS URL to the default browser:
 
 ```bash
-open -a Kaset "https://www.youtube.com/watch?v=VIDEO_ID"
-open -a Kaset "https://youtu.be/VIDEO_ID"
+open -a Musik "https://www.youtube.com/watch?v=VIDEO_ID"
+open -a Musik "https://youtu.be/VIDEO_ID"
 ```
 
 Recognized hosts are `youtube.com`, `www.youtube.com`, `m.youtube.com`, and `youtu.be`. Non-watch YouTube pages are ignored by the URL handler.
@@ -67,26 +67,26 @@ Recognized hosts are `youtube.com`, `www.youtube.com`, `m.youtube.com`, and `you
 
 ```bash
 # Play a YouTube Music song
-open "kaset://play?v=VIDEO_ID"
+open "musik://play?v=VIDEO_ID"
 
 # Open a regular YouTube video in YouTube mode
-open -a Kaset "https://www.youtube.com/watch?v=VIDEO_ID"
+open -a Musik "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 ### From AppleScript
 
 ```applescript
-do shell script "open 'kaset://play?v=VIDEO_ID'"
-do shell script "open -a Kaset 'https://youtu.be/VIDEO_ID'"
+do shell script "open 'musik://play?v=VIDEO_ID'"
+do shell script "open -a Musik 'https://youtu.be/VIDEO_ID'"
 ```
 
 ### From Shortcuts
 
-Use the "Open URLs" action with `kaset://play?v=VIDEO_ID`. For regular YouTube HTTPS links, use a "Run Shell Script" action with `open -a Kaset "https://youtu.be/VIDEO_ID"` so the link is sent to Kaset instead of the default browser.
+Use the "Open URLs" action with `musik://play?v=VIDEO_ID`. For regular YouTube HTTPS links, use a "Run Shell Script" action with `open -a Musik "https://youtu.be/VIDEO_ID"` so the link is sent to Musik instead of the default browser.
 
 ## See Also
 
-- [Open in Kaset](browser-extension.md) — Browser extension for Chrome and Safari
+- [Open in Musik](browser-extension.md) — Browser extension for Chrome and Safari
 - [YouTube Mode](youtube.md) — Regular YouTube source architecture and playback behavior
 - [Playback System](playback.md) — YouTube Music WebView playback
 - [AppleScript Support](applescript.md) — Automate playback with scripts, Raycast, Alfred, and Shortcuts

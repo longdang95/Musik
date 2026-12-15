@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Kaset already has thousands of source comments. Deleting all of them at once risks losing constraints that aren't apparent from the code. A count cap would also let a patch trade one deleted comment for an unrelated new one.
+Musik already has thousands of source comments. Deleting all of them at once risks losing constraints that aren't apparent from the code. A count cap would also let a patch trade one deleted comment for an unrelated new one.
 
 ## Decision
 

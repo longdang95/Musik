@@ -13,7 +13,7 @@ enum SearchAudit {
         let params: String
     }
 
-    static let kasetFilterLabels: Set<String> = [
+    static let musikFilterLabels: Set<String> = [
         "Albums", "Artists", "Community playlists", "Episodes", "Featured playlists", "Playlists",
         "Podcasts", "Profiles", "Songs", "Videos",
     ]
@@ -243,10 +243,10 @@ private struct Shape {
         containers.forEach { self.record($0) }
         if self.continuationEnvelope || !sectionLists.isEmpty {
             let parsed = "supported=\(self.parsed.values.reduce(0, +)) (\(Section.counts(self.parsed)))"
-            self.coverage = ["Current Kaset parser reachability: \(parsed), unhandled cards=\(self.droppedCards), unhandled result rows=\(self.droppedRows)"]
-                + (self.ignored.isEmpty ? [] : ["Current Kaset ignored sections: \(Section.counts(self.ignored))"])
+            self.coverage = ["Current Musik parser reachability: \(parsed), unhandled cards=\(self.droppedCards), unhandled result rows=\(self.droppedRows)"]
+                + (self.ignored.isEmpty ? [] : ["Current Musik ignored sections: \(Section.counts(self.ignored))"])
         } else if case .object = contents {
-            self.coverage = ["Current Kaset parser reachability: unsupported response root"]
+            self.coverage = ["Current Musik parser reachability: unsupported response root"]
         }
     }
 

@@ -8,10 +8,10 @@ cd "$ROOT"
 source "$ROOT/version.env"
 
 CONF=${1:-release}
-SIGNING_MODE=${KASET_SIGNING:-dev}
-PREBUILT_ASSETS_DIR=${KASET_PREBUILT_ASSETS_DIR:-}
-APP_NAME="Kaset"
-RELEASE_BUNDLE_ID="com.sertacozercan.Kaset"
+SIGNING_MODE=${MUSIK_SIGNING:-dev}
+PREBUILT_ASSETS_DIR=${MUSIK_PREBUILT_ASSETS_DIR:-}
+APP_NAME="Musik"
+RELEASE_BUNDLE_ID="com.longdang95.Musik"
 if [[ "$(printf '%s' "$CONF" | tr '[:upper:]' '[:lower:]')" == "debug" ]]; then
   BUNDLE_ID="${RELEASE_BUNDLE_ID}.debug"
 else
@@ -28,8 +28,8 @@ APP_INTENTS_SWIFT_FLAGS=(
   -Xswiftc -Xfrontend -Xswiftc -const-gather-protocols-file
   -Xswiftc -Xfrontend -Xswiftc "$APP_INTENTS_PROTOCOLS"
 )
-APP_SHORTCUTS_CATALOG="$ROOT/Sources/Kaset/Resources/AppShortcuts.xcstrings"
-SAFARI_EXTENSION_NAME="KasetSafariExtension"
+APP_SHORTCUTS_CATALOG="$ROOT/Sources/Musik/Resources/AppShortcuts.xcstrings"
+SAFARI_EXTENSION_NAME="MusikSafariExtension"
 SAFARI_EXTENSION_BUNDLE="$APP_BUNDLE/Contents/PlugIns/$SAFARI_EXTENSION_NAME.appex"
 SAFARI_MIN_VERSION="18.4"
 BROWSER_EXTENSION_SOURCE="$ROOT/BrowserExtension"
@@ -242,7 +242,7 @@ for key in sorted(set(catalog) - set(shortcuts)):
     errors.append(f"stale catalog entry: {key}")
 
 if errors:
-    print("ERROR: AppShortcuts.xcstrings is out of sync with KasetShortcuts:", file=sys.stderr)
+    print("ERROR: AppShortcuts.xcstrings is out of sync with MusikShortcuts:", file=sys.stderr)
     for error in errors:
         print(f"  {error}", file=sys.stderr)
     sys.exit(1)
@@ -451,9 +451,9 @@ cat > "$SAFARI_EXTENSION_BUNDLE/Contents/Info.plist" <<PLIST
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Open in Kaset</string>
+    <string>Open in Musik</string>
     <key>CFBundleDisplayName</key>
-    <string>Open in Kaset</string>
+    <string>Open in Musik</string>
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>CFBundleShortVersionString</key>
@@ -480,10 +480,10 @@ cat > "$SAFARI_EXTENSION_BUNDLE/Contents/Info.plist" <<PLIST
 PLIST
 plutil -lint "$SAFARI_EXTENSION_BUNDLE/Contents/Info.plist" >/dev/null
 
-SDEF_PATH="$ROOT/Sources/Kaset/Resources/Kaset.sdef"
+SDEF_PATH="$ROOT/Sources/Musik/Resources/Musik.sdef"
 if [[ -f "$SDEF_PATH" ]]; then
   echo "📜 Copying AppleScript definition..."
-  cp "$SDEF_PATH" "$APP_BUNDLE/Contents/Resources/Kaset.sdef"
+  cp "$SDEF_PATH" "$APP_BUNDLE/Contents/Resources/Musik.sdef"
 fi
 
 
@@ -495,8 +495,8 @@ xcrun xcstringstool compile "$APP_SHORTCUTS_CATALOG" \
   --output-directory "$APP_BUNDLE/Contents/Resources"
 
 
-ICON_SOURCE="$ROOT/Sources/Kaset/Resources/AppIcon.icon"
-APP_ASSET_CATALOG="$ROOT/Sources/Kaset/Resources/Assets.xcassets"
+ICON_SOURCE="$ROOT/Sources/Musik/Resources/AppIcon.icon"
+APP_ASSET_CATALOG="$ROOT/Sources/Musik/Resources/Assets.xcassets"
 
 if [[ -d "$ICON_SOURCE" ]]; then
   echo "🎨 Copying AppIcon.icon bundle..."
@@ -505,7 +505,7 @@ fi
 
 if [[ -n "$PREBUILT_ASSETS_DIR" ]]; then
   if [[ ! -f "$PREBUILT_ASSETS_DIR/Assets.car" ]]; then
-    echo "ERROR: KASET_PREBUILT_ASSETS_DIR ($PREBUILT_ASSETS_DIR) is missing Assets.car" >&2
+    echo "ERROR: MUSIK_PREBUILT_ASSETS_DIR ($PREBUILT_ASSETS_DIR) is missing Assets.car" >&2
     exit 1
   fi
   echo "🎨 Copying precompiled main asset catalog from $PREBUILT_ASSETS_DIR..."
@@ -590,7 +590,7 @@ if [[ ${#SWIFTPM_BUNDLES[@]} -gt 0 ]]; then
     fi
   done
 
-  SOURCE_LOCALIZATION_CATALOG="$ROOT/Sources/Kaset/Resources/Localizable.xcstrings"
+  SOURCE_LOCALIZATION_CATALOG="$ROOT/Sources/Musik/Resources/Localizable.xcstrings"
   if [[ -f "$SOURCE_LOCALIZATION_CATALOG" ]]; then
     echo "  → Compiling app localization catalog: $(basename "$SOURCE_LOCALIZATION_CATALOG")"
     xcrun xcstringstool compile "$SOURCE_LOCALIZATION_CATALOG" \
@@ -677,10 +677,10 @@ ${APP_LOCALIZATIONS_PLIST}
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>com.sertacozercan.kaset</string>
+            <string>com.longdang95.musik</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>kaset</string>
+                <string>musik</string>
             </array>
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
@@ -688,7 +688,7 @@ ${APP_LOCALIZATIONS_PLIST}
     </array>
 
     <key>SUFeedURL</key>
-    <string>https://raw.githubusercontent.com/sozercan/kaset/main/appcast.xml</string>
+    <string>https://raw.githubusercontent.com/longdang95/Musik/main/appcast.xml</string>
     <key>SUPublicEDKey</key>
     <string>qa2zoeXHqn+pluxQSGjn5HyIYA/iFtrEJz7S1BoslpI=</string>
     <key>SUEnableAutomaticChecks</key>
@@ -703,16 +703,16 @@ ${APP_LOCALIZATIONS_PLIST}
     <key>NSAppleScriptEnabled</key>
     <true/>
     <key>OSAScriptingDefinition</key>
-    <string>Kaset.sdef</string>
+    <string>Musik.sdef</string>
 
     <key>NSAudioCaptureUsageDescription</key>
-    <string>Kaset processes its own music output through a built-in equalizer. This permission only covers Kaset's own playback — no other app's audio is captured.</string>
+    <string>Musik processes its own music output through a built-in equalizer. This permission only covers Musik's own playback — no other app's audio is captured.</string>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>Kaset taps its own audio output (not the screen) so the built-in equalizer can apply effects to your music. No screen content is recorded.</string>
+    <string>Musik taps its own audio output (not the screen) so the built-in equalizer can apply effects to your music. No screen content is recorded.</string>
 
-    <key>KasetBuildTimestamp</key>
+    <key>MusikBuildTimestamp</key>
     <string>${BUILD_TIMESTAMP}</string>
-    <key>KasetGitCommit</key>
+    <key>MusikGitCommit</key>
     <string>${GIT_COMMIT}</string>
 </dict>
 </plist>
@@ -769,7 +769,7 @@ case "$SIGNING_MODE" in
     CODESIGN_ARGS=(--force --timestamp --options runtime --sign "$CODESIGN_ID")
     ;;
   *)
-    echo "ERROR: Unknown KASET_SIGNING mode: $SIGNING_MODE" >&2
+    echo "ERROR: Unknown MUSIK_SIGNING mode: $SIGNING_MODE" >&2
     echo "Expected one of: adhoc, dev, developer-id, unsigned" >&2
     exit 1
     ;;
@@ -799,13 +799,13 @@ if [[ -d "$SPARKLE" ]]; then
 fi
 
 echo "  → Signing Safari web extension..."
-codesign "${CODESIGN_ARGS[@]}" --entitlements "$ROOT/KasetSafariExtension.entitlements" "$SAFARI_EXTENSION_BUNDLE"
+codesign "${CODESIGN_ARGS[@]}" --entitlements "$ROOT/MusikSafariExtension.entitlements" "$SAFARI_EXTENSION_BUNDLE"
 
-if [[ -f "$ROOT/Kaset.entitlements" ]]; then
-  ENTITLEMENTS="$ROOT/Kaset.entitlements"
+if [[ -f "$ROOT/Musik.entitlements" ]]; then
+  ENTITLEMENTS="$ROOT/Musik.entitlements"
   if [[ "$BUNDLE_ID" != "$RELEASE_BUNDLE_ID" ]]; then
-    ENTITLEMENTS="$BUILD_DIR/Kaset.entitlements"
-    sed "s/${RELEASE_BUNDLE_ID//./\\.}-sp/${BUNDLE_ID}-sp/g" "$ROOT/Kaset.entitlements" > "$ENTITLEMENTS"
+    ENTITLEMENTS="$BUILD_DIR/Musik.entitlements"
+    sed "s/${RELEASE_BUNDLE_ID//./\\.}-sp/${BUNDLE_ID}-sp/g" "$ROOT/Musik.entitlements" > "$ENTITLEMENTS"
   fi
   codesign "${CODESIGN_ARGS[@]}" --entitlements "$ENTITLEMENTS" "$APP_BUNDLE"
 else

@@ -6,7 +6,7 @@
 
 ## Context
 
-Kaset needed AI-powered features for natural language music control, lyrics analysis, and queue management. Apple's Foundation Models framework (macOS 26+) provides on-device AI capabilities that align with our privacy-first approach and integrate seamlessly with the Apple ecosystem.
+Musik needed AI-powered features for natural language music control, lyrics analysis, and queue management. Apple's Foundation Models framework (macOS 26+) provides on-device AI capabilities that align with our privacy-first approach and integrate seamlessly with the Apple ecosystem.
 
 ## Decision
 
@@ -35,12 +35,12 @@ Use Apple's `@Generable` macro for type-safe AI responses:
 
 | Model | Purpose | File |
 |-------|---------|------|
-| `MusicIntent` | Parse natural language commands (play, queue, shuffle) | `Sources/Kaset/Models/AI/MusicIntent.swift` |
-| `MusicQuery` | Structured search queries with filters | `Sources/Kaset/Models/AI/MusicQuery.swift` |
-| `QueueIntent` | Queue-specific commands (add, remove, reorder) | `Sources/Kaset/Models/AI/QueueIntent.swift` |
-| `QueueChanges` | AI-suggested queue modifications | `Sources/Kaset/Models/AI/QueueChanges.swift` |
-| `LyricsSummary` | Lyrics analysis (themes, mood, explanation) | `Sources/Kaset/Models/AI/LyricsSummary.swift` |
-| `PlaylistChanges` | Playlist refinement suggestions | `Sources/Kaset/Models/AI/PlaylistChanges.swift` |
+| `MusicIntent` | Parse natural language commands (play, queue, shuffle) | `Sources/Musik/Models/AI/MusicIntent.swift` |
+| `MusicQuery` | Structured search queries with filters | `Sources/Musik/Models/AI/MusicQuery.swift` |
+| `QueueIntent` | Queue-specific commands (add, remove, reorder) | `Sources/Musik/Models/AI/QueueIntent.swift` |
+| `QueueChanges` | AI-suggested queue modifications | `Sources/Musik/Models/AI/QueueChanges.swift` |
+| `LyricsSummary` | Lyrics analysis (themes, mood, explanation) | `Sources/Musik/Models/AI/LyricsSummary.swift` |
+| `PlaylistChanges` | Playlist refinement suggestions | `Sources/Musik/Models/AI/PlaylistChanges.swift` |
 
 **Rationale**: `@Generable` provides compile-time safety and automatic JSON schema generation. Models are `Sendable` for safe concurrent use.
 
@@ -50,11 +50,11 @@ Implement `Tool` protocol for AI to access real data:
 
 | Tool | Purpose | File |
 |------|---------|------|
-| `MusicSearchTool` | Search YouTube Music catalog | `Sources/Kaset/Services/AI/Tools/MusicSearchTool.swift` |
-| `QueueTool` | Get current queue state | `Sources/Kaset/Services/AI/Tools/QueueTool.swift` |
-| `NowPlayingTool` | Get currently playing track | `Sources/Kaset/Services/AI/Tools/NowPlayingTool.swift` |
-| `PlaylistTool` | Get playlist contents | `Sources/Kaset/Services/AI/Tools/PlaylistTool.swift` |
-| `LibraryTool` | Access user's library | `Sources/Kaset/Services/AI/Tools/LibraryTool.swift` |
+| `MusicSearchTool` | Search YouTube Music catalog | `Sources/Musik/Services/AI/Tools/MusicSearchTool.swift` |
+| `QueueTool` | Get current queue state | `Sources/Musik/Services/AI/Tools/QueueTool.swift` |
+| `NowPlayingTool` | Get currently playing track | `Sources/Musik/Services/AI/Tools/NowPlayingTool.swift` |
+| `PlaylistTool` | Get playlist contents | `Sources/Musik/Services/AI/Tools/PlaylistTool.swift` |
+| `LibraryTool` | Access user's library | `Sources/Musik/Services/AI/Tools/LibraryTool.swift` |
 
 **Rationale**: Tools ground AI responses in real catalog data, preventing hallucination of song IDs or incorrect metadata.
 
@@ -124,7 +124,7 @@ Sessions are short-lived and task-specific:
 
 ### Warmup Strategy
 
-Call `prewarm()` API on app launch via `.task` modifier in `KasetApp.swift`. This loads the model into memory before user interaction.
+Call `prewarm()` API on app launch via `.task` modifier in `MusikApp.swift`. This loads the model into memory before user interaction.
 
 ## Consequences
 

@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Kaset currently has no way to report listening activity to external services. Users who use Last.fm for tracking their music history cannot get scrobbles from Kaset. Adding scrobbling support requires:
+Musik currently has no way to report listening activity to external services. Users who use Last.fm for tracking their music history cannot get scrobbles from Musik. Adding scrobbling support requires:
 
 1. **API key security** — Last.fm API requires a shared secret for signing requests. Embedding secrets in the app binary is a security risk.
 2. **Offline resilience** — Scrobbles should survive app crashes and network outages.
@@ -23,7 +23,7 @@ Implement scrobbling with three layers:
 
 2. **`ScrobblingCoordinator`** — An `@MainActor @Observable` service that observes `PlayerService`, records each track's playback as a history of played spans and seeks (`PlaybackHistory`), and recomputes the scrobbles owed from that history: one per qualifying play for a regular track, or one per qualifying entry credit for a mix. Each scrobble has a stable key, so recomputing never enqueues a play twice.
 
-3. **`ScrobbleQueue`** — A persistent JSON queue (`~/Library/Application Support/Kaset/scrobble-queue.json`) that ensures every scrobble is written to disk before network submission.
+3. **`ScrobbleQueue`** — A persistent JSON queue (`~/Library/Application Support/Musik/scrobble-queue.json`) that ensures every scrobble is written to disk before network submission.
 
 ### Cloudflare Worker Proxy
 

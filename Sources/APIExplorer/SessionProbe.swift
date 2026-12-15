@@ -151,7 +151,7 @@ enum SessionProbe {
             return nil
         }
         guard let cookies = settings.credentials?.cookies, !cookies.isEmpty else {
-            print("❌ No app cookies found. Sign in to Kaset first.")
+            print("❌ No app cookies found. Sign in to Musik first.")
             return nil
         }
         return (url, cookies)

@@ -1,0 +1,163 @@
+import Foundation
+import JavaScriptCore
+import Testing
+@testable import Musik
+
+@Suite("YouTube watch scripts", .tags(.service))
+@MainActor
+struct YouTubeWatchScriptTests {
+    @Test("The observer reports state with the document token and bound identity")
+    func observerReportsState() throws {
+        let context = try Self.observedContext()
+
+        #expect(context.evaluateScript("last('STATE_UPDATE').documentGeneration").toInt32() == 7)
+        #expect(context.evaluateScript("last('STATE_UPDATE').boundVideoId").toString() == "content")
+        #expect(context.evaluateScript("last('STATE_UPDATE').hasReadyMedia").toBool())
+        #expect(!context.evaluateScript("last('STATE_UPDATE').isLive").toBool())
+
+        try Self.run("video.duration = Infinity; fire('durationchange');", in: context)
+        #expect(context.evaluateScript("last('STATE_UPDATE').isLive").toBool())
+    }
+
+    @Test("VIDEO_ENDED posts once per playback and re-arms when playback restarts")
+    func endedOncePerPlayback() throws {
+        let context = try Self.observedContext()
+
+        try Self.run("video.ended = true; fire('ended'); fire('ended');", in: context)
+        #expect(context.evaluateScript("count('VIDEO_ENDED')").toInt32() == 1)
+
+        try Self.run("video.ended = false; fire('playing'); video.ended = true; fire('ended');", in: context)
+        #expect(context.evaluateScript("count('VIDEO_ENDED')").toInt32() == 2)
+        #expect(context.evaluateScript("last('VIDEO_ENDED').videoId").toString() == "content")
+    }
+
+    @Test("A pending seek lands once, reports SEEK_RESULT, and guards against snap-back")
+    func seekLandsAndGuards() throws {
+        let context = try Self.observedContext(seek: 42)
+
+        #expect(context.evaluateScript("video.currentTime").toDouble() == 42)
+        try Self.run("fire('seeked');", in: context)
+        #expect(context.evaluateScript("last('SEEK_RESULT').applied").toBool())
+        #expect(context.evaluateScript("last('SEEK_RESULT').target").toDouble() == 42)
+
+        try Self.run("video.currentTime = 0; fire('timeupdate');", in: context)
+        #expect(context.evaluateScript("video.currentTime").toDouble() == 42)
+        #expect(context.evaluateScript("count('SEEK_RESULT')").toInt32() == 1)
+    }
+
+    @Test("A seek that never lands retries three times, then reports failure")
+    func seekRetriesThenFails() throws {
+        let context = try Self.context()
+        try Self.run("Object.defineProperty(video, 'currentTime', { get: () => 12, set: () => { seekWrites += 1; } });", in: context)
+        try Self.install(seek: 42, in: context)
+
+        try Self.run("for (let i = 0; i < 5; i++) { runTimers(); }", in: context)
+
+        #expect(context.evaluateScript("seekWrites").toInt32() == 3)
+        #expect(context.evaluateScript("count('SEEK_RESULT')").toInt32() == 1)
+        #expect(!context.evaluateScript("last('SEEK_RESULT').applied").toBool())
+    }
+
+    @Test("Fullscreen requests become a bridge message only with a user gesture")
+    func fullscreenRedirect() throws {
+        let context = try Self.context()
+        try Self.run(YouTubeWatchScripts.fullscreenRedirect, in: context)
+
+        try Self.run("navigator.userActivation.isActive = false; rejected = false; new Element().requestFullscreen().catch(() => { rejected = true; });", in: context)
+        #expect(context.evaluateScript("count('TOGGLE_FULLSCREEN')").toInt32() == 0)
+        #expect(context.evaluateScript("rejected").toBool())
+
+        try Self.run("navigator.userActivation.isActive = true; new Element().webkitRequestFullscreen();", in: context)
+        #expect(context.evaluateScript("count('TOGGLE_FULLSCREEN')").toInt32() == 1)
+        #expect(context.evaluateScript("last('TOGGLE_FULLSCREEN').documentGeneration").toInt32() == 7)
+    }
+
+    @Test("Extraction isolates the video chain, and revealing an interstitial undoes it")
+    func extractionAndReveal() throws {
+        let context = try Self.context()
+        try Self.run(YouTubeWatchScripts.blackout, in: context)
+        try Self.run(YouTubeWatchScripts.extraction + "runFrames();", in: context)
+
+        #expect(context.evaluateScript("styles['musik-yt-video-style'] !== undefined").toBool())
+        #expect(context.evaluateScript("video.classList.has('musik-visible') && container.classList.has('musik-visible')").toBool())
+
+        try Self.run(YouTubeWatchScripts.revealInterstitial, in: context)
+
+        #expect(context.evaluateScript("Object.keys(styles).length").toInt32() == 0)
+        #expect(!context.evaluateScript("video.classList.has('musik-visible')").toBool())
+    }
+
+    private static func observedContext(seek: Double? = nil) throws -> JSContext {
+        let context = try self.context()
+        try self.install(seek: seek, in: context)
+        return context
+    }
+
+    private static func install(seek: Double?, in context: JSContext) throws {
+        if let seek {
+            try self.run("window.__musikSeek = { target: \(seek), videoId: 'content' };", in: context)
+        }
+        try self.run(YouTubeWatchObserverScript.source, in: context)
+    }
+
+    private static func context() throws -> JSContext {
+        let context = try #require(JSContext())
+        try self.run(self.harness, in: context)
+        return context
+    }
+
+    private static func run(_ script: String, in context: JSContext) throws {
+        context.exception = nil
+        context.evaluateScript(script)
+        try #require(context.exception == nil, "JavaScript exception: \(context.exception?.toString() ?? "")")
+    }
+
+    private static let harness = """
+    var window = globalThis;
+    var messages = [], listeners = {}, timers = [], frames = [], styles = {}, seekWrites = 0, rejected = false;
+    window.__musikDocumentGeneration = 7;
+    window.webkit = { messageHandlers: { youtubePlayer: { postMessage: m => messages.push(m) } } };
+    var navigator = { userActivation: { isActive: true } };
+    function Element() {}
+    Element.prototype.requestFullscreen = function() {};
+    Element.prototype.webkitRequestFullscreen = function() {};
+    function setTimeout(callback) { timers.push(callback); return timers.length; }
+    function clearTimeout() {}
+    function runTimers() { const pending = timers; timers = []; pending.forEach(f => f()); }
+    function requestAnimationFrame(callback) { frames.push(callback); return frames.length; }
+    function cancelAnimationFrame() {}
+    function runFrames() { while (frames.length) { frames.shift()(); } }
+    function last(type) { return messages.filter(m => m.type === type).pop() || {}; }
+    function count(type) { return messages.filter(m => m.type === type).length; }
+    function fire(name) { (listeners[name] || []).forEach(h => h({ type: name, currentTarget: video })); }
+    function node(parent) { return { parentElement: parent, classList: new Set() }; }
+    Set.prototype.contains = Set.prototype.has;
+    Set.prototype.remove = Set.prototype.delete;
+    var root = node(null), container = node(root);
+    var player = { getPresentingPlayerType: () => 1, getVideoData: () => ({ video_id: 'content', title: 'Clip' }),
+        classList: { contains: () => false }, addEventListener() {}, removeEventListener() {} };
+    var video = Object.assign(node(container), {
+        currentTime: 12, duration: 180, currentSrc: 'https://media.example/content', paused: false, ended: false,
+        seeking: false, readyState: 4, error: null,
+        seekable: { length: 1, start: () => 0, end: () => 180 },
+        addEventListener(name, handler) { (listeners[name] = listeners[name] || []).push(handler); }
+    });
+    function styleElement() {
+        return { set id(value) { this._id = value; styles[value] = this; }, get id() { return this._id; },
+            parentNode: { removeChild: s => { delete styles[s.id]; } } };
+    }
+    var document = {
+        title: 'Clip - YouTube', readyState: 'complete', documentElement: root, body: root,
+        head: { appendChild() {} },
+        createElement: styleElement,
+        getElementById: id => id === 'movie_player' ? player : styles[id] || null,
+        querySelector: s => s === 'video' || s === '#movie_player video' ? video : null,
+        querySelectorAll: s => s === '.musik-visible' ? [video, container].filter(n => n.classList.has('musik-visible')) : [],
+        addEventListener() {}
+    };
+    root.appendChild = function() {};
+    function MutationObserver() {}
+    MutationObserver.prototype.observe = function() {};
+    MutationObserver.prototype.disconnect = function() {};
+    """
+}

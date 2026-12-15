@@ -1,6 +1,6 @@
 # YouTube Mode (Source Toggle)
 
-Kaset can present two parallel experiences over the same Google login: the
+Musik can present two parallel experiences over the same Google login: the
 YouTube Music client (default) and a native client for regular YouTube.
 The source toggle at the bottom of the sidebar — above the profile
 switcher — flips between them. This document covers the YouTube side's
@@ -111,7 +111,7 @@ currently serves.
 ### Ask Gemini Activation Gate
 
 Current `get_panel` replies arrive through a singular list-mutation command.
-Kaset accepts text and follow-up chips only from the confirmed inserted
+Musik accepts text and follow-up chips only from the confirmed inserted
 `youChatItemViewModel` contents, while generated result/link objects remain
 non-interactive and undisplayed.
 
@@ -126,7 +126,7 @@ continuation; it never synthesizes or merges capabilities. Submission uses
 chip or free-text action; successful responses advance the revision and keep the
 validated composer available unless YouTube supplies a replacement. Follow-up
 chips remain server-issued, and any uncertain failure requires New Chat. Visible labels and
-answers are sanitized but not localized by Kaset. Assistant messages render
+answers are sanitized but not localized by Musik. Assistant messages render
 native Markdown blocks and inline emphasis; link destinations are stripped and
 never become interactive.
 
@@ -134,7 +134,7 @@ Production activation uses the fixed WEB request profile selected on July 30,
 2026. Eligibility remains account- and video-scoped: signed-out, guest, brand,
 identity-mismatched, malformed, and unsupported responses omit the panel. A
 validated direct chip remains usable even when unrelated panel-bootstrap
-continuations are ambiguous; Kaset never guesses or replays those panel commands.
+continuations are ambiguous; Musik never guesses or replays those panel commands.
 The
 [API discovery record](api-discovery.md#youtube-ask-gemini--youchat-investigation-2026-07-27)
 is the wire-level source of truth; this document records only the product and
@@ -215,20 +215,20 @@ account actions. The user scripts are:
      `duration`, `videoId`, bound media identity, `title`, `isAd`, `isLive`
    - `VIDEO_ENDED` once per playback of a media element
    - `SEEK_RESULT` after a resume or recovery seek lands or gives up
-   It also enforces the Kaset volume target (`window.__kasetTargetVolume`)
-   and disables YouTube's autonav toggle so Kaset stays in control.
+   It also enforces the Musik volume target (`window.__musikTargetVolume`)
+   and disables YouTube's autonav toggle so Musik stays in control.
 4. **Extraction** (document end): hides all page chrome with an ancestor-chain
    visibility approach (same pattern as the music video mode, see
    [video.md](video.md)): everything is `visibility: hidden` except the
-   `.kaset-visible` chain from `#movie_player video` to the root, enforced
-   per-frame while active. Defines `window.__kasetExtractVideo()` so
+   `.musik-visible` chain from `#movie_player video` to the root, enforced
+   per-frame while active. Defines `window.__musikExtractVideo()` so
    `didFinish` can re-run it on cached loads.
 
 Captions and quality are driven through the `movie_player` API
 (`getOption('captions','tracklist')`, `setPlaybackQualityRange`), fetched
 with retries once playback starts; the caption overlay is whitelisted in
 the extraction CSS and pinned to the bottom. Audio is force-unmuted
-whenever Kaset's volume target is audible (YouTube persists its own mute
+whenever Musik's volume target is audible (YouTube persists its own mute
 state). A document-start blackout stylesheet keeps loads black until the
 extraction chain reveals the video.
 
@@ -257,7 +257,7 @@ Handoff rules:
   playback instead of opening the floating window. The setting gates only this
   automatic hand-off — the player-bar PiP / Full-view buttons open the
   floating window regardless.
-- **Incoming YouTube links** (`kaset://open`, `youtube.com/watch`,
+- **Incoming YouTube links** (`musik://open`, `youtube.com/watch`,
   `youtu.be`) switch to the YouTube source and open the video's watch view
   in the main window through `YouTubePlayerService.watchRequest`. When the
   YouTube content is already on screen, the watch view is pushed onto the
@@ -272,7 +272,7 @@ Handoff rules:
   switches). A deliberately popped-out window keeps playing.
 - Closing the main window with the red button hides it and keeps an inline
   video playing as background audio. This never opens the floating window,
-  even when automatic pop-out is enabled. Reopening Kaset restores the same
+  even when automatic pop-out is enabled. Reopening Musik restores the same
   live inline surface.
 - Closing the floating window stops playback.
 
@@ -281,7 +281,7 @@ full player bar and traffic lights as hover chrome over corner-to-corner
 video, and its green button enters fullscreen. Fullscreen entered from
 the inline watch view docks the video back inline when fullscreen exits.
 
-KasetApp observes `surfaceLocation` and opens/closes the floating window;
+MusikApp observes `surfaceLocation` and opens/closes the floating window;
 `NSView` reparenting (`ensureInHierarchy`) moves the WebView between
 containers without interrupting playback.
 
@@ -345,13 +345,13 @@ or app termination.
 
 ### Ads
 
-Kaset does not block ads. During an ad, `STATE_UPDATE.isAd` is true and
+Musik does not block ads. During an ad, `STATE_UPDATE.isAd` is true and
 the native scrubber is disabled; YouTube Premium accounts see no ads.
 
 ## Testing
 
 - Parser tests run against sanitized captured fixtures in
-  `Tests/KasetTests/Fixtures/YouTube/` (captured via
+  `Tests/MusikTests/Fixtures/YouTube/` (captured via
   `api-explorer --youtube … -o`). Re-capture when YouTube ships renderer
   changes.
 - `MockYouTubeClient` (unit tests) and `MockUITestYouTubeClient`
@@ -385,7 +385,7 @@ the native scrubber is disabled; YouTube Premium accounts see no ads.
   accounts, persisted conversations, telemetry, clickable generated links, and
   Apple Intelligence dependencies.
 - No auto-advance to the next related video after `VIDEO_ENDED` (YouTube
-  autonav is disabled; Kaset shows the ended state — the bar's next
+  autonav is disabled; Musik shows the ended state — the bar's next
   button advances manually).
 - Initial like state is not parsed (actions are optimistic from
   `.none`); subscribe state is seeded from watch-next.
