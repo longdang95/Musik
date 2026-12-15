@@ -40,7 +40,7 @@ final class GitHubExtensionReleaseClientTests {
         #expect(GitHubExtensionReleaseClient.archiveTotals(fromZipInfo: "1 file, 12 bytes uncompressed, 12 bytes compressed:  0.0%")?.entries == 1)
         #expect(GitHubExtensionReleaseClient.archiveTotals(fromZipInfo: "Empty zipfile.") == nil)
 
-        let digest = "59447e97991588ad7aef9713fb4e0f32ca7ed0465dd8a9de5887afbd6b04c2d8"
+        let digest = "9239fb0e8442e04ce5cdea09ba3d27368816c05b4dc8301703ae74b590cb6d86"
         #expect(GitHubExtensionReleaseClient.matchesSHA256(Data("musik".utf8), expected: digest.uppercased()))
         #expect(!GitHubExtensionReleaseClient.matchesSHA256(Data("other".utf8), expected: digest))
     }
