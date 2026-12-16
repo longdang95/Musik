@@ -8,6 +8,8 @@ struct SyncedLyricLine: Identifiable, Equatable {
 }
 
 struct SyncedLyrics: Equatable {
+    private static let shortestBreakMs = 3000
+
     let lines: [SyncedLyricLine]
     let source: String
 
@@ -21,6 +23,15 @@ struct SyncedLyrics: Equatable {
 
     func displayBucket(at timeMs: Int) -> Int {
         SyncedLyricsBucket.at(timeMs, in: self.lineRanges).bucket
+    }
+
+    func sungLine(at timeMs: Int) -> SyncedLyricLine? {
+        let ranges = self.lineRanges
+        let sung = self.lines.indices.filter { !self.lines[$0].text.isEmpty }
+        guard let current = sung.last(where: { ranges[$0].startMs <= timeMs }) else { return nil }
+        let endMs = ranges[current].endMs
+        let nextStartMs = sung.first { ranges[$0].startMs > timeMs }.map { ranges[$0].startMs } ?? Int.max
+        return timeMs < endMs || nextStartMs - endMs < Self.shortestBreakMs ? self.lines[current] : nil
     }
 
     var lineRanges: [SyncedLyricLineRange] {

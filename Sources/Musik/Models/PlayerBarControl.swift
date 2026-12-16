@@ -24,8 +24,9 @@ enum PlayerBarControl: String, PlayerBarCustomizableControl {
     case queue
     case video
     case miniPlayer
+    case dynamicIsland
 
-    static let playbackOptions: [PlayerBarControl] = [.lyrics, .queue, .video, .miniPlayer]
+    static let playbackOptions: [PlayerBarControl] = [.lyrics, .queue, .video, .miniPlayer, .dynamicIsland]
 
     var displayName: String {
         switch self {
@@ -40,6 +41,7 @@ enum PlayerBarControl: String, PlayerBarCustomizableControl {
         case .queue: String(localized: "Queue")
         case .video: String(localized: "Video")
         case .miniPlayer: String(localized: "Mini Player")
+        case .dynamicIsland: String(localized: "Dynamic Island")
         }
     }
 }

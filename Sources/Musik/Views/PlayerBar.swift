@@ -83,6 +83,8 @@ struct PlayerBar: View {
             PlayerControlButton(control: .video(player), size: 15)
                 .keyboardShortcut("v", modifiers: [.command, .shift])
                 .accessibilityIdentifier(AccessibilityID.PlayerBar.videoButton)
+        case .dynamicIsland:
+            PlayerControlButton(control: .dynamicIsland(player), size: 15).accessibilityIdentifier(AccessibilityID.PlayerBar.dynamicIslandButton)
         default:
             PlayerControlButton(control: .miniPlayer(player), size: 15).accessibilityIdentifier(AccessibilityID.PlayerBar.miniPlayerButton)
         }

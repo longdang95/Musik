@@ -36,4 +36,20 @@ struct PlayerControlTests {
         player.currentTrackLikeStatus = .dislike
         #expect(PlayerControl.dislike(player).value == String(localized: "Disliked"))
     }
+
+    @Test("The Dynamic Island button comes last in the player bar and shows or hides the island")
+    func dynamicIsland() {
+        let player = PlayerService()
+        #expect(PlayerBarControl.playbackOptions.suffix(2) == [.miniPlayer, .dynamicIsland])
+        #expect(PlayerControl.dynamicIsland(player).label == String(localized: "Show in Dynamic Island"))
+        #expect(!PlayerControl.dynamicIsland(player).isActive)
+
+        PlayerControl.dynamicIsland(player).action()
+        #expect(player.isDynamicIslandVisible)
+        #expect(PlayerControl.dynamicIsland(player).isActive)
+        #expect(PlayerControl.dynamicIsland(player).label == String(localized: "Hide Dynamic Island"))
+
+        PlayerControl.dynamicIsland(player).action()
+        #expect(!player.isDynamicIslandVisible)
+    }
 }

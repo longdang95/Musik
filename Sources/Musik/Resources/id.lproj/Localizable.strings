@@ -137,6 +137,7 @@
 "E" = "E";
 "Number %lld, %@" = "Nomor %1$lld, %2$@";
 "e.g., Remove slow songs, reorder by energy..." = "mis. Hapus lagu lambat, urutkan ulang berdasarkan energi...";
+"Dynamic Island" = "Dynamic Island";
 "Edit" = "Edit";
 "Electronic" = "Elektronik";
 "Enable %@ Scrobbling" = "Aktifkan Scrobbling %@";
@@ -188,6 +189,7 @@
 "Guest mode. Switch back to your account." = "Mode tamu. Kembali ke akun Anda.";
 "Haptic Feedback" = "Umpan Balik Haptik";
 "Hidden" = "Tersembunyi";
+"Hide Dynamic Island" = "Sembunyikan Dynamic Island";
 "Hide Lyrics" = "Sembunyikan Lirik";
 "Hide lyrics explanation" = "Sembunyikan penjelasan lirik";
 "Hide replies" = "Sembunyikan balasan";
@@ -432,6 +434,7 @@
 "Show All" = "Tampilkan Semua";
 "Show All Controls" = "Tampilkan Semua Kontrol";
 "Show Controls on Video" = "Tampilkan Kontrol di Video";
+"Show in Dynamic Island" = "Tampilkan di Dynamic Island";
 "Show in Player Bar" = "Tampilkan di Bilah Pemutar";
 "Show Large Artwork" = "Tampilkan Artwork Besar";
 "Show Lyrics" = "Tampilkan Lirik";

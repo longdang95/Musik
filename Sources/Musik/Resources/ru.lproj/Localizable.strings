@@ -137,6 +137,7 @@
 "E" = "E";
 "Number %lld, %@" = "Номер %1$lld, %2$@";
 "e.g., Remove slow songs, reorder by energy..." = "например, убрать медленные треки, перестроить по энергии…";
+"Dynamic Island" = "Dynamic Island";
 "Edit" = "Правка";
 "Electronic" = "Электроника";
 "Enable %@ Scrobbling" = "Включить Scrobbling %@";
@@ -188,6 +189,7 @@
 "Guest mode. Switch back to your account." = "Гостевой режим. Переключитесь обратно на свой аккаунт.";
 "Haptic Feedback" = "Тактильная отдача";
 "Hidden" = "Скрыто";
+"Hide Dynamic Island" = "Скрыть Dynamic Island";
 "Hide Lyrics" = "Скрыть текст";
 "Hide lyrics explanation" = "Скрыть объяснение текста";
 "Hide replies" = "Скрыть ответы";
@@ -432,6 +434,7 @@
 "Show All" = "Показать все";
 "Show All Controls" = "Показать все элементы управления";
 "Show Controls on Video" = "Показывать элементы управления на видео";
+"Show in Dynamic Island" = "Показать в Dynamic Island";
 "Show in Player Bar" = "Показывать на панели проигрывателя";
 "Show Large Artwork" = "Показывать крупную обложку";
 "Show Lyrics" = "Показать текст";

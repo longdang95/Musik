@@ -6,10 +6,10 @@ import Testing
 @MainActor
 struct MiniPlayerWindowControllerTests {
     @Test("Minimizing and restoring an open mini player transfers playback hosting", arguments: [
-        PlayerService.MiniPlayerMode.auxiliary,
+        PlayerPresentation.MiniPlayerMode.auxiliary,
         .switchFromMainWindow,
     ])
-    func miniaturizationTransfersPlaybackHosting(mode: PlayerService.MiniPlayerMode) {
+    func miniaturizationTransfersPlaybackHosting(mode: PlayerPresentation.MiniPlayerMode) {
         let playerService = PlayerService()
         playerService.presentation.openMiniPlayer(mode: mode)
         let window = Self.makeWindow()

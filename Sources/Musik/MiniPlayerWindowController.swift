@@ -142,7 +142,7 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         self.playerService = nil
     }
 
-    static func size(for panel: PlayerService.MiniPlayerPanel) -> NSSize {
+    static func size(for panel: PlayerPresentation.MiniPlayerPanel) -> NSSize {
         switch panel {
         case .compact: NSSize(width: 320, height: 184)
         case .expanded: NSSize(width: 320, height: 320)
@@ -150,7 +150,7 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         }
     }
 
-    private static func makeWindow(contentView: NSView, panel: PlayerService.MiniPlayerPanel) -> NSWindow {
+    private static func makeWindow(contentView: NSView, panel: PlayerPresentation.MiniPlayerPanel) -> NSWindow {
         let window = NSWindow(
             contentRect: NSRect(origin: .zero, size: Self.size(for: panel)),
             styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],

@@ -1,6 +1,6 @@
 import Foundation
 
-struct LyricsSearchInfo {
+struct LyricsSearchInfo: Equatable {
     let title: String
     let artist: String
     let album: String?

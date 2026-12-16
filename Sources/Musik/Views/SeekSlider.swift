@@ -4,6 +4,7 @@ struct SeekSlider: View {
     enum Style {
         case mini
         case nowPlaying
+        case inline
     }
 
     var style = Style.mini
@@ -15,20 +16,34 @@ struct SeekSlider: View {
         let player = self.playerService
         let canSeek = player.duration > 0 && !player.isCurrentItemLive && !player.isShowingAd
         let time = self.scrub.time(progress: player.progress, duration: player.duration)
-        let isMini = self.style == .mini
-        VStack(spacing: isMini ? 8 : 4) {
-            self.slider
-                .disabled(!canSeek)
-            HStack {
-                Text(time.playbackClock)
-                Spacer()
-                Text(player.isCurrentItemLive ? String(localized: "LIVE") : "-\((player.duration - time).playbackClock)")
+        let elapsed = Text(time.playbackClock)
+        let remaining = Text(player.isCurrentItemLive ? String(localized: "LIVE") : "-\((player.duration - time).playbackClock)")
+        Group {
+            if self.style == .inline {
+                HStack(spacing: 8) {
+                    elapsed.frame(minWidth: 32, alignment: .leading)
+                    self.slider.disabled(!canSeek)
+                    remaining.frame(minWidth: 32, alignment: .trailing)
+                }
+                .font(.system(size: 10, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(.white.opacity(0.6))
+            } else {
+                let isMini = self.style == .mini
+                VStack(spacing: isMini ? 8 : 4) {
+                    self.slider.disabled(!canSeek)
+                    HStack {
+                        elapsed
+                        Spacer()
+                        remaining
+                    }
+                    .font(.system(size: isMini ? 9 : 11, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.white.opacity(isMini ? 0.76 : 0.55))
+                    .shadow(color: .black.opacity(isMini ? 0.56 : 0), radius: 2, y: 1)
+                    .overlay { WindowDragHandle() }
+                }
             }
-            .font(.system(size: isMini ? 9 : 11, weight: .semibold))
-            .monospacedDigit()
-            .foregroundStyle(.white.opacity(isMini ? 0.76 : 0.55))
-            .shadow(color: .black.opacity(isMini ? 0.56 : 0), radius: 2, y: 1)
-            .overlay { WindowDragHandle() }
         }
         .seekScrubbing(self.$scrub, progress: player.progress, identity: player.currentTrack?.videoId ?? "", canSeek: canSeek)
     }
@@ -45,7 +60,7 @@ struct SeekSlider: View {
                 .controlSize(.small)
                 .tint(PackageResourceLookup.brandAccent)
                 .accessibilityIdentifier(AccessibilityID.MiniPlayer.seekSlider)
-        case .nowPlaying:
+        case .nowPlaying, .inline:
             NowPlayingCapsuleSlider(
                 value: fraction,
                 accessibilityLabel: String(localized: "Playback position"),

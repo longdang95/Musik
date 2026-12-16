@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Musik
 
-@Suite(.serialized, .tags(.service))
+@Suite(.serialized, .tags(.service), .timeLimit(.minutes(1)))
 @MainActor
 struct SyncedLyricsServiceTests {
     private struct Provider: LyricsProvider {
@@ -30,8 +30,8 @@ struct SyncedLyricsServiceTests {
     private static let ytPlain = Lyrics(text: "YTMusic lyrics", source: "YTMusic Source")
     private static let synced = SyncedLyrics(lines: [SyncedLyricLine(timeInMs: 0, duration: 5000, text: "Synced line")], source: "LRCLib")
 
-    private static func info(_ videoId: String = "video") -> LyricsSearchInfo {
-        LyricsSearchInfo(title: "Song", artist: "Artist", album: nil, duration: 180, videoId: videoId)
+    private static func info(_ videoId: String = "video", title: String = "Song") -> LyricsSearchInfo {
+        LyricsSearchInfo(title: title, artist: "Artist", album: nil, duration: 180, videoId: videoId)
     }
 
     @Test("Prefers synced lyrics, then YTMusic plain lyrics, then provider order")
@@ -118,6 +118,108 @@ struct SyncedLyricsServiceTests {
         await gate.open()
         await staleTask.value
         #expect(service.currentLyrics == .synced(Self.synced))
+        #expect(!service.isLoading)
+    }
+
+    @Test("A lyrics view that closes mid-search doesn't cost the others the song's lyrics", arguments: [0, 1])
+    func closingOneOfTwoViews(closed: Int) async {
+        let gate = AsyncGate()
+        let previous = SyncedLyrics(lines: [SyncedLyricLine(timeInMs: 0, duration: 1, text: "Previous song")], source: "LRCLib")
+        let next = Self.synced
+        let provider = Provider("LRCLib") { info in
+            guard info.videoId == "next" else { return .synced(previous) }
+            await gate.wait()
+            return Task.isCancelled ? .unavailable : .synced(next)
+        }
+        let service = SyncedLyricsService(providers: [provider])
+        await service.fetchLyrics(for: Self.info("previous"))
+
+        var views: [Task<Void, Never>] = []
+        for _ in 0 ..< 2 {
+            views.append(Task { await service.fetchLyrics(for: Self.info("next")) })
+            for _ in 0 ..< 20 {
+                await Task.yield()
+            }
+        }
+        views[closed].cancel()
+        await gate.open()
+        for view in views {
+            await view.value
+        }
+        #expect(service.currentLyrics == .synced(next))
+        #expect(!service.isLoading)
+        #expect(provider.calls.count == 2)
+    }
+
+    @Test("Moving to another song stops the previous search, and only that one")
+    func skippedSong() async throws {
+        let gate = AsyncGate()
+        let stopped = LockedCounter()
+        let provider = Provider("LRCLib") { info in
+            guard info.videoId == "skipped" else {
+                await gate.wait()
+                return .unavailable
+            }
+            try? await Task.sleep(for: .seconds(30))
+            stopped.increment()
+            return .unavailable
+        }
+        let service = SyncedLyricsService(providers: [provider])
+        let skipped = Task { await service.fetchLyrics(for: Self.info("skipped")) }
+        while provider.calls.isEmpty {
+            await Task.yield()
+        }
+        let next = Task { await service.fetchLyrics(for: Self.info("next")) }
+        try #require(await eventually { stopped.count == 1 })
+        await skipped.value
+        #expect(service.isLoading)
+        await gate.open()
+        await next.value
+        #expect(!service.isLoading)
+    }
+
+    @Test("A song whose title arrives mid-search is searched again under that title")
+    func titleArrivesMidSearch() async {
+        let gate = AsyncGate()
+        let found = Self.synced
+        let provider = Provider("LRCLib") { info in
+            guard info.title == "Song" else {
+                await gate.wait()
+                return .unavailable
+            }
+            return .synced(found)
+        }
+        let service = SyncedLyricsService(providers: [provider])
+        let untitled = Task { await service.fetchLyrics(for: Self.info(title: "Loading...")) }
+        while provider.calls.isEmpty {
+            await Task.yield()
+        }
+        let titled = Task { await service.fetchLyrics(for: Self.info()) }
+        #expect(await eventually { service.currentLyrics == .synced(found) })
+        await gate.open()
+        await untitled.value
+        await titled.value
+        #expect(service.currentLyrics == .synced(found))
+        #expect(!service.isLoading)
+    }
+
+    @Test("A load outlives the view that asked for it, plain lyrics included")
+    func loadOutlivesItsView() async {
+        let gate = AsyncGate()
+        let client = MockYTMusicClient()
+        client.lyricsResponses["video"] = Self.ytPlain
+        let service = SyncedLyricsService(providers: [Provider("LRCLib") { _ in
+            await gate.wait()
+            return .unavailable
+        }])
+        let view = Task { await service.load(TestFixtures.makeSong(id: "video"), client: client) }
+        while !service.isLoading {
+            await Task.yield()
+        }
+        view.cancel()
+        await gate.open()
+        await view.value
+        #expect(service.currentLyrics == .plain(Self.ytPlain))
         #expect(!service.isLoading)
     }
 

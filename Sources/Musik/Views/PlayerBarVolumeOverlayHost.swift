@@ -57,7 +57,7 @@ private final class VolumeOverlayAnchorView: NSView {
 
     var onDismiss: (() -> Void)?
     private var panel: NSPanel?
-    private var hostingView: FirstMouseHostingView?
+    private var hostingView: FirstMouseHostingView<AnyView>?
     private var mouseMonitor: Any?
     private var resignObserver: NSObjectProtocol?
 
@@ -155,11 +155,5 @@ private final class VolumeOverlayAnchorView: NSView {
         panel.animationBehavior = .none
         panel.collectionBehavior = [.fullScreenAuxiliary, .transient]
         return panel
-    }
-}
-
-private final class FirstMouseHostingView: NSHostingView<AnyView> {
-    override func acceptsFirstMouse(for _: NSEvent?) -> Bool {
-        true
     }
 }

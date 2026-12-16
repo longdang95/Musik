@@ -30,6 +30,14 @@ struct PlayerPresentationTests {
         #expect(player.miniPlayerPanel == .compact)
     }
 
+    @Test("Clearing playback hides the Dynamic Island with the other player surfaces")
+    func resetHidesDynamicIsland() {
+        let player = PlayerService()
+        player.isDynamicIslandVisible = true
+        player.presentation.reset()
+        #expect(!player.isDynamicIslandVisible)
+    }
+
     @Test("Artist navigation requests are consumed once")
     func artistNavigation() throws {
         let player = PlayerService()

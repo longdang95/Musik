@@ -56,6 +56,7 @@ struct PlaybackWindows: ViewModifier {
             .onChange(of: self.player.isMiniPlayerVisible) { self.miniPlayerVisibilityChanged($1) }
             .onChange(of: self.player.miniPlayerPanel) { MiniPlayerWindowController.shared.syncWindowState() }
             .onChange(of: self.settings.keepMiniPlayerOnTop) { MiniPlayerWindowController.shared.syncWindowState() }
+            .onChange(of: self.player.isDynamicIslandVisible) { self.dynamicIslandVisibilityChanged($1) }
             .onChange(of: self.settings.keepYouTubeVideoOnTop) { YouTubeVideoWindowController.shared.syncWindowState() }
     }
 
@@ -71,6 +72,7 @@ struct PlaybackWindows: ViewModifier {
             self.player.session.tearDownForExperienceChange()
             self.player.showFullScreenPlayer = false
             MiniPlayerWindowController.shared.close()
+            DynamicIslandWindowController.shared.close()
             if restoresMainWindow {
                 _ = self.player.presentation.consumeMiniPlayerMainWindowRestoreRequest()
                 self.showMainWindow()
@@ -102,5 +104,19 @@ struct PlaybackWindows: ViewModifier {
             guard self.player.isMiniPlayerVisible, self.player.miniPlayerMode == .switchFromMainWindow else { return }
             self.hideMainWindow()
         }
+    }
+
+    private func dynamicIslandVisibilityChanged(_ isVisible: Bool) {
+        guard isVisible else {
+            DynamicIslandWindowController.shared.close()
+            return
+        }
+        DynamicIslandWindowController.shared.show(
+            playerService: self.player,
+            client: self.services.client,
+            syncedLyricsService: self.services.syncedLyrics,
+            authService: self.services.auth,
+            showMainWindow: self.showMainWindow
+        )
     }
 }

@@ -95,6 +95,7 @@ final class PlayerPresentation {
 
     func reset() {
         self.player.isMiniPlayerVisible = false
+        self.player.isDynamicIslandVisible = false
         self.player.showLyrics = false
         self.player.showQueue = false
         self.player.showVideo = false

@@ -232,7 +232,7 @@ and delegates behavior to one collaborator per responsibility:
 | `QueueMetadataEnricher` | Background metadata for queued songs |
 | `CurrentTrackLibrary` | Like/dislike and library membership, serialized per song |
 | `PlaybackSessionStore` | Saves and restores the queue and position |
-| `PlayerPresentation` | Mini player, full-screen, lyrics, and queue panels |
+| `PlayerPresentation` | Mini player, Dynamic Island, full-screen, lyrics, and queue panels |
 
 Every async path checks `MusicPlaybackIntent` or the queue context by identity
 after it suspends ([ADR-0027](adr/0027-native-music-playback-intents-and-queue-entry-identity.md)).
@@ -438,16 +438,17 @@ Coordinates synced and plain lyrics resolution for the current track:
 - Searches all registered `LyricsProvider` implementations concurrently using `LyricsSearchInfo`
 - Ships with `LRCLibProvider` as the default synced lyrics source and parses LRC payloads with `LRCParser`
 - Caches results in memory by `videoId` and can upgrade cached plain lyrics when synced lyrics become available later
-- Ignores stale async completions by comparing request identity when the user changes tracks quickly
+- Runs one lookup per song, shared by every view that asks for it. Closing a view doesn't stop the lookup; asking for another song cancels it
 - `load(_:client:)` falls back to plain YouTube Music lyrics when providers return nothing
 - Preserves plain lyrics fallback state until a higher-quality synced result is resolved
+- `sungLine(for:)` returns the line to show on its own in the Dynamic Island, or `nil` when the title should show instead ([ADR-0058](adr/0058-dynamic-island-player.md))
 
 **Related Files**:
 - `Sources/Musik/Services/Lyrics/LyricsProvider.swift` — Provider protocol and search model
 - `Sources/Musik/Services/Lyrics/Providers/LRCLibProvider.swift` — External synced lyrics provider
 - `Sources/Musik/Services/API/Parsers/LRCParser.swift` — LRC to `SyncedLyrics` parser
 
-**Integration**: Created once in `MusikApp` and injected through the SwiftUI environment for lyrics views.
+**Integration**: Created once in `MusikApp` and injected through the SwiftUI environment for lyrics views and the Dynamic Island.
 
 See [ADR-0012: Synced Lyrics Provider Architecture](adr/0012-synced-lyrics-architecture.md) for design details.
 
@@ -959,7 +960,7 @@ PlayerBarMusicTimeline(scrub: $scrub, segments: segments)
 PlayerBarProgressLane(scrub: $scrub, progress: playerService.progress, duration: playerService.duration, ...)
 ```
 
-- `PlayerBarMusicTimeline`, `PlayerBarMixTracksMenu`, `SeekSlider`, and `YouTubePlayerBarTimelineLane` are the only player views that read progress. Don't add progress reads to `PlayerBar`, `MiniPlayerWindow`, `FullScreenPlayerView`, or `YouTubePlayerBar`.
+- `PlayerBarMusicTimeline`, `PlayerBarMixTracksMenu`, `SeekSlider`, and `YouTubePlayerBarTimelineLane` are the only player views that read progress. Don't add progress reads to `PlayerBar`, `MiniPlayerWindow`, `DynamicIslandView`, `FullScreenPlayerView`, or `YouTubePlayerBar`.
 - Compute values that don't depend on progress, such as mix segments, in the parent and pass them in.
 - `SeekScrub` is a value-type state (`idle`, `scrubbing`, `settling`). Per-tick reconciliation assigns it back only when it changes (`seekScrubbing(_:progress:identity:canSeek:)`), so a steady tick never invalidates the views that own it.
 

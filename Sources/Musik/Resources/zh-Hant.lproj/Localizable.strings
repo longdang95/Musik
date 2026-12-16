@@ -142,6 +142,7 @@
 "Downloading" = "正在下載";
 "Drag to reorder" = "拖曳以重新排序";
 "E" = "E";
+"Dynamic Island" = "動態島";
 "Edit" = "編輯";
 "Electronic" = "電子";
 "Enable %@ Scrobbling" = "啟用 %@ Scrobbling";
@@ -194,6 +195,7 @@
 "Guest mode. Switch back to your account." = "訪客模式。切換回你的帳號。";
 "Haptic Feedback" = "觸覺回饋";
 "Hidden" = "已隱藏";
+"Hide Dynamic Island" = "隱藏動態島";
 "Hide Lyrics" = "隱藏歌詞";
 "Hide lyrics explanation" = "隱藏歌詞解讀";
 "Hide replies" = "隱藏回覆";
@@ -443,6 +445,7 @@
 "Show All" = "顯示全部";
 "Show All Controls" = "顯示所有控制項目";
 "Show Controls on Video" = "在影片上顯示控制項目";
+"Show in Dynamic Island" = "在動態島中顯示";
 "Show in Player Bar" = "在播放列中顯示";
 "Show Large Artwork" = "顯示大尺寸封面";
 "Show Lyrics" = "顯示歌詞";

@@ -38,29 +38,8 @@ struct LyricsView: View {
                 await self.syncedLyricsService.load(track, client: self.client)
             }
         }
-        .onChange(of: self.syncedLyricsService.currentLyrics) { _, newLyrics in
-            self.updateLyricsTimeline(for: newLyrics)
-        }
-        .onDisappear {
-            self.playerService.lyricsTimeline.releaseLease()
-        }
-        .onAppear {
-            self.playerService.lyricsTimeline.acquireLease()
-            self.updateLyricsTimeline(for: self.syncedLyricsService.currentLyrics)
-        }
+        .followsLyrics()
         .accessibilityIdentifier(AccessibilityID.Lyrics.panel)
-    }
-
-    private func updateLyricsTimeline(for result: LyricResult) {
-        if case let .synced(synced) = result {
-            self.playerService.currentLyricsLineIndex = nil
-            self.playerService.currentLyricsDisplayTimeMs = nil
-            self.playerService.lyricsTimeline.start(lineRanges: synced.lineRanges)
-        } else {
-            self.playerService.lyricsTimeline.stop()
-            self.playerService.currentLyricsLineIndex = nil
-            self.playerService.currentLyricsDisplayTimeMs = nil
-        }
     }
 
     private var headerView: some View {

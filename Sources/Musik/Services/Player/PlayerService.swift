@@ -8,8 +8,6 @@ final class PlayerService {
     typealias PlaybackState = MusicPlaybackState
     typealias RepeatMode = MusicRepeatMode
     typealias ShuffleMode = MusicShuffleMode
-    typealias MiniPlayerMode = PlayerPresentation.MiniPlayerMode
-    typealias MiniPlayerPanel = PlayerPresentation.MiniPlayerPanel
 
     static var shared: PlayerService?
 
@@ -37,9 +35,10 @@ final class PlayerService {
     var currentTrackFeedbackTokens: FeedbackTokens?
     var isMiniPlayerVisible = false
     var isMiniPlayerMiniaturized = false
-    var miniPlayerMode: MiniPlayerMode = .auxiliary
-    var miniPlayerPanel: MiniPlayerPanel = .compact
+    var miniPlayerMode: PlayerPresentation.MiniPlayerMode = .auxiliary
+    var miniPlayerPanel: PlayerPresentation.MiniPlayerPanel = .compact
     var shouldRestoreMainWindowWhenMiniPlayerCloses = false
+    var isDynamicIslandVisible = false
     var showFullScreenPlayer = false
     var showVideo = false
     var queueDisplayMode: QueueDisplayMode = .popup

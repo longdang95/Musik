@@ -7,6 +7,7 @@ struct AccessibilityIdentifiersTests {
     func auxiliaryWindows() {
         #expect(AccessibilityID.isAuxiliaryPlayerWindowIdentifier(AccessibilityID.VideoWindow.container))
         #expect(AccessibilityID.isAuxiliaryPlayerWindowIdentifier(AccessibilityID.MiniPlayer.container))
+        #expect(AccessibilityID.isAuxiliaryPlayerWindowIdentifier(AccessibilityID.DynamicIsland.container))
         #expect(AccessibilityID.isAuxiliaryPlayerWindowIdentifier(AccessibilityID.YouTubeContent.videoWindow))
         #expect(!AccessibilityID.isAuxiliaryPlayerWindowIdentifier(nil))
         #expect(!AccessibilityID.isAuxiliaryPlayerWindowIdentifier(""))

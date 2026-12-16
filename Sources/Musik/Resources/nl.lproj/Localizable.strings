@@ -137,6 +137,7 @@
 "E" = "E";
 "Number %lld, %@" = "Nummer %1$lld, %2$@";
 "e.g., Remove slow songs, reorder by energy..." = "bijv. langzame nummers verwijderen, opnieuw ordenen op energie…";
+"Dynamic Island" = "Dynamic Island";
 "Edit" = "Wijzig";
 "Electronic" = "Elektronisch";
 "Enable %@ Scrobbling" = "%@-scrobbling inschakelen";
@@ -188,6 +189,7 @@
 "Guest mode. Switch back to your account." = "Gastmodus. Schakel terug naar je account.";
 "Haptic Feedback" = "Haptische feedback";
 "Hidden" = "Verborgen";
+"Hide Dynamic Island" = "Verberg Dynamic Island";
 "Hide Lyrics" = "Verberg songteksten";
 "Hide lyrics explanation" = "Verberg uitleg van songteksten";
 "Hide replies" = "Reacties verbergen";
@@ -432,6 +434,7 @@
 "Show All" = "Toon alles";
 "Show All Controls" = "Alle bedieningselementen tonen";
 "Show Controls on Video" = "Bediening op video tonen";
+"Show in Dynamic Island" = "Tonen in Dynamic Island";
 "Show in Player Bar" = "Tonen in spelerbalk";
 "Show Large Artwork" = "Grote illustratie tonen";
 "Show Lyrics" = "Toon songteksten";

@@ -141,6 +141,7 @@
 "Downloading" = "ダウンロード中";
 "Drag to reorder" = "ドラッグして並べ替え";
 "E" = "E";
+"Dynamic Island" = "Dynamic Island";
 "Edit" = "編集";
 "Electronic" = "エレクトロニック";
 "Enable %@ Scrobbling" = "%@ スクロブリングを有効にする";
@@ -193,6 +194,7 @@
 "Guest mode. Switch back to your account." = "ゲストモードです。アカウントに戻るには切り替えてください。";
 "Haptic Feedback" = "触覚フィードバック";
 "Hidden" = "非表示";
+"Hide Dynamic Island" = "Dynamic Island を非表示";
 "Hide Lyrics" = "歌詞を非表示";
 "Hide lyrics explanation" = "歌詞の説明を非表示";
 "Hide replies" = "返信を非表示";
@@ -441,6 +443,7 @@
 "Show All" = "すべて表示";
 "Show All Controls" = "すべてのコントロールを表示";
 "Show Controls on Video" = "動画上にコントロールを表示";
+"Show in Dynamic Island" = "Dynamic Island に表示";
 "Show in Player Bar" = "プレイヤーバーに表示";
 "Show Large Artwork" = "大きなアートワークを表示";
 "Show Lyrics" = "歌詞を表示";

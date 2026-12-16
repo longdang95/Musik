@@ -167,6 +167,19 @@ extension PlayerControl {
         }
     }
 
+    static func dynamicIsland(_ player: PlayerService) -> PlayerControl {
+        let isVisible = player.isDynamicIslandVisible
+        return PlayerControl(
+            symbol: "rectangle.topthird.inset.filled",
+            label: isVisible ? String(localized: "Hide Dynamic Island") : String(localized: "Show in Dynamic Island"),
+            value: isVisible ? String(localized: "Showing") : String(localized: "Hidden"),
+            isActive: isVisible
+        ) {
+            HapticService.toggle()
+            player.isDynamicIslandVisible.toggle()
+        }
+    }
+
     static func mute(_ player: PlayerService) -> PlayerControl {
         PlayerControl(
             symbol: self.volumeSymbol(player.volume),

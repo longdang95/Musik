@@ -137,6 +137,7 @@
 "E" = "E";
 "Number %lld, %@" = "%1$lld numara, %2$@";
 "e.g., Remove slow songs, reorder by energy..." = "örn. Yavaş şarkıları kaldır, enerjiye göre yeniden sırala...";
+"Dynamic Island" = "Dynamic Island";
 "Edit" = "Düzenle";
 "Electronic" = "Elektronik";
 "Enable %@ Scrobbling" = "%@ Scrobbling'i Etkinleştir";
@@ -188,6 +189,7 @@
 "Guest mode. Switch back to your account." = "Misafir modu. Hesabınıza geri dönün.";
 "Haptic Feedback" = "Haptik Geri Bildirim";
 "Hidden" = "Gizli";
+"Hide Dynamic Island" = "Dynamic Island'ı Gizle";
 "Hide Lyrics" = "Şarkı Sözlerini Gizle";
 "Hide lyrics explanation" = "Şarkı sözü açıklamasını gizle";
 "Hide replies" = "Yanıtları gizle";
@@ -432,6 +434,7 @@
 "Show All" = "Tümünü Göster";
 "Show All Controls" = "Tüm Denetimleri Göster";
 "Show Controls on Video" = "Kontrolleri Videonun Üzerinde Göster";
+"Show in Dynamic Island" = "Dynamic Island'da Göster";
 "Show in Player Bar" = "Oynatıcı Çubuğunda Göster";
 "Show Large Artwork" = "Büyük kapak görselini göster";
 "Show Lyrics" = "Şarkı Sözlerini Göster";

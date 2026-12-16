@@ -142,6 +142,7 @@
 "Downloading" = "正在下载";
 "Drag to reorder" = "拖动以重新排序";
 "E" = "E";
+"Dynamic Island" = "灵动岛";
 "Edit" = "编辑";
 "Electronic" = "电子";
 "Enable %@ Scrobbling" = "启用 %@ Scrobbling";
@@ -194,6 +195,7 @@
 "Guest mode. Switch back to your account." = "访客模式。切换回你的账号。";
 "Haptic Feedback" = "触觉反馈";
 "Hidden" = "已隐藏";
+"Hide Dynamic Island" = "隐藏灵动岛";
 "Hide Lyrics" = "隐藏歌词";
 "Hide lyrics explanation" = "隐藏歌词解读";
 "Hide replies" = "隐藏回复";
@@ -443,6 +445,7 @@
 "Show All" = "显示全部";
 "Show All Controls" = "显示所有控制项";
 "Show Controls on Video" = "在视频上显示控制";
+"Show in Dynamic Island" = "在灵动岛中显示";
 "Show in Player Bar" = "在播放栏中显示";
 "Show Large Artwork" = "显示大尺寸封面";
 "Show Lyrics" = "显示歌词";

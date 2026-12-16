@@ -33,7 +33,7 @@ struct MiniPlayerWindow: View {
         .accessibilityIdentifier(AccessibilityID.MiniPlayer.container)
     }
 
-    private var panel: PlayerService.MiniPlayerPanel {
+    private var panel: PlayerPresentation.MiniPlayerPanel {
         self.playerService.miniPlayerPanel
     }
 
@@ -48,7 +48,7 @@ struct MiniPlayerWindow: View {
     }
 
     @ViewBuilder
-    private func panelContent(for panel: PlayerService.MiniPlayerPanel) -> some View {
+    private func panelContent(for panel: PlayerPresentation.MiniPlayerPanel) -> some View {
         switch panel {
         case .compact:
             self.header

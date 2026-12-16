@@ -125,9 +125,10 @@ struct PlayerControlLabel: View {
     private var flatGlyph: some View {
         let restingFill = self.style == .flatFilled ? 0.10 : 0
         let hoverFill = self.isHovering && self.isEnabled ? 0.12 : 0
+        let diameter = max(26, self.size + 13)
         return self.glyph
             .symbolRenderingMode(.monochrome)
-            .frame(width: 26, height: 26)
+            .frame(width: diameter, height: diameter)
             .background(.white.opacity(restingFill + hoverFill), in: .circle)
             .contentShape(.circle)
             .onHover { self.isHovering = $0 }

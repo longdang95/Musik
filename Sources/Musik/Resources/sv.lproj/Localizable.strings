@@ -137,6 +137,7 @@
 "E" = "E";
 "Number %lld, %@" = "Nummer %1$lld, %2$@";
 "e.g., Remove slow songs, reorder by energy..." = "t.ex. ta bort långsamma låtar, ordna om efter energi…";
+"Dynamic Island" = "Dynamic Island";
 "Edit" = "Redigera";
 "Electronic" = "Elektronisk";
 "Enable %@ Scrobbling" = "Aktivera %@-scrobbling";
@@ -188,6 +189,7 @@
 "Guest mode. Switch back to your account." = "Gästläge. Växla tillbaka till ditt konto.";
 "Haptic Feedback" = "Haptisk feedback";
 "Hidden" = "Dold";
+"Hide Dynamic Island" = "Dölj Dynamic Island";
 "Hide Lyrics" = "Dölj sångtext";
 "Hide lyrics explanation" = "Dölj förklaring av sångtext";
 "Hide replies" = "Dölj svar";
@@ -432,6 +434,7 @@
 "Show All" = "Visa alla";
 "Show All Controls" = "Visa alla reglage";
 "Show Controls on Video" = "Visa reglage på videon";
+"Show in Dynamic Island" = "Visa i Dynamic Island";
 "Show in Player Bar" = "Visa i spelarfältet";
 "Show Large Artwork" = "Visa stor omslagsbild";
 "Show Lyrics" = "Visa sångtext";

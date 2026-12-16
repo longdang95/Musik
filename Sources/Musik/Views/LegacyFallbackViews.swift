@@ -173,12 +173,7 @@ struct SimpleLyricsView: View {
             .compatGlass(interactive: true, in: .rect(cornerRadius: 20), isEnabled: self.showsPanel)
         }
         .task(id: self.playerService.currentTrack?.videoId) { await self.loadLyrics() }
-        .onChange(of: self.syncedLyricsService.currentLyrics) { _, lyrics in self.updateLyricsTimeline(for: lyrics) }
-        .onAppear {
-            self.playerService.lyricsTimeline.acquireLease()
-            self.updateLyricsTimeline(for: self.syncedLyricsService.currentLyrics)
-        }
-        .onDisappear { self.playerService.lyricsTimeline.releaseLease() }
+        .followsLyrics()
         .accessibilityIdentifier(AccessibilityID.Lyrics.fallbackPanel)
     }
 
@@ -227,16 +222,6 @@ struct SimpleLyricsView: View {
             Image(systemName: icon).font(.system(size: 40)).foregroundStyle(.tertiary)
             Text(title).font(.headline).foregroundStyle(.secondary)
             Text(detail).font(.subheadline).foregroundStyle(.tertiary).multilineTextAlignment(.center).padding(.horizontal, 24)
-        }
-    }
-
-    private func updateLyricsTimeline(for result: LyricResult) {
-        self.playerService.currentLyricsLineIndex = nil
-        self.playerService.currentLyricsDisplayTimeMs = nil
-        if case let .synced(synced) = result {
-            self.playerService.lyricsTimeline.start(lineRanges: synced.lineRanges)
-        } else {
-            self.playerService.lyricsTimeline.stop()
         }
     }
 

@@ -137,6 +137,7 @@
 "E" = "E";
 "Number %lld, %@" = "Nummer %1$lld, %2$@";
 "e.g., Remove slow songs, reorder by energy..." = "z. B. langsame Titel entfernen, nach Energie neu anordnen…";
+"Dynamic Island" = "Dynamic Island";
 "Edit" = "Bearbeiten";
 "Electronic" = "Elektronisch";
 "Enable %@ Scrobbling" = "%@-Scrobbling aktivieren";
@@ -188,6 +189,7 @@
 "Guest mode. Switch back to your account." = "Gastmodus. Wechsle zurück zu deinem Account.";
 "Haptic Feedback" = "Haptisches Feedback";
 "Hidden" = "Ausgeblendet";
+"Hide Dynamic Island" = "Dynamic Island ausblenden";
 "Hide Lyrics" = "Songtext ausblenden";
 "Hide lyrics explanation" = "Songtext-Erklärung ausblenden";
 "Hide replies" = "Antworten ausblenden";
@@ -432,6 +434,7 @@
 "Show All" = "Alle anzeigen";
 "Show All Controls" = "Alle Steuerelemente anzeigen";
 "Show Controls on Video" = "Steuerelemente auf dem Video anzeigen";
+"Show in Dynamic Island" = "In der Dynamic Island anzeigen";
 "Show in Player Bar" = "In der Player-Leiste anzeigen";
 "Show Large Artwork" = "Großes Artwork anzeigen";
 "Show Lyrics" = "Songtext anzeigen";
