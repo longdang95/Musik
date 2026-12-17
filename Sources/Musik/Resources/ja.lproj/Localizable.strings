@@ -737,3 +737,17 @@
 "Installed" = "インストール済み";
 "Auto-Advance Shorts" = "ショートを自動で次へ";
 "Move to the next Short when the current one ends." = "再生中のショートが終わったら次のショートに移動します。";
+"Skin" = "スキン";
+"Contemporary" = "コンテンポラリー";
+"Vintage" = "ヴィンテージ";
+"Changes how the equalizer looks. It doesn’t change the sound." = "イコライザの見た目を変更します。音は変わりません。";
+"Modern" = "モダン";
+"Midnight Neon" = "ミッドナイトネオン";
+"Silver Receiver ’74" = "シルバーレシーバー ’74";
+"Walnut Console" = "ウォールナットコンソール";
+"Tube Amp" = "真空管アンプ";
+"LED Deck ’86" = "LEDデッキ ’86";
+"VFD Blue" = "VFDブルー";
+"Studio Rack" = "スタジオラック";
+"Paper" = "ペーパー";
+"Synthwave" = "シンセウェイブ";

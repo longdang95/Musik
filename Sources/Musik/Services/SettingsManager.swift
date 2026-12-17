@@ -14,6 +14,7 @@ final class SettingsManager {
         case smartShuffleEnabled, smartShuffleSuggestEveryN, smartShuffleBurst, smartShuffleSuggestionsAhead
         case ambientBackdropEnabled, ambientBackdropStyle, popOutVideoOnNavigateAway, autoAdvanceShorts
         case showYouTubeControlsOnVideo, swipeToGoBackEnabled, hiddenPlayerBarControls, hiddenYouTubePlayerBarControls
+        case equalizerSkin
         case useLegacyMacOS15UI
 
         var name: String {
@@ -175,6 +176,10 @@ final class SettingsManager {
         didSet { self.save(self.showYouTubeControlsOnVideo, .showYouTubeControlsOnVideo) }
     }
 
+    var equalizerSkin: EqualizerSkin {
+        didSet { self.save(self.equalizerSkin.rawValue, .equalizerSkin) }
+    }
+
     var useLegacyMacOS15UI: Bool {
         didSet { self.save(self.useLegacyMacOS15UI, .useLegacyMacOS15UI) }
     }
@@ -194,6 +199,7 @@ final class SettingsManager {
         self.contentLanguage = load.raw(.contentLanguage, .system)
         self.defaultLaunchPage = load.raw(.defaultLaunchPage, .home)
         self.mediaControlStyle = load.raw(.mediaControlStyle, .nextPreviousTrack)
+        self.equalizerSkin = load.raw(.equalizerSkin, .modern)
         self.playbackAudioQuality = load.raw(.playbackAudioQuality, .auto)
         self.ambientBackdropStyle = load.raw(.ambientBackdropStyle, AmbientBackdropStyle.soft).nonOff
         self.showNowPlayingNotifications = load.value(.showNowPlayingNotifications, true)

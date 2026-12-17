@@ -118,6 +118,20 @@ struct SettingsManagerTests {
         #expect(isolated.make().hiddenPlayerBarControls == [.queue])
     }
 
+    @Test("The equalizer skin starts as Modern, persists, and ignores unknown saved skins")
+    func equalizerSkin() throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        #expect(isolated.make().equalizerSkin == .modern)
+
+        isolated.make().equalizerSkin = .tubeAmp
+        #expect(isolated.stored(.equalizerSkin) as? String == "tubeAmp")
+        #expect(isolated.make().equalizerSkin == .tubeAmp)
+
+        isolated.set("removedSkin", .equalizerSkin)
+        #expect(isolated.make().equalizerSkin == .modern)
+    }
+
     @Test("Playback options width matches the visible button count")
     func playbackOptionsWidth() {
         #expect(PlayerBarLayout.playbackOptionsWidth(visibleCount: PlayerBarControl.playbackOptions.count) == 176)
