@@ -17,6 +17,7 @@ struct MusicSettingsView: View {
                 Toggle("Remember Shuffle & Repeat", isOn: self.$settings.rememberPlaybackSettings)
                     .help(String(localized: "Save shuffle and repeat settings across app restarts"))
             }
+            self.dynamicIslandSection
             self.smartShuffleSection
             Section(String(localized: "Audio")) {
                 Picker(String(localized: "Playback Audio Quality"), selection: self.$settings.playbackAudioQuality) {
@@ -34,6 +35,27 @@ struct MusicSettingsView: View {
         .formStyle(.grouped)
         .frame(minWidth: 400, minHeight: 300)
         .localizedNavigationTitle("Music")
+    }
+
+    private var dynamicIslandSection: some View {
+        Section(String(localized: "Dynamic Island")) {
+            Toggle(String(localized: "Show Dynamic Island"), isOn: self.$settings.showDynamicIsland)
+                .help(String(localized: "Show the player and lyrics at the top of the screen"))
+            Picker(String(localized: "Background"), selection: self.$settings.dynamicIslandAppearance.background) {
+                ForEach(DynamicIslandBackground.allCases) { Text($0.displayName).tag($0) }
+            }
+            .help(String(localized: "On a display with a notch, only Black blends with the notch"))
+            Picker(String(localized: "Text Color"), selection: self.$settings.dynamicIslandAppearance.textColor) {
+                ForEach(DynamicIslandTextColor.allCases) { Text($0.displayName).tag($0) }
+            }
+            Picker(String(localized: "Lyrics Size"), selection: self.$settings.dynamicIslandAppearance.captionSize) {
+                ForEach(DynamicIslandCaptionSize.allCases) { Text($0.displayName).tag($0) }
+            }
+            .help(String(localized: "Size of the song and lyrics line in the collapsed island"))
+            Picker(String(localized: "Font Style"), selection: self.$settings.dynamicIslandAppearance.fontStyle) {
+                ForEach(DynamicIslandFontStyle.allCases) { Text($0.displayName).tag($0) }
+            }
+        }
     }
 
     private var smartShuffleSection: some View {

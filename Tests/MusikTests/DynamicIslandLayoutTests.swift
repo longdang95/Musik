@@ -78,4 +78,14 @@ struct DynamicIslandLayoutTests {
         let notched = DynamicIslandLayout(display: self.macBook)
         #expect(notched.compactWidth(fitting: [longLine]) == notched.compactSize.width)
     }
+
+    @Test("A larger or wider caption font widens the collapsed island so the line still fits")
+    func compactWidthFollowsCaptionFont() {
+        let layout = DynamicIslandLayout(display: self.ultrafine)
+        let line = "Waiting for the night to come around again"
+        let standard = layout.compactWidth(fitting: [line])
+        #expect(layout.compactWidth(fitting: [line], font: DynamicIslandLayout.captionFont(size: 14, design: .default)) > standard)
+        #expect(layout.compactWidth(fitting: [line], font: DynamicIslandLayout.captionFont(size: 11, design: .monospaced)) > standard)
+        #expect(layout.compactWidth(fitting: ["Oh"], font: DynamicIslandLayout.captionFont(size: 14, design: .default)) == layout.compactSize.width)
+    }
 }

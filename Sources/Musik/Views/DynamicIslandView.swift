@@ -9,12 +9,13 @@ struct DynamicIslandView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PlayerService.self) private var playerService
     @Environment(SyncedLyricsService.self) private var syncedLyricsService
+    @State private var settings = SettingsManager.shared
     @State private var isExpanded = false
     @State private var isHovering = false
     @State private var hasOpened = false
 
     var body: some View {
-        let compactWidth = self.layout.compactWidth(fitting: self.captions)
+        let compactWidth = self.layout.compactWidth(fitting: self.captions, font: self.settings.dynamicIslandAppearance.captionFont)
         let size = self.isExpanded ? self.layout.expandedSize : CGSize(width: compactWidth, height: self.layout.compactSize.height)
         ZStack(alignment: .topLeading) {
             if self.isExpanded {
@@ -30,7 +31,7 @@ struct DynamicIslandView: View {
             self.artwork
         }
         .frame(width: size.width, height: size.height)
-        .background(.black)
+        .background(self.settings.dynamicIslandAppearance.background.color)
         .clipShape(self.shape)
         .overlay { self.shape.strokeBorder(.white.opacity(self.layout.hasNotch ? 0 : 0.14), lineWidth: 0.5) }
         .shadow(color: .black.opacity(self.isExpanded ? 0.4 : 0), radius: 12, y: 5)
@@ -209,15 +210,17 @@ private struct DynamicIslandCaption: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PlayerService.self) private var playerService
     @Environment(SyncedLyricsService.self) private var syncedLyricsService
+    @State private var settings = SettingsManager.shared
 
     var body: some View {
         let line = self.syncedLyricsService.sungLine(for: self.playerService)
         let caption = line?.text ?? self.playerService.trackCaption
         let id = line?.id.uuidString ?? caption
+        let appearance = self.settings.dynamicIslandAppearance
         ZStack {
             Text(caption)
-                .font(.system(size: DynamicIslandLayout.captionFontSize, weight: .medium))
-                .foregroundStyle(.white.opacity(0.92))
+                .font(appearance.font(size: appearance.captionSize.pointSize, weight: .medium))
+                .foregroundStyle(appearance.textColor.color.opacity(0.92))
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -243,6 +246,7 @@ private struct DynamicIslandPlayer: View {
 
     @Environment(AuthService.self) private var authService
     @Environment(PlayerService.self) private var playerService
+    @State private var settings = SettingsManager.shared
 
     var body: some View {
         VStack(spacing: 7) {
@@ -268,14 +272,15 @@ private struct DynamicIslandPlayer: View {
     private var track: some View {
         let track = self.playerService.currentTrack
         let artist = track?.artistsDisplay ?? ""
+        let appearance = self.settings.dynamicIslandAppearance
         return Button(action: self.showMainWindow) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(track?.title ?? String(localized: "Not Playing"))
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.96))
+                    .font(appearance.font(size: 14, weight: .semibold))
+                    .foregroundStyle(appearance.textColor.color.opacity(0.96))
                 Text(artist.isEmpty ? String(localized: "Musik") : artist)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.62))
+                    .font(appearance.font(size: 12))
+                    .foregroundStyle(appearance.textColor.color.opacity(0.62))
             }
             .lineLimit(1)
             .padding(.leading, DynamicIslandArtwork.side + 12)

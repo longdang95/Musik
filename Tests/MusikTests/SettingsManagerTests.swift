@@ -132,6 +132,37 @@ struct SettingsManagerTests {
         #expect(isolated.make().equalizerSkin == .modern)
     }
 
+    @Test("Dynamic Island appearance starts on the original look, persists, and ignores unknown saved values")
+    func dynamicIslandAppearance() throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        let fresh = isolated.make()
+        #expect(fresh.dynamicIslandAppearance.background == .black)
+        #expect(fresh.dynamicIslandAppearance.textColor == .white)
+        #expect(fresh.dynamicIslandAppearance.captionSize == .standard)
+        #expect(fresh.dynamicIslandAppearance.fontStyle == .standard)
+
+        fresh.dynamicIslandAppearance.background = .midnightBlue
+        fresh.dynamicIslandAppearance.textColor = .mint
+        fresh.dynamicIslandAppearance.captionSize = .extraLarge
+        fresh.dynamicIslandAppearance.fontStyle = .rounded
+        #expect(isolated.stored(.dynamicIslandBackground) as? String == "midnightBlue")
+        let reloaded = isolated.make()
+        #expect(reloaded.dynamicIslandAppearance.background == .midnightBlue)
+        #expect(reloaded.dynamicIslandAppearance.textColor == .mint)
+        #expect(reloaded.dynamicIslandAppearance.captionSize == .extraLarge)
+        #expect(reloaded.dynamicIslandAppearance.fontStyle == .rounded)
+
+        for key in [SettingsManager.Key.dynamicIslandBackground, .dynamicIslandTextColor, .dynamicIslandCaptionSize, .dynamicIslandFontStyle] {
+            isolated.set("removedOption", key)
+        }
+        let fallback = isolated.make()
+        #expect(fallback.dynamicIslandAppearance.background == .black)
+        #expect(fallback.dynamicIslandAppearance.textColor == .white)
+        #expect(fallback.dynamicIslandAppearance.captionSize == .standard)
+        #expect(fallback.dynamicIslandAppearance.fontStyle == .standard)
+    }
+
     @Test("Playback options width matches the visible button count")
     func playbackOptionsWidth() {
         #expect(PlayerBarLayout.playbackOptionsWidth(visibleCount: PlayerBarControl.playbackOptions.count) == 176)

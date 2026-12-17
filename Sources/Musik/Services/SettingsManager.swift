@@ -15,6 +15,7 @@ final class SettingsManager {
         case ambientBackdropEnabled, ambientBackdropStyle, popOutVideoOnNavigateAway, autoAdvanceShorts
         case showYouTubeControlsOnVideo, swipeToGoBackEnabled, hiddenPlayerBarControls, hiddenYouTubePlayerBarControls
         case equalizerSkin
+        case dynamicIslandBackground, dynamicIslandTextColor, dynamicIslandCaptionSize, dynamicIslandFontStyle
         case useLegacyMacOS15UI
 
         var name: String {
@@ -180,17 +181,22 @@ final class SettingsManager {
         didSet { self.save(self.equalizerSkin.rawValue, .equalizerSkin) }
     }
 
+    var dynamicIslandAppearance: DynamicIslandAppearance {
+        didSet {
+            self.save(self.dynamicIslandAppearance.background.rawValue, .dynamicIslandBackground)
+            self.save(self.dynamicIslandAppearance.textColor.rawValue, .dynamicIslandTextColor)
+            self.save(self.dynamicIslandAppearance.captionSize.rawValue, .dynamicIslandCaptionSize)
+            self.save(self.dynamicIslandAppearance.fontStyle.rawValue, .dynamicIslandFontStyle)
+        }
+    }
+
     var useLegacyMacOS15UI: Bool {
         didSet { self.save(self.useLegacyMacOS15UI, .useLegacyMacOS15UI) }
     }
 
     init(defaults: UserDefaults = .standard, applyLocalization: ((String?) -> Void)? = nil) {
         self.defaults = defaults
-        self.applyLocalization = applyLocalization ?? {
-            if defaults === UserDefaults.standard {
-                AppLocalization.setLanguage($0)
-            }
-        }
+        self.applyLocalization = applyLocalization ?? Self.systemLocalization(for: defaults)
         let load = Loader(defaults: defaults)
         self.appearance = load.raw(.appearance, .system)
         let experience = load.raw(.appExperience, AppExperience.both)
@@ -200,6 +206,7 @@ final class SettingsManager {
         self.defaultLaunchPage = load.raw(.defaultLaunchPage, .home)
         self.mediaControlStyle = load.raw(.mediaControlStyle, .nextPreviousTrack)
         self.equalizerSkin = load.raw(.equalizerSkin, .modern)
+        self.dynamicIslandAppearance = load.dynamicIslandAppearance()
         self.playbackAudioQuality = load.raw(.playbackAudioQuality, .auto)
         self.ambientBackdropStyle = load.raw(.ambientBackdropStyle, AmbientBackdropStyle.soft).nonOff
         self.showNowPlayingNotifications = load.value(.showNowPlayingNotifications, true)
@@ -226,6 +233,14 @@ final class SettingsManager {
         self.enabledServices = load.enabledServices()
         self.useLegacyMacOS15UI = load.debugFlag(.useLegacyMacOS15UI)
         self.applyLocalization(self.contentLanguage.languageCode)
+    }
+
+    private static func systemLocalization(for defaults: UserDefaults) -> (String?) -> Void {
+        { language in
+            if defaults === UserDefaults.standard {
+                AppLocalization.setLanguage(language)
+            }
+        }
     }
 
     var lastFMEnabled: Bool {
@@ -271,6 +286,16 @@ private struct Loader {
 
     func raw<Value: RawRepresentable<String>>(_ key: SettingsManager.Key, _ fallback: Value) -> Value {
         self.defaults.string(forKey: key.name).flatMap(Value.init(rawValue:)) ?? fallback
+    }
+
+    func dynamicIslandAppearance() -> DynamicIslandAppearance {
+        let original = DynamicIslandAppearance()
+        return DynamicIslandAppearance(
+            background: self.raw(.dynamicIslandBackground, original.background),
+            textColor: self.raw(.dynamicIslandTextColor, original.textColor),
+            captionSize: self.raw(.dynamicIslandCaptionSize, original.captionSize),
+            fontStyle: self.raw(.dynamicIslandFontStyle, original.fontStyle)
+        )
     }
 
     func source(for experience: AppExperience) -> AppSource {

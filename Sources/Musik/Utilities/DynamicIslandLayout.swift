@@ -60,9 +60,13 @@ struct DynamicIslandLayout: Equatable {
         self.notchSize != .zero
     }
 
-    func compactWidth(fitting captions: [String]) -> CGFloat {
+    static func captionFont(size: CGFloat, design: NSFontDescriptor.SystemDesign) -> NSFont {
+        let font = NSFont.systemFont(ofSize: size, weight: .medium)
+        return font.fontDescriptor.withDesign(design).flatMap { NSFont(descriptor: $0, size: size) } ?? font
+    }
+
+    func compactWidth(fitting captions: [String], font: NSFont = Self.captionFont(size: Self.captionFontSize, design: .default)) -> CGFloat {
         guard !self.hasNotch else { return self.compactSize.width }
-        let font = NSFont.systemFont(ofSize: Self.captionFontSize, weight: .medium)
         let longest = captions.map { ($0 as NSString).size(withAttributes: [.font: font]).width.rounded(.up) }.max() ?? 0
         return min(max(longest + 2 * Self.captionInset, self.compactSize.width), self.expandedSize.width)
     }
