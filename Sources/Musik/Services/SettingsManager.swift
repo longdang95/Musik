@@ -14,7 +14,6 @@ final class SettingsManager {
         case smartShuffleEnabled, smartShuffleSuggestEveryN, smartShuffleBurst, smartShuffleSuggestionsAhead
         case ambientBackdropEnabled, ambientBackdropStyle, popOutVideoOnNavigateAway, autoAdvanceShorts
         case showYouTubeControlsOnVideo, swipeToGoBackEnabled, hiddenPlayerBarControls, hiddenYouTubePlayerBarControls
-        case equalizerSkin
         case dynamicIslandBackground, dynamicIslandTextColor, dynamicIslandCaptionSize, dynamicIslandFontStyle
         case useLegacyMacOS15UI
 
@@ -177,10 +176,6 @@ final class SettingsManager {
         didSet { self.save(self.showYouTubeControlsOnVideo, .showYouTubeControlsOnVideo) }
     }
 
-    var equalizerSkin: EqualizerSkin {
-        didSet { self.save(self.equalizerSkin.rawValue, .equalizerSkin) }
-    }
-
     var dynamicIslandAppearance: DynamicIslandAppearance {
         didSet {
             self.save(self.dynamicIslandAppearance.background.rawValue, .dynamicIslandBackground)
@@ -205,7 +200,6 @@ final class SettingsManager {
         self.contentLanguage = load.raw(.contentLanguage, .system)
         self.defaultLaunchPage = load.raw(.defaultLaunchPage, .home)
         self.mediaControlStyle = load.raw(.mediaControlStyle, .nextPreviousTrack)
-        self.equalizerSkin = load.raw(.equalizerSkin, .modern)
         self.dynamicIslandAppearance = load.dynamicIslandAppearance()
         self.playbackAudioQuality = load.raw(.playbackAudioQuality, .auto)
         self.ambientBackdropStyle = load.raw(.ambientBackdropStyle, AmbientBackdropStyle.soft).nonOff

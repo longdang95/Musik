@@ -2,7 +2,6 @@ import SwiftUI
 
 struct EqualizerSettingsView: View {
     @Environment(EqualizerService.self) private var service
-    @State private var appSettings = SettingsManager.shared
 
     private static let range = EQSettings.minGainDB ... EQSettings.maxGainDB
     private static let screenRecordingPaneURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
@@ -50,8 +49,7 @@ struct EqualizerSettingsView: View {
                 ForEach(EQPreset.allCases.filter { $0 != .custom || self.settings.preset == .custom }) { Text($0.displayName).tag($0) }
             }
             .disabled(!self.settings.isEnabled)
-            self.skinPicker
-            self.skinnedBands
+            self.bands
                 .frame(height: 220)
                 .padding(.vertical, 8)
                 .disabled(!self.settings.isEnabled)
@@ -59,30 +57,6 @@ struct EqualizerSettingsView: View {
                 .animation(.easeInOut(duration: 0.2), value: self.settings.isEnabled)
         } header: {
             Text(String(localized: "Bands"))
-        }
-    }
-
-    private var skinPicker: some View {
-        Picker(String(localized: "Skin"), selection: self.$appSettings.equalizerSkin) {
-            Section(String(localized: "Contemporary")) {
-                ForEach(EqualizerSkin.allCases.filter { !$0.isVintage }) { Text($0.displayName).tag($0) }
-            }
-            Section(String(localized: "Vintage")) {
-                ForEach(EqualizerSkin.allCases.filter(\.isVintage)) { Text($0.displayName).tag($0) }
-            }
-        }
-        .pickerStyle(.menu)
-        .help(String(localized: "Changes how the equalizer looks. It doesn’t change the sound."))
-    }
-
-    @ViewBuilder
-    private var skinnedBands: some View {
-        if let style = EqualizerSkinStyle(self.appSettings.equalizerSkin) {
-            EqualizerSkinPanel(skin: self.appSettings.equalizerSkin, style: style, gains: self.settings.bandGainsDB) { index, gain in
-                self.service.setGain(forBandAt: index, to: gain)
-            }
-        } else {
-            self.bands
         }
     }
 
@@ -165,14 +139,12 @@ private struct StatusStyle {
     }
 }
 
-struct EQCurveShape: Shape {
+private struct EQCurveShape: Shape {
     let gains: [Float]
-    var verticalInset: CGFloat = 0
-    var span: CGFloat = 0.85
 
     func path(in rect: CGRect) -> Path {
         let stepX = rect.width / CGFloat(self.gains.count)
-        let scaleY = (rect.height - 2 * self.verticalInset) * self.span / CGFloat(EQSettings.maxGainDB - EQSettings.minGainDB)
+        let scaleY = rect.height * 0.85 / CGFloat(EQSettings.maxGainDB - EQSettings.minGainDB)
         let points = self.gains.enumerated().map { CGPoint(x: stepX * (CGFloat($0.offset) + 0.5), y: rect.midY - CGFloat($0.element) * scaleY) }
         var path = Path()
         guard let first = points.first, points.count >= 2 else { return path }
