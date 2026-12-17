@@ -55,7 +55,21 @@ struct MusicSettingsView: View {
             Picker(String(localized: "Font Style"), selection: self.$settings.dynamicIslandAppearance.fontStyle) {
                 ForEach(DynamicIslandFontStyle.allCases) { Text($0.displayName).tag($0) }
             }
+            self.equalizerSkinPicker
         }
+    }
+
+    private var equalizerSkinPicker: some View {
+        Picker(String(localized: "Equalizer Style"), selection: self.$settings.dynamicIslandAppearance.equalizerSkin) {
+            Section(String(localized: "Contemporary")) {
+                ForEach(DynamicIslandEqualizerSkin.allCases.filter { !$0.isVintage }) { Text($0.displayName).tag($0) }
+            }
+            Section(String(localized: "Vintage")) {
+                ForEach(DynamicIslandEqualizerSkin.allCases.filter(\.isVintage)) { Text($0.displayName).tag($0) }
+            }
+        }
+        .pickerStyle(.menu)
+        .help(String(localized: "The animation that plays in the collapsed island while music is playing"))
     }
 
     private var smartShuffleSection: some View {

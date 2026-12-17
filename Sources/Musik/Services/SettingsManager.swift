@@ -14,7 +14,7 @@ final class SettingsManager {
         case smartShuffleEnabled, smartShuffleSuggestEveryN, smartShuffleBurst, smartShuffleSuggestionsAhead
         case ambientBackdropEnabled, ambientBackdropStyle, popOutVideoOnNavigateAway, autoAdvanceShorts
         case showYouTubeControlsOnVideo, swipeToGoBackEnabled, hiddenPlayerBarControls, hiddenYouTubePlayerBarControls
-        case dynamicIslandBackground, dynamicIslandTextColor, dynamicIslandCaptionSize, dynamicIslandFontStyle
+        case dynamicIslandBackground, dynamicIslandTextColor, dynamicIslandCaptionSize, dynamicIslandFontStyle, dynamicIslandEqualizerSkin
         case useLegacyMacOS15UI
 
         var name: String {
@@ -182,6 +182,7 @@ final class SettingsManager {
             self.save(self.dynamicIslandAppearance.textColor.rawValue, .dynamicIslandTextColor)
             self.save(self.dynamicIslandAppearance.captionSize.rawValue, .dynamicIslandCaptionSize)
             self.save(self.dynamicIslandAppearance.fontStyle.rawValue, .dynamicIslandFontStyle)
+            self.save(self.dynamicIslandAppearance.equalizerSkin.rawValue, .dynamicIslandEqualizerSkin)
         }
     }
 
@@ -288,7 +289,8 @@ private struct Loader {
             background: self.raw(.dynamicIslandBackground, original.background),
             textColor: self.raw(.dynamicIslandTextColor, original.textColor),
             captionSize: self.raw(.dynamicIslandCaptionSize, original.captionSize),
-            fontStyle: self.raw(.dynamicIslandFontStyle, original.fontStyle)
+            fontStyle: self.raw(.dynamicIslandFontStyle, original.fontStyle),
+            equalizerSkin: self.raw(.dynamicIslandEqualizerSkin, original.equalizerSkin)
         )
     }
 

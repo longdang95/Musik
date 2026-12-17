@@ -766,3 +766,17 @@
 "Size of the song and lyrics line in the collapsed island" = "Размер строки песни и текста в свёрнутом острове";
 "Font Style" = "Стиль шрифта";
 "System" = "Системный";
+"Equalizer Style" = "Стиль эквалайзера";
+"Contemporary" = "Современные";
+"Vintage" = "Винтаж";
+"The animation that plays in the collapsed island while music is playing" = "Анимация в свёрнутом острове во время воспроизведения музыки";
+"Classic Bars" = "Классические полосы";
+"Spectrum" = "Спектр";
+"Mirror" = "Зеркало";
+"Wave" = "Волна";
+"Dots" = "Точки";
+"Pulse Ring" = "Пульсирующее кольцо";
+"LED Segments ’80s" = "LED-сегменты ’80s";
+"VU Needle" = "Стрелка VU";
+"Tube Glow" = "Свечение лампы";
+"Oscilloscope" = "Осциллограф";

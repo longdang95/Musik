@@ -766,3 +766,17 @@
 "Size of the song and lyrics line in the collapsed island" = "حجم سطر الأغنية وكلماتها في الجزيرة المصغّرة";
 "Font Style" = "نمط الخط";
 "System" = "النظام";
+"Equalizer Style" = "نمط المعادل";
+"Contemporary" = "معاصر";
+"Vintage" = "كلاسيكي";
+"The animation that plays in the collapsed island while music is playing" = "الرسوم المتحركة التي تظهر في الجزيرة المصغّرة أثناء تشغيل الموسيقى";
+"Classic Bars" = "أشرطة كلاسيكية";
+"Spectrum" = "طيف";
+"Mirror" = "مرآة";
+"Wave" = "موجة";
+"Dots" = "نقاط";
+"Pulse Ring" = "حلقة نابضة";
+"LED Segments ’80s" = "مقاطع LED ’80s";
+"VU Needle" = "مؤشر VU";
+"Tube Glow" = "توهّج الصمام";
+"Oscilloscope" = "راسم الذبذبات";

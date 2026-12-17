@@ -765,3 +765,17 @@
 "Size of the song and lyrics line in the collapsed island" = "收起时灵动岛中歌曲和歌词行的大小";
 "Font Style" = "字体样式";
 "System" = "系统";
+"Equalizer Style" = "均衡器样式";
+"Contemporary" = "当代";
+"Vintage" = "复古";
+"The animation that plays in the collapsed island while music is playing" = "播放音乐时收起的灵动岛中显示的动画";
+"Classic Bars" = "经典条形";
+"Spectrum" = "频谱";
+"Mirror" = "镜像";
+"Wave" = "波形";
+"Dots" = "圆点";
+"Pulse Ring" = "脉冲环";
+"LED Segments ’80s" = "LED 段码 ’80s";
+"VU Needle" = "VU 指针";
+"Tube Glow" = "电子管辉光";
+"Oscilloscope" = "示波器";

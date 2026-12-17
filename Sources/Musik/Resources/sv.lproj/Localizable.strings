@@ -766,3 +766,17 @@
 "Size of the song and lyrics line in the collapsed island" = "Storlek på låt- och textraden i den hopfällda ön";
 "Font Style" = "Typsnittsstil";
 "System" = "System";
+"Equalizer Style" = "Equalizerstil";
+"Contemporary" = "Samtida";
+"Vintage" = "Vintage";
+"The animation that plays in the collapsed island while music is playing" = "Animationen som visas i den hopfällda ön medan musik spelas";
+"Classic Bars" = "Klassiska staplar";
+"Spectrum" = "Spektrum";
+"Mirror" = "Spegel";
+"Wave" = "Våg";
+"Dots" = "Prickar";
+"Pulse Ring" = "Pulsring";
+"LED Segments ’80s" = "LED-segment ’80s";
+"VU Needle" = "VU-nål";
+"Tube Glow" = "Rörglöd";
+"Oscilloscope" = "Oscilloskop";

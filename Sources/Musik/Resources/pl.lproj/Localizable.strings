@@ -766,3 +766,17 @@
 "Size of the song and lyrics line in the collapsed island" = "Rozmiar wiersza utworu i tekstu w zwiniętej wyspie";
 "Font Style" = "Styl czcionki";
 "System" = "Systemowa";
+"Equalizer Style" = "Styl korektora";
+"Contemporary" = "Współczesne";
+"Vintage" = "Vintage";
+"The animation that plays in the collapsed island while music is playing" = "Animacja wyświetlana w zwiniętej wyspie podczas odtwarzania muzyki";
+"Classic Bars" = "Klasyczne słupki";
+"Spectrum" = "Widmo";
+"Mirror" = "Lustro";
+"Wave" = "Fala";
+"Dots" = "Kropki";
+"Pulse Ring" = "Pulsujący pierścień";
+"LED Segments ’80s" = "Segmenty LED ’80s";
+"VU Needle" = "Wskazówka VU";
+"Tube Glow" = "Blask lampy";
+"Oscilloscope" = "Oscyloskop";

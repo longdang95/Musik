@@ -118,7 +118,7 @@ struct SettingsManagerTests {
         #expect(isolated.make().hiddenPlayerBarControls == [.queue])
     }
 
-    @Test("Dynamic Island appearance starts on the original look, persists, and ignores unknown saved values")
+    @Test("Dynamic Island appearance and equalizer skin start on the original look, persist, and ignore unknown saved values")
     func dynamicIslandAppearance() throws {
         let isolated = try IsolatedSettings()
         defer { isolated.tearDown() }
@@ -127,19 +127,22 @@ struct SettingsManagerTests {
         #expect(fresh.dynamicIslandAppearance.textColor == .white)
         #expect(fresh.dynamicIslandAppearance.captionSize == .standard)
         #expect(fresh.dynamicIslandAppearance.fontStyle == .standard)
+        #expect(fresh.dynamicIslandAppearance.equalizerSkin == .classicBars)
 
         fresh.dynamicIslandAppearance.background = .midnightBlue
         fresh.dynamicIslandAppearance.textColor = .mint
         fresh.dynamicIslandAppearance.captionSize = .extraLarge
         fresh.dynamicIslandAppearance.fontStyle = .rounded
+        fresh.dynamicIslandAppearance.equalizerSkin = .vuNeedle
         #expect(isolated.stored(.dynamicIslandBackground) as? String == "midnightBlue")
         let reloaded = isolated.make()
         #expect(reloaded.dynamicIslandAppearance.background == .midnightBlue)
         #expect(reloaded.dynamicIslandAppearance.textColor == .mint)
         #expect(reloaded.dynamicIslandAppearance.captionSize == .extraLarge)
         #expect(reloaded.dynamicIslandAppearance.fontStyle == .rounded)
+        #expect(reloaded.dynamicIslandAppearance.equalizerSkin == .vuNeedle)
 
-        for key in [SettingsManager.Key.dynamicIslandBackground, .dynamicIslandTextColor, .dynamicIslandCaptionSize, .dynamicIslandFontStyle] {
+        for key in [SettingsManager.Key.dynamicIslandBackground, .dynamicIslandTextColor, .dynamicIslandCaptionSize, .dynamicIslandFontStyle, .dynamicIslandEqualizerSkin] {
             isolated.set("removedOption", key)
         }
         let fallback = isolated.make()
@@ -147,6 +150,7 @@ struct SettingsManagerTests {
         #expect(fallback.dynamicIslandAppearance.textColor == .white)
         #expect(fallback.dynamicIslandAppearance.captionSize == .standard)
         #expect(fallback.dynamicIslandAppearance.fontStyle == .standard)
+        #expect(fallback.dynamicIslandAppearance.equalizerSkin == .classicBars)
     }
 
     @Test("Playback options width matches the visible button count")

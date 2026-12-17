@@ -766,3 +766,17 @@
 "Size of the song and lyrics line in the collapsed island" = "Ukuran baris lagu dan lirik di pulau yang diciutkan";
 "Font Style" = "Gaya Font";
 "System" = "Sistem";
+"Equalizer Style" = "Gaya Equalizer";
+"Contemporary" = "Kontemporer";
+"Vintage" = "Vintage";
+"The animation that plays in the collapsed island while music is playing" = "Animasi yang diputar di pulau yang diciutkan saat musik diputar";
+"Classic Bars" = "Batang Klasik";
+"Spectrum" = "Spektrum";
+"Mirror" = "Cermin";
+"Wave" = "Gelombang";
+"Dots" = "Titik";
+"Pulse Ring" = "Cincin Denyut";
+"LED Segments ’80s" = "Segmen LED ’80s";
+"VU Needle" = "Jarum VU";
+"Tube Glow" = "Cahaya Tabung";
+"Oscilloscope" = "Osiloskop";

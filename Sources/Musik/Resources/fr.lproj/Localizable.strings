@@ -766,3 +766,17 @@
 "Size of the song and lyrics line in the collapsed island" = "Taille de la ligne du titre et des paroles dans l’île réduite";
 "Font Style" = "Style de police";
 "System" = "Système";
+"Equalizer Style" = "Style de l’égaliseur";
+"Contemporary" = "Contemporain";
+"Vintage" = "Vintage";
+"The animation that plays in the collapsed island while music is playing" = "L’animation affichée dans l’île réduite pendant la lecture";
+"Classic Bars" = "Barres classiques";
+"Spectrum" = "Spectre";
+"Mirror" = "Miroir";
+"Wave" = "Onde";
+"Dots" = "Points";
+"Pulse Ring" = "Anneau pulsé";
+"LED Segments ’80s" = "Segments LED ’80s";
+"VU Needle" = "Aiguille VU";
+"Tube Glow" = "Lueur de lampe";
+"Oscilloscope" = "Oscilloscope";

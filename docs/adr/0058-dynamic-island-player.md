@@ -78,3 +78,18 @@ display with keyboard focus, so it cannot identify the external display either.
 - The island covers up to 380 pt of the menu bar. On a small external display it can hide menu
   titles of an app with many menus.
 - It can also cover the top center of a full-screen app until it is hidden.
+
+## Appearance settings
+
+Settings > Music > Dynamic Island holds the island's visibility switch and its appearance:
+background color, text color, lyrics size, font style, and the style of the equalizer
+animation in the collapsed pill. `SettingsManager.dynamicIslandAppearance` stores them
+together. The collapsed width is measured with the chosen font, so larger or monospaced
+text widens the pill instead of being clipped.
+
+Classic Bars, the default equalizer style, is the shared `NowPlayingIndicator`. The other
+nine styles are built from Core Animation layers with repeating keyframe animations, as
+ADR-0040 requires for animations that run as long as music plays; the island stays on
+screen nearly all the time, so a SwiftUI timeline there would redraw the panel on every
+frame. Every style shows the speaker icon while paused and a still frame when Reduce Motion
+is on.

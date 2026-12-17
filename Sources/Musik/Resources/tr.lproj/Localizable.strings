@@ -766,3 +766,17 @@
 "Size of the song and lyrics line in the collapsed island" = "Daraltılmış adadaki şarkı ve söz satırının boyutu";
 "Font Style" = "Yazı Tipi Stili";
 "System" = "Sistem";
+"Equalizer Style" = "Ekolayzır Stili";
+"Contemporary" = "Çağdaş";
+"Vintage" = "Vintage";
+"The animation that plays in the collapsed island while music is playing" = "Müzik çalarken daraltılmış adada oynatılan animasyon";
+"Classic Bars" = "Klasik Çubuklar";
+"Spectrum" = "Spektrum";
+"Mirror" = "Ayna";
+"Wave" = "Dalga";
+"Dots" = "Noktalar";
+"Pulse Ring" = "Nabız Halkası";
+"LED Segments ’80s" = "LED Segmentler ’80s";
+"VU Needle" = "VU İbresi";
+"Tube Glow" = "Tüp Işıltısı";
+"Oscilloscope" = "Osiloskop";

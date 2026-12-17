@@ -170,6 +170,7 @@ private struct DynamicIslandPill: View {
     let expand: () -> Void
 
     @Environment(PlayerService.self) private var playerService
+    @State private var settings = SettingsManager.shared
 
     var body: some View {
         let captionWidth = self.width - 2 * DynamicIslandLayout.captionInset
@@ -181,9 +182,13 @@ private struct DynamicIslandPill: View {
                         .modifier(AnimatedClip(width: captionWidth))
                         .padding(.leading, DynamicIslandLayout.captionInset)
                 }
-                NowPlayingIndicator(isPlaying: self.playerService.isPlaying, size: DynamicIslandLayout.indicatorSize)
-                    .padding(.trailing, DynamicIslandLayout.indicatorInset)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                DynamicIslandEqualizer(
+                    skin: self.settings.dynamicIslandAppearance.equalizerSkin,
+                    isPlaying: self.playerService.isPlaying,
+                    size: DynamicIslandLayout.indicatorSize
+                )
+                .padding(.trailing, DynamicIslandLayout.indicatorInset)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .frame(width: self.width, height: self.layout.compactSize.height)
             .contentShape(.rect)

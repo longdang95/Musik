@@ -764,3 +764,17 @@
 "Size of the song and lyrics line in the collapsed island" = "折りたたんだアイランドに表示される曲名と歌詞の行のサイズ";
 "Font Style" = "フォントスタイル";
 "System" = "システム";
+"Equalizer Style" = "イコライザのスタイル";
+"Contemporary" = "コンテンポラリー";
+"Vintage" = "ヴィンテージ";
+"The animation that plays in the collapsed island while music is playing" = "音楽の再生中に折りたたんだアイランドに表示されるアニメーション";
+"Classic Bars" = "クラシックバー";
+"Spectrum" = "スペクトラム";
+"Mirror" = "ミラー";
+"Wave" = "ウェーブ";
+"Dots" = "ドット";
+"Pulse Ring" = "パルスリング";
+"LED Segments ’80s" = "LEDセグメント ’80s";
+"VU Needle" = "VUメーター";
+"Tube Glow" = "真空管の輝き";
+"Oscilloscope" = "オシロスコープ";

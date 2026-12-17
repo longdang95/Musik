@@ -5,6 +5,7 @@ struct DynamicIslandAppearance: Equatable, Sendable {
     var textColor = DynamicIslandTextColor.white
     var captionSize = DynamicIslandCaptionSize.standard
     var fontStyle = DynamicIslandFontStyle.standard
+    var equalizerSkin = DynamicIslandEqualizerSkin.classicBars
 }
 
 enum DynamicIslandBackground: String, CaseIterable, Identifiable, Sendable {

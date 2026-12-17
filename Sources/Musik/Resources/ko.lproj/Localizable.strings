@@ -766,3 +766,17 @@
 "Size of the song and lyrics line in the collapsed island" = "접힌 아일랜드에 표시되는 노래 및 가사 줄의 크기";
 "Font Style" = "글꼴 스타일";
 "System" = "시스템";
+"Equalizer Style" = "이퀄라이저 스타일";
+"Contemporary" = "컨템퍼러리";
+"Vintage" = "빈티지";
+"The animation that plays in the collapsed island while music is playing" = "음악이 재생되는 동안 접힌 아일랜드에 표시되는 애니메이션";
+"Classic Bars" = "클래식 막대";
+"Spectrum" = "스펙트럼";
+"Mirror" = "미러";
+"Wave" = "웨이브";
+"Dots" = "점";
+"Pulse Ring" = "펄스 링";
+"LED Segments ’80s" = "LED 세그먼트 ’80s";
+"VU Needle" = "VU 미터 바늘";
+"Tube Glow" = "진공관 글로우";
+"Oscilloscope" = "오실로스코프";
