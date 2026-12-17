@@ -75,7 +75,7 @@ final class DynamicIslandWindowController {
     }
 
     func closeFromUserAction() {
-        self.playerService?.isDynamicIslandVisible = false
+        self.playerService?.presentation.setDynamicIslandVisible(false)
         self.close()
     }
 

@@ -39,6 +39,8 @@ struct PlayerControlTests {
 
     @Test("The Dynamic Island button comes last in the player bar and shows or hides the island")
     func dynamicIsland() {
+        let original = SettingsManager.shared.showDynamicIsland
+        defer { SettingsManager.shared.showDynamicIsland = original }
         let player = PlayerService()
         #expect(PlayerBarControl.playbackOptions.suffix(2) == [.miniPlayer, .dynamicIsland])
         #expect(PlayerControl.dynamicIsland(player).label == String(localized: "Show in Dynamic Island"))
@@ -51,5 +53,6 @@ struct PlayerControlTests {
 
         PlayerControl.dynamicIsland(player).action()
         #expect(!player.isDynamicIslandVisible)
+        #expect(!SettingsManager.shared.showDynamicIsland)
     }
 }

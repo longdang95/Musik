@@ -30,12 +30,32 @@ struct PlayerPresentationTests {
         #expect(player.miniPlayerPanel == .compact)
     }
 
-    @Test("Clearing playback hides the Dynamic Island with the other player surfaces")
-    func resetHidesDynamicIsland() {
+    @Test("Showing or hiding the Dynamic Island saves the choice for the next launch")
+    func dynamicIslandChoicePersists() throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        let settings = isolated.make()
+        let player = PlayerService()
+
+        player.presentation.setDynamicIslandVisible(false, settings: settings)
+        #expect(!player.isDynamicIslandVisible)
+        #expect(!isolated.make().showDynamicIsland)
+
+        player.presentation.setDynamicIslandVisible(true, settings: settings)
+        #expect(player.isDynamicIslandVisible)
+        #expect(isolated.make().showDynamicIsland)
+    }
+
+    @Test("Clearing playback hides the Dynamic Island but keeps the saved choice")
+    func resetKeepsDynamicIslandChoice() {
+        let original = SettingsManager.shared.showDynamicIsland
+        defer { SettingsManager.shared.showDynamicIsland = original }
+        SettingsManager.shared.showDynamicIsland = true
         let player = PlayerService()
         player.isDynamicIslandVisible = true
         player.presentation.reset()
         #expect(!player.isDynamicIslandVisible)
+        #expect(SettingsManager.shared.showDynamicIsland)
     }
 
     @Test("Artist navigation requests are consumed once")

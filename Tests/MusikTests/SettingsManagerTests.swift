@@ -66,6 +66,7 @@ struct SettingsManagerTests {
         #expect(manager.swipeToGoBackEnabled)
         #expect(!manager.showYouTubeControlsOnVideo)
         #expect(!manager.keepYouTubeVideoOnTop)
+        #expect(manager.showDynamicIsland)
         #expect(manager.mediaControlStyle == .nextPreviousTrack)
         #expect(manager.hiddenPlayerBarControls.isEmpty)
         #expect(manager.hiddenYouTubePlayerBarControls.isEmpty)
@@ -76,7 +77,7 @@ struct SettingsManagerTests {
         "Boolean settings persist under their stable keys and reload",
         arguments: [
             SettingsManager.Key.popOutVideoOnNavigateAway, .autoAdvanceShorts, .swipeToGoBackEnabled,
-            .showYouTubeControlsOnVideo, .keepYouTubeVideoOnTop,
+            .showYouTubeControlsOnVideo, .keepYouTubeVideoOnTop, .showDynamicIsland,
         ]
     )
     func booleanPersistence(key: SettingsManager.Key) throws {
@@ -85,6 +86,7 @@ struct SettingsManagerTests {
         case .autoAdvanceShorts: \.autoAdvanceShorts
         case .swipeToGoBackEnabled: \.swipeToGoBackEnabled
         case .showYouTubeControlsOnVideo: \.showYouTubeControlsOnVideo
+        case .showDynamicIsland: \.showDynamicIsland
         default: \.keepYouTubeVideoOnTop
         }
         let isolated = try IsolatedSettings()

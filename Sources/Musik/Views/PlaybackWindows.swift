@@ -20,7 +20,10 @@ struct PlaybackWindows: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .task { NowPlayingManager.shared.configureYouTubeRouting(youtubePlayerService: self.youtube, arbiter: self.services.arbiter) }
+            .task {
+                NowPlayingManager.shared.configureYouTubeRouting(youtubePlayerService: self.youtube, arbiter: self.services.arbiter)
+                self.restoreDynamicIsland()
+            }
             .onChange(of: self.player.isPlaying) { _, isPlaying in
                 guard isPlaying else { return }
                 EqualizerService.shared.retryStartIfEnabled()
@@ -67,6 +70,7 @@ struct PlaybackWindows: ViewModifier {
         }
         if experience.includesMusic {
             self.player.session.resumeAfterExperienceChange()
+            self.restoreDynamicIsland()
         } else {
             let restoresMainWindow = self.player.isMiniPlayerVisible && self.player.presentation.closeMiniPlayer()
             self.player.session.tearDownForExperienceChange()
@@ -104,6 +108,11 @@ struct PlaybackWindows: ViewModifier {
             guard self.player.isMiniPlayerVisible, self.player.miniPlayerMode == .switchFromMainWindow else { return }
             self.hideMainWindow()
         }
+    }
+
+    private func restoreDynamicIsland() {
+        guard self.settings.showDynamicIsland, self.settings.appExperience.includesMusic else { return }
+        self.player.isDynamicIslandVisible = true
     }
 
     private func dynamicIslandVisibilityChanged(_ isVisible: Bool) {

@@ -73,6 +73,8 @@ struct DynamicIslandWindowControllerTests {
 
     @Test("Hiding the island from its own button clears the player state, and it can be shown again at once")
     func hidesFromItsOwnButton() throws {
+        let original = SettingsManager.shared.showDynamicIsland
+        defer { SettingsManager.shared.showDynamicIsland = original }
         let player = PlayerService()
         player.isDynamicIslandVisible = true
         let controller = DynamicIslandWindowController { [Self.external] }
@@ -82,6 +84,7 @@ struct DynamicIslandWindowControllerTests {
 
         controller.closeFromUserAction()
         #expect(!player.isDynamicIslandVisible)
+        #expect(!SettingsManager.shared.showDynamicIsland)
         #expect(controller.panel == nil)
 
         Self.show(controller, player)

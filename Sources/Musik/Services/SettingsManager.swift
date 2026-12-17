@@ -10,7 +10,7 @@ final class SettingsManager {
         case appearance, appSource, appExperience, showNowPlayingNotifications, defaultLaunchPage
         case hapticFeedbackEnabled, rememberPlaybackSettings, lastFMEnabled, enabledServices
         case scrobblePercentThreshold, scrobbleMinSeconds, mediaControlStyle, playbackAudioQuality
-        case syncedLyricsEnabled, romanizationEnabled, contentLanguage, keepMiniPlayerOnTop, keepYouTubeVideoOnTop
+        case syncedLyricsEnabled, romanizationEnabled, contentLanguage, keepMiniPlayerOnTop, keepYouTubeVideoOnTop, showDynamicIsland
         case smartShuffleEnabled, smartShuffleSuggestEveryN, smartShuffleBurst, smartShuffleSuggestionsAhead
         case ambientBackdropEnabled, ambientBackdropStyle, popOutVideoOnNavigateAway, autoAdvanceShorts
         case showYouTubeControlsOnVideo, swipeToGoBackEnabled, hiddenPlayerBarControls, hiddenYouTubePlayerBarControls
@@ -147,6 +147,10 @@ final class SettingsManager {
         didSet { self.save(self.keepYouTubeVideoOnTop, .keepYouTubeVideoOnTop) }
     }
 
+    var showDynamicIsland: Bool {
+        didSet { self.save(self.showDynamicIsland, .showDynamicIsland) }
+    }
+
     var smartShuffleEnabled: Bool {
         didSet { self.save(self.smartShuffleEnabled, .smartShuffleEnabled) }
     }
@@ -201,6 +205,7 @@ final class SettingsManager {
         self.romanizationEnabled = load.value(.romanizationEnabled, true)
         self.keepMiniPlayerOnTop = load.value(.keepMiniPlayerOnTop, false)
         self.keepYouTubeVideoOnTop = load.value(.keepYouTubeVideoOnTop, false)
+        self.showDynamicIsland = load.value(.showDynamicIsland, true)
         self.smartShuffleEnabled = load.value(.smartShuffleEnabled, true)
         self.smartShuffleSuggestEveryN = load.clamped(.smartShuffleSuggestEveryN, 3, Self.smartShuffleSuggestEveryNRange)
         self.smartShuffleBurst = load.clamped(.smartShuffleBurst, 1, Self.smartShuffleBurstRange)

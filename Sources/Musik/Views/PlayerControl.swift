@@ -176,7 +176,7 @@ extension PlayerControl {
             isActive: isVisible
         ) {
             HapticService.toggle()
-            player.isDynamicIslandVisible.toggle()
+            player.presentation.setDynamicIslandVisible(!isVisible)
         }
     }
 

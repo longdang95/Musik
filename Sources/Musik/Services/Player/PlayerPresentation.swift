@@ -93,6 +93,11 @@ final class PlayerPresentation {
         }
     }
 
+    func setDynamicIslandVisible(_ isVisible: Bool, settings: SettingsManager = .shared) {
+        self.player.isDynamicIslandVisible = isVisible
+        settings.showDynamicIsland = isVisible
+    }
+
     func reset() {
         self.player.isMiniPlayerVisible = false
         self.player.isDynamicIslandVisible = false
