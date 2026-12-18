@@ -22,12 +22,13 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   release:
     runs-on: macos-26
     timeout-minutes: 60
+    env:
+      HAS_HOMEBREW_TOKEN: ${{ secrets.HOMEBREW_REPO_TOKEN != '' }}
 
     steps:
       - name: Checkout code
@@ -73,6 +74,7 @@ jobs:
           fi
           VERSION="${TAG#v}"  # Remove 'v' prefix if present
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
           echo "Using version: $VERSION"
 
       - name: Configure release signing
@@ -179,7 +181,7 @@ jobs:
           ARCHES: "arm64 x86_64"
         run: |
           echo "MARKETING_VERSION=${{ steps.version.outputs.version }}" > version.env
-          echo "BUILD_NUMBER=${{ github.run_number }}" >> version.env
+          echo "BUILD_NUMBER=${{ steps.version.outputs.build }}" >> version.env
           Scripts/build-app.sh release
 
       - name: Verify release app
@@ -421,6 +423,7 @@ jobs:
           fi
 
       - name: Checkout Homebrew tap repo
+        if: env.HAS_HOMEBREW_TOKEN == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sozercan/homebrew-repo
@@ -429,6 +432,7 @@ jobs:
           fetch-depth: 0
 
       - name: Update Homebrew Cask
+        if: env.HAS_HOMEBREW_TOKEN == 'true'
         run: |
           TAG="${{ steps.artifact.outputs.tag }}"
           VERSION="${TAG#v}"
@@ -469,13 +473,10 @@ jobs:
           git diff --cached --quiet || git commit -m "Update musik to ${TAG}"
           git push origin main
 
-      - name: Update Appcast
+      - name: Publish Appcast
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
-          git fetch origin "$DEFAULT_BRANCH"
-
           TAG="${{ steps.artifact.outputs.tag }}"
           VERSION="${TAG#v}"
 
@@ -483,12 +484,9 @@ jobs:
           LENGTH="${{ steps.sparkle_sign.outputs.length }}"
 
           if [ -z "$SIGNATURE" ]; then
-            echo "No Sparkle signature available; skipping appcast update"
+            echo "::warning::No Sparkle signature available; the release has no appcast, so the app will not offer it as an update"
             exit 0
           fi
-
-          BRANCH="appcast-${VERSION}-${{ github.run_id }}-${{ github.run_attempt }}"
-          git checkout -b "$BRANCH" "origin/${DEFAULT_BRANCH}"
 
           PUB_DATE=$(date -u "+%a, %d %b %Y %H:%M:%S %z")
           DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${{ steps.artifact.outputs.filename }}"
@@ -509,7 +507,7 @@ jobs:
                       <pubDate>${PUB_DATE}</pubDate>
                       <enclosure
                           url="${DOWNLOAD_URL}"
-                          sparkle:version="${{ github.run_number }}"
+                          sparkle:version="${{ steps.version.outputs.build }}"
                           sparkle:shortVersionString="${VERSION}"
                           length="${LENGTH}"
                           type="application/octet-stream"
@@ -521,29 +519,4 @@ jobs:
           </rss>
           APPCAST_EOF
 
-          git add appcast.xml
-          if git diff --cached --quiet; then
-            echo "Appcast already up to date; nothing to do"
-            exit 0
-          fi
-
-          git commit -m "Update appcast to ${TAG}"
-          git push origin "$BRANCH"
-
-          PR_URL=$(gh pr create \
-            --base "$DEFAULT_BRANCH" \
-            --head "$BRANCH" \
-            --title "Update appcast to ${TAG}" \
-            --body "Automated Sparkle appcast update for ${TAG} (release run ${{ github.run_id }}).")
-          echo "Opened appcast PR: $PR_URL"
-
-          for attempt in 1 2 3 4 5 6; do
-            if gh pr merge "$BRANCH" --squash --delete-branch; then
-              echo "Merged appcast PR"
-              exit 0
-            fi
-            echo "Merge attempt ${attempt} failed; retrying in 10s..."
-            sleep 10
-          done
-
-          echo "::warning::Appcast PR ${PR_URL} was opened but could not be auto-merged. Merge it manually to publish the Sparkle update."
+          gh release upload "$TAG" appcast.xml --clobber

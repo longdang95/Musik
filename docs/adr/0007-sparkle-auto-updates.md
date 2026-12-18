@@ -27,27 +27,33 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
    - EdDSA (Ed25519) signatures for security
    - Automatic delta updates for bandwidth efficiency
 
-2. **Appcast hosted on GitHub**
-   - `appcast.xml` in repository root
-   - Served via GitHub raw content
-   - Updated by CI on each release
+2. **Appcast published as a release asset**
+   - CI writes `appcast.xml` for each tagged release and uploads it to that GitHub Release
+   - The app reads `https://github.com/longdang95/Musik/releases/latest/download/appcast.xml`, which follows the latest non-prerelease release
+   - No branch holds the feed, so renaming or changing the default branch can't break updates, and releases need no appcast pull request
+   - Prerelease tags (`-alpha`, `-beta`, `-rc`, `-dev`) are never the latest release, so they are not offered as updates
 
 3. **EdDSA code signing**
-   - Private key stored in GitHub Secrets
+   - This fork has its own key pair; the key inherited from upstream Kaset was replaced because its private half is not available here
+   - Private key stored in the `SPARKLE_PRIVATE_KEY` GitHub secret and in the maintainer's login Keychain (service `https://sparkle-project.org`, account `ed25519`, where Sparkle's `generate_keys` and `sign_update` look for it)
    - Public key embedded in app bundle
    - Signatures verified before installation
 
-4. **User preferences**
+4. **Monotonic build numbers**
+   - Release and dev builds both set `CFBundleVersion` to the commit count (`git rev-list --count HEAD`), and the appcast's `sparkle:version` uses the same value
+   - Sparkle compares `CFBundleVersion`, so a per-workflow run counter would let a release look older than an installed dev build
+
+5. **User preferences**
    - Toggle for automatic checks (default: enabled)
    - Manual "Check for Updates..." menu item
    - Settings UI showing last check date
 
-5. **Sandboxed installer support**
+6. **Sandboxed installer support**
    - Musik is sandboxed, so Sparkle's installer launcher XPC service must be enabled
    - Musik entitlements must allow Sparkle's installer/status mach lookup services
    - CI verifies packaged apps so future releases cannot regress this configuration
 
-6. **Signing tiers**
+7. **Signing tiers**
    - Preferred release builds use a Developer ID Application certificate and notarized/stapled DMGs
    - Maintainer builds without a paid Apple Developer Program account may use the existing Apple Development certificate, then ad-hoc signing as a last resort
    - Non-Developer-ID releases are still Sparkle EdDSA-signed, but macOS Gatekeeper may warn users because the app/DMG cannot be notarized
@@ -71,10 +77,8 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
                               │
                               ▼
               ┌───────────────────────────────┐
-              │   GitHub (appcast.xml)        │
-              │   https://raw.githubusercontent│
-              │   .com/longdang95/Musik/main/   │
-              │   appcast.xml                 │
+              │   GitHub latest release       │
+              │   asset: appcast.xml          │
               └───────────────────────────────┘
 ```
 
@@ -104,8 +108,8 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
 5. CI creates the DMG
 6. If using Developer ID and notarization credentials are configured, CI signs, notarizes, and staples the DMG
 7. CI signs the final DMG with Sparkle's EdDSA key
-8. CI updates `appcast.xml` with the final DMG length and signature
-9. CI uploads DMG to GitHub Releases
+8. CI uploads the DMG to GitHub Releases
+9. CI uploads `appcast.xml`, carrying the final DMG length and signature, to the same release
 10. Users receive update on next check
 
 ## Consequences
@@ -138,7 +142,7 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
 
 ```xml
 <key>SUFeedURL</key>
-<string>https://raw.githubusercontent.com/longdang95/Musik/main/appcast.xml</string>
+<string>https://github.com/longdang95/Musik/releases/latest/download/appcast.xml</string>
 
 <key>SUPublicEDKey</key>
 <string>YOUR_BASE64_ENCODED_PUBLIC_KEY</string>
@@ -167,10 +171,14 @@ These exceptions are required because Musik is sandboxed and Sparkle installs up
 
 ### Key Generation
 
+The key pair already exists. Rotating it strands every installed copy until users install one build with the new public key by hand, so do it only if the private key leaks.
+
 ```bash
-# Generate EdDSA keypair (run once, store private key securely)
-./DerivedData/.../SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys
+# Print the public key of the key in the login Keychain
+.build/artifacts/sparkle/Sparkle/bin/generate_keys -p
 ```
+
+The Homebrew cask steps run only when the `HOMEBREW_REPO_TOKEN` secret is set.
 
 ### Signing and Notarizing a Release
 
