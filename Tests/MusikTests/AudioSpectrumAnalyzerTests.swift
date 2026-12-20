@@ -133,7 +133,43 @@ struct DynamicIslandAudioBarsTests {
         window.contentView = view
         let layers = try #require(view.layer?.sublayers)
         #expect(fake.startCount == 0)
-        #expect(layers.allSatisfy { $0.animation(forKey: "dynamicIslandEqualizer") != nil })
+        #expect(layers.allSatisfy { !($0.animationKeys() ?? []).isEmpty })
         window.contentView = nil
+    }
+
+    @Test("Every equalizer skin exposes seven live bands in its own layers", arguments: DynamicIslandEqualizerSkin.allCases)
+    func everySkinUsesSevenBands(skin: DynamicIslandEqualizerSkin) {
+        let renderer = DynamicIslandLiveEqualizerRenderer(
+            bounds: CGRect(x: 0, y: 0, width: DynamicIslandEqualizer.width, height: DynamicIslandLayout.indicatorSize),
+            accent: CGColor(red: 1, green: 0.2, blue: 0.4, alpha: 1),
+            skin: skin
+        )
+        renderer.render(AudioSpectrumLevels(values: [0.2, 0.35, 0.5, 0.65, 0.8, 0.95, 1]))
+        let expectedLayerCount = switch skin {
+        case .classicBars, .spectrum, .mirror, .dots: 7
+        case .pulseRing: 9
+        case .ledSegments: 28
+        case .vuNeedle: 11
+        case .tubeGlow: 8
+        case .wave: 1
+        case .oscilloscope: 2
+        }
+        #expect(renderer.layers.count == expectedLayerCount)
+    }
+
+    @Test("LED segments light all seven live columns")
+    func ledSegmentsRenderSevenColumns() {
+        let renderer = DynamicIslandLiveEqualizerRenderer(
+            bounds: CGRect(x: 0, y: 0, width: DynamicIslandEqualizer.width, height: DynamicIslandLayout.indicatorSize),
+            accent: CGColor(red: 1, green: 0.2, blue: 0.4, alpha: 1),
+            skin: .ledSegments
+        )
+        renderer.render(AudioSpectrumLevels(values: [1, 1, 1, 0.5, 0.5, 0.5, 0.2]))
+        let cells = renderer.layers
+        #expect(cells.count == 28)
+        #expect(cells[0 ..< 4].allSatisfy { $0.opacity == 1 })
+        #expect(cells[4 ..< 8].allSatisfy { $0.opacity == 1 })
+        #expect(cells[24].opacity == 1)
+        #expect(cells[25 ..< 28].allSatisfy { $0.opacity == 0.18 })
     }
 }

@@ -3,11 +3,16 @@ import CoreGraphics
 import SwiftUI
 
 struct DynamicIslandAudioBars: NSViewRepresentable {
+    let skin: DynamicIslandEqualizerSkin
+
     func makeNSView(context _: Context) -> DynamicIslandAudioBarsView {
-        DynamicIslandAudioBarsView(frame: .zero)
+        let view = DynamicIslandAudioBarsView(frame: .zero)
+        view.skin = self.skin
+        return view
     }
 
     func updateNSView(_ view: DynamicIslandAudioBarsView, context: Context) {
+        view.skin = self.skin
         view.reduceMotion = context.environment.accessibilityReduceMotion
     }
 }
@@ -27,6 +32,7 @@ final class DynamicIslandAudioBarsView: NSView {
 
     private struct LayoutState: Equatable {
         let size: CGSize
+        let skin: DynamicIslandEqualizerSkin
         let reduceMotion: Bool
         let isLive: Bool
     }
@@ -38,13 +44,22 @@ final class DynamicIslandAudioBarsView: NSView {
         CGFloat(self.barCount) * self.barWidth + CGFloat(self.barCount - 1) * self.barSpacing
     }
 
-    private static let animationKey = "dynamicIslandEqualizer"
     private static let stillLevels = AudioSpectrumLevels(values: [0.34, 0.62, 0.88, 0.52, 0.74, 0.45, 0.3])
     private static let refreshInterval = Duration.milliseconds(33)
     private static let retryInterval = Duration.seconds(2)
     private static let startupTimeout: CFTimeInterval = 8
     private static let stallTimeout: CFTimeInterval = 2.5
     private static let silenceTimeout: CFTimeInterval = 8
+
+    var skin = DynamicIslandEqualizerSkin.classicBars {
+        didSet {
+            if self.skin != oldValue {
+                self.laidOut = nil
+                self.renderer = nil
+                self.updatePresentation()
+            }
+        }
+    }
 
     var reduceMotion = false {
         didSet {
@@ -57,23 +72,19 @@ final class DynamicIslandAudioBarsView: NSView {
     var captureFactory: () -> any AudioSpectrumCapturing = { AudioSpectrumTap() }
     var hasCapturePermission: () -> Bool = { CGPreflightScreenCaptureAccess() }
 
-    private let layers = (0 ..< DynamicIslandAudioBarsView.barCount).map { _ in CALayer() }
     private var captureState = CaptureState.idle
     private var updateTask: Task<Void, Never>?
     private var retryTask: Task<Void, Never>?
     private var displayed = DynamicIslandAudioBarsView.stillLevels
+    private var renderer: DynamicIslandLiveEqualizerRenderer?
     private var laidOut: LayoutState?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         self.wantsLayer = true
-        for layer in self.layers {
-            layer.anchorPoint = CGPoint(x: 0.5, y: 1)
-            layer.cornerRadius = Self.barWidth / 2
-            self.layer?.addSublayer(layer)
+        if self.bounds.width > 0, self.bounds.height > 0 {
+            self.installRenderer(levels: Self.stillLevels)
         }
-        self.updateColors()
-        self.render(levels: Self.stillLevels)
     }
 
     @available(*, unavailable)
@@ -91,7 +102,9 @@ final class DynamicIslandAudioBarsView: NSView {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        self.updateColors()
+        self.laidOut = nil
+        self.renderer = nil
+        self.updatePresentation()
     }
 
     override func layout() {
@@ -147,17 +160,17 @@ final class DynamicIslandAudioBarsView: NSView {
     }
 
     private func updatePresentation() {
-        guard self.bounds.height > 0 else { return }
-        let state = LayoutState(size: self.bounds.size, reduceMotion: self.reduceMotion, isLive: self.isLive)
+        guard self.bounds.width > 0, self.bounds.height > 0 else { return }
+        let state = LayoutState(size: self.bounds.size, skin: self.skin, reduceMotion: self.reduceMotion, isLive: self.isLive)
         guard state != self.laidOut else { return }
         self.laidOut = state
+        self.renderer = nil
         if self.reduceMotion {
-            self.stopAnimations()
-            self.render(levels: Self.stillLevels)
+            self.installRenderer(levels: Self.stillLevels)
         } else if self.isLive {
-            self.render(levels: self.displayed)
+            self.installRenderer(levels: self.displayed)
         } else {
-            self.startFallbackAnimation()
+            self.installFallbackAnimation()
         }
     }
 
@@ -228,9 +241,9 @@ final class DynamicIslandAudioBarsView: NSView {
         let silentSince = Self.isSilent(snapshot.levels) ? now : nil
         let liveStatus = CaptureStatus(lastPublishCount: snapshot.publishCount, lastPublishAt: publishAt, silentSince: silentSince)
         self.captureState = .live(tap: tap, status: liveStatus)
-        self.stopAnimations()
+        self.laidOut = nil
         self.displayed = snapshot.levels
-        self.render(levels: self.displayed)
+        self.updatePresentation()
     }
 
     private func liveTickLive(tap: any AudioSpectrumCapturing, status: CaptureStatus) {
@@ -256,7 +269,7 @@ final class DynamicIslandAudioBarsView: NSView {
         }
         self.captureState = .live(tap: tap, status: status)
         self.displayed = self.displayed.interpolating(toward: snapshot.levels, factor: 0.55)
-        self.render(levels: self.displayed)
+        self.renderer?.render(self.displayed)
     }
 
     private func recoverCapture() {
@@ -279,57 +292,41 @@ final class DynamicIslandAudioBarsView: NSView {
 }
 
 extension DynamicIslandAudioBarsView {
-    private func startFallbackAnimation() {
-        let height = self.bounds.height
-        guard height > 0 else { return }
-        let animates = self.window != nil && !self.reduceMotion
-        self.stopAnimations()
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        for (index, layer) in self.layers.enumerated() {
-            let values = DynamicIslandEqualizerLevels.keyframes(band: index).map { height * CGFloat($0) }
-            layer.bounds.size = CGSize(width: Self.barWidth, height: values.first ?? 0)
-            layer.position = self.barPosition(index: index, height: height)
-            guard animates else { continue }
-            let animation = CAKeyframeAnimation(keyPath: "bounds.size.height")
-            animation.values = values
-            animation.duration = DynamicIslandEqualizerLevels.loopDuration
-            animation.repeatCount = .infinity
-            animation.timingFunction = CAMediaTimingFunction(name: .linear)
-            animation.beginTime = layer.convertTime(CACurrentMediaTime(), from: nil) + Double(index) * 0.12
-            animation.fillMode = .backwards
-            layer.add(animation, forKey: Self.animationKey)
-        }
-        CATransaction.commit()
-    }
-
-    private func stopAnimations() {
-        self.layers.forEach { $0.removeAllAnimations() }
-    }
-
-    private func updateColors() {
+    private func accentColor() -> CGColor {
+        var accent = PackageResourceLookup.brandAccentNSColor.cgColor
         self.effectiveAppearance.performAsCurrentDrawingAppearance {
-            let color = PackageResourceLookup.brandAccentNSColor.cgColor
-            self.layers.forEach { $0.backgroundColor = color }
+            accent = PackageResourceLookup.brandAccentNSColor.cgColor
         }
+        return accent
     }
 
-    private func render(levels: AudioSpectrumLevels) {
-        let height = self.bounds.height
-        guard height > 0 else { return }
+    private func installRenderer(levels: AudioSpectrumLevels) {
+        guard let host = self.layer, self.bounds.width > 0, self.bounds.height > 0 else { return }
+        let renderer = DynamicIslandLiveEqualizerRenderer(
+            bounds: self.bounds,
+            accent: self.accentColor(),
+            skin: self.skin
+        )
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        for (index, layer) in self.layers.enumerated() {
-            let level = CGFloat(min(max(levels[index], 0), 1))
-            layer.bounds.size = CGSize(width: Self.barWidth, height: max(Self.barWidth, height * level))
-            layer.position = self.barPosition(index: index, height: height)
-        }
+        host.sublayers = renderer.layers
         CATransaction.commit()
+        renderer.render(levels)
+        self.renderer = renderer
     }
 
-    private func barPosition(index: Int, height: CGFloat) -> CGPoint {
-        let originX = (self.bounds.width - Self.contentWidth) / 2
-        return CGPoint(x: originX + CGFloat(index) * (Self.barWidth + Self.barSpacing) + Self.barWidth / 2, y: height)
+    private func installFallbackAnimation() {
+        guard let host = self.layer, self.bounds.width > 0, self.bounds.height > 0 else { return }
+        let builder = DynamicIslandEqualizerLayers(
+            bounds: self.bounds,
+            accent: self.accentColor(),
+            animated: !self.reduceMotion && self.window != nil
+        )
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        host.sublayers = builder.make(self.skin)
+        CATransaction.commit()
+        self.renderer = nil
     }
 
     private static func isSilent(_ levels: AudioSpectrumLevels) -> Bool {

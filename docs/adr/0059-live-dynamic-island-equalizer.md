@@ -33,9 +33,9 @@ protected media, so the spectrum has to come from Core Audio, as the equalizer d
   orphan cleanup cannot interfere with the equalizer tap.
 - Capture uses the existing Screen & System Audio Recording permission. The view never opens a
   permission prompt; Settings > Music > Dynamic Island shows a Permission needed row with a link to
-  System Settings while the live Classic Bars equalizer is selected without access. Denial, a
-  missing audio source, or the moment before the tap observes audio falls back to the looping
-  seven-band keyframes from `DynamicIslandEqualizerLevels`, which run in Core Animation.
+  System Settings while the live equalizer is selected without access. Denial, a missing audio
+  source, or the moment before the tap observes audio falls back to the looping seven-band keyframes
+  from `DynamicIslandEqualizerLevels`, which run in Core Animation.
 - The tap lives only while the seven-bar view is in its window. Paused playback keeps the speaker
   icon, and Reduce Motion keeps a still frame without starting capture. If the tap observes no audio
   within eight seconds, stops publishing for 2.5 seconds after an output-device change, or publishes
@@ -44,20 +44,22 @@ protected media, so the spectrum has to come from Core Audio, as the equalizer d
 
 ### Rendering
 
-- `DynamicIslandAudioBarsView` draws seven 1.4 pt bars with 1 pt gaps inside the 16 pt indicator in
-  the brand accent color. While capture is live, a main-actor task samples the published levels at
-  30 Hz and updates the bar layer heights directly, without SwiftUI layout or animation ticks. The
-  synthetic fallback stays on Core Animation keyframes and needs no per-frame main-actor work.
-- Classic Bars is the seven-bar live view in the collapsed island. The other nine equalizer styles
-  remain the synthetic Core Animation skins described in
-  [ADR-0058](0058-dynamic-island-player.md), and the playlist row keeps the shared three-bar
-  `NowPlayingIndicator`.
+- `DynamicIslandEqualizer` uses `DynamicIslandAudioBarsView` for every equalizer style while music
+  is playing. `DynamicIslandLiveEqualizerRenderer` maps the seven live bands onto each theme:
+  Classic Bars, Spectrum and Mirror use seven vertical bars; Dots uses seven moving dots; LED
+  Segments lights seven columns of four cells; Wave and Oscilloscope trace the seven bands; VU
+  Needle lights seven ticks and moves the needle by their average; Tube Glow uses seven filaments;
+  Pulse Ring uses seven orbiting dots around a level-driven core.
+- While capture is live, a main-actor task samples the published levels at 30 Hz and updates the
+  theme layers directly, without SwiftUI layout or animation ticks. The synthetic fallback stays on
+  the `DynamicIslandEqualizerLayers` Core Animation keyframes and needs no per-frame main-actor work.
+- The playlist row keeps the shared three-bar `NowPlayingIndicator`.
 
 ## Consequences
 
 ### Positive
 
-- The default island equalizer follows the bass, mids, and highs of the music being played.
+- Every island equalizer theme follows the bass, mids, and highs of the music being played.
 - The equalizer tap and the visualizer tap are independent, so either can start or stop without
   disrupting the other.
 - The bars remain lively when capture permission or an audio source is unavailable.

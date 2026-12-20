@@ -13,9 +13,9 @@ struct DynamicIslandEqualizerLayers {
 
     func make(_ skin: DynamicIslandEqualizerSkin) -> [CALayer] {
         switch skin {
-        case .classicBars: []
-        case .spectrum: self.bars(count: 5, width: 2, colors: DynamicIslandEqualizerPalette.spectrum, mirrored: false)
-        case .mirror: self.bars(count: 4, width: 2.5, colors: [self.accent], mirrored: true)
+        case .classicBars: self.bars(count: AudioSpectrumLevels.bandCount, width: 1.4, colors: [self.accent], mirrored: false)
+        case .spectrum: self.bars(count: AudioSpectrumLevels.bandCount, width: 1.4, colors: DynamicIslandEqualizerPalette.spectrum, mirrored: false)
+        case .mirror: self.bars(count: AudioSpectrumLevels.bandCount, width: 1.4, colors: [self.accent], mirrored: true)
         case .wave: [self.wave()]
         case .dots: self.dots()
         case .pulseRing: self.pulseRing()
@@ -100,10 +100,11 @@ struct DynamicIslandEqualizerLayers {
     }
 
     private func dots() -> [CALayer] {
-        let diameter: CGFloat = 3.4
-        let spacing = (self.bounds.width - 3 * diameter) / 2
+        let diameter: CGFloat = 1.4
+        let count = CGFloat(AudioSpectrumLevels.bandCount)
+        let spacing = (self.bounds.width - count * diameter) / (count - 1)
         let travel = self.bounds.height - diameter
-        return (0 ..< 3).map { band in
+        return (0 ..< AudioSpectrumLevels.bandCount).map { band in
             let dot = CALayer()
             dot.backgroundColor = self.accent
             dot.cornerRadius = diameter / 2

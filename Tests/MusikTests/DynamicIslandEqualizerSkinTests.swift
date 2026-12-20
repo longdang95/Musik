@@ -1,3 +1,4 @@
+import QuartzCore
 import Testing
 @testable import Musik
 
@@ -31,5 +32,18 @@ struct DynamicIslandEqualizerSkinTests {
         let band = DynamicIslandEqualizerLevels.keyframes(band: 0)
         #expect(Set(band).count > 4)
         #expect(band != DynamicIslandEqualizerLevels.keyframes(band: 1))
+    }
+
+    @Test("Fallback animations use seven bands for every band-based skin")
+    func fallbackBands() {
+        let builder = DynamicIslandEqualizerLayers(
+            bounds: CGRect(x: 0, y: 0, width: 16, height: 12),
+            accent: CGColor(red: 1, green: 0.2, blue: 0.4, alpha: 1),
+            animated: false
+        )
+        for skin in [DynamicIslandEqualizerSkin.classicBars, .spectrum, .mirror, .dots] {
+            #expect(builder.make(skin).count == AudioSpectrumLevels.bandCount)
+        }
+        #expect(builder.make(.ledSegments).count == AudioSpectrumLevels.bandCount * 4)
     }
 }

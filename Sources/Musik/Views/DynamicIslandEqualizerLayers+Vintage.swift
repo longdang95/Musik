@@ -2,7 +2,7 @@ import QuartzCore
 
 enum DynamicIslandEqualizerPalette {
     static var spectrum: [CGColor] {
-        [red, amber, yellow, green, sky]
+        [red, amber, yellow, green, sky, blue, violet]
     }
 
     static var red: CGColor {
@@ -25,6 +25,14 @@ enum DynamicIslandEqualizerPalette {
         CGColor(red: 0.22, green: 0.74, blue: 0.97, alpha: 1)
     }
 
+    static var blue: CGColor {
+        CGColor(red: 0.24, green: 0.49, blue: 0.98, alpha: 1)
+    }
+
+    static var violet: CGColor {
+        CGColor(red: 0.64, green: 0.36, blue: 0.95, alpha: 1)
+    }
+
     static func cream(_ alpha: CGFloat = 1) -> CGColor {
         CGColor(red: 0.96, green: 0.90, blue: 0.78, alpha: alpha)
     }
@@ -40,10 +48,11 @@ enum DynamicIslandEqualizerPalette {
 
 extension DynamicIslandEqualizerLayers {
     func ledSegments() -> [CALayer] {
-        let columnWidth: CGFloat = 3.6
-        let spacing = (self.bounds.width - 3 * columnWidth) / 2
+        let count = CGFloat(AudioSpectrumLevels.bandCount)
+        let columnWidth: CGFloat = 1.4
+        let spacing = (self.bounds.width - count * columnWidth) / (count - 1)
         let cellHeight = (self.bounds.height - 3) / 4
-        return (0 ..< 3).flatMap { column in
+        return (0 ..< AudioSpectrumLevels.bandCount).flatMap { column in
             (0 ..< 4).map { segment in
                 let cell = CALayer()
                 cell.backgroundColor = segment == 3 ? DynamicIslandEqualizerPalette.red : segment == 2 ? DynamicIslandEqualizerPalette.amber : DynamicIslandEqualizerPalette.green

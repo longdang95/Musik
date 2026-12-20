@@ -62,7 +62,7 @@ struct MusicSettingsView: View {
                 ForEach(DynamicIslandFontStyle.allCases) { Text($0.displayName).tag($0) }
             }
             self.equalizerSkinPicker
-            if self.settings.showDynamicIsland, self.settings.dynamicIslandAppearance.equalizerSkin == .classicBars, !self.hasCapturePermission {
+            if self.settings.showDynamicIsland, !self.hasCapturePermission {
                 self.liveEqualizerPermissionRow
             }
         }
