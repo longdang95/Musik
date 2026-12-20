@@ -293,6 +293,26 @@ must still end `.loaded` (not stuck `.idle`). And remember a cancelled *outer*
 the store) — only `refresh()` aborts. When a test encodes the old
 "cancellation aborts the load" behavior, it was protecting the bug; rewrite it.
 
+## ❌ Observing a Property Whose `==` Ignores What Changed
+
+`@Observable` only notifies observers of an `Equatable` property when the new
+value is `!=` the old one. `Song.==` compares `videoId` alone, so replacing a
+placeholder song with the fetched one (same `videoId`, real title) tells nobody.
+A view that reads only `currentTrack` never re-runs, while views that also read
+`progress` hide the bug by refreshing for other reasons.
+
+```swift
+// ❌ BAD: the macro's setter drops the notification when == says "equal".
+var currentTrack: Song?
+```
+
+`PlayerService.currentTrack` is therefore a computed property in
+`PlayerService+CurrentTrack.swift` that calls `access(keyPath:)` and
+`withMutation(keyPath:)` itself, so every assignment notifies. Apply the same
+treatment to any observed property whose type has a narrow `==`, and keep the
+backing storage `@ObservationIgnored`. The island test "A song opened from a
+link is looked up once its real title is known" covers it.
+
 ## Pre-Submit Checklists
 
 ### Performance

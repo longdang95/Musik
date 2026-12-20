@@ -12,16 +12,7 @@ final class PlayerService {
     static var shared: PlayerService?
 
     var state: PlaybackState = .idle
-    var currentTrack: Song? {
-        get {
-            self.access(keyPath: \.currentTrack)
-            return self.storedTrack
-        }
-        set {
-            self.withMutation(keyPath: \.currentTrack) { self.storedTrack = newValue }
-        }
-    }
-
+    @ObservationIgnored var currentTrackStorage: Song?
     var currentEpisode: ArtistEpisode?
     var progress: TimeInterval = 0
     var duration: TimeInterval = 0
@@ -68,7 +59,6 @@ final class PlayerService {
         }
     }
 
-    @ObservationIgnored private var storedTrack: Song?
     @ObservationIgnored var ytMusicClient: (any YTMusicClientProtocol)?
     @ObservationIgnored var authService: AuthService?
     @ObservationIgnored var songLikeStatusManager = SongLikeStatusManager.shared
