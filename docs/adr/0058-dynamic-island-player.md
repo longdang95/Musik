@@ -87,9 +87,9 @@ animation in the collapsed pill. `SettingsManager.dynamicIslandAppearance` store
 together. The collapsed width is measured with the chosen font, so larger or monospaced
 text widens the pill instead of being clipped.
 
-Classic Bars, the default equalizer style, is the shared `NowPlayingIndicator`. The other
-nine styles are built from Core Animation layers with repeating keyframe animations, as
-ADR-0040 requires for animations that run as long as music plays; the island stays on
-screen nearly all the time, so a SwiftUI timeline there would redraw the panel on every
-frame. Every style shows the speaker icon while paused and a still frame when Reduce Motion
-is on.
+Classic Bars, the default equalizer style, is the seven-band live audio equalizer described
+in [ADR-0059](0059-live-dynamic-island-equalizer.md). The other nine styles are built from
+Core Animation layers with repeating keyframe animations, as ADR-0040 requires for animations
+that run as long as music plays; the island stays on screen nearly all the time, so a SwiftUI
+timeline there would redraw the panel on every frame. Every style shows the speaker icon while
+paused and a still frame when Reduce Motion is on.

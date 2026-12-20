@@ -18,7 +18,7 @@ struct DynamicIslandEqualizerSkinTests {
 
     @Test("Each band's keyframes stay within the drawable range and loop back to where they started")
     func keyframesLoop() {
-        for band in 0 ..< 6 {
+        for band in 0 ..< AudioSpectrumLevels.bandCount {
             let frames = DynamicIslandEqualizerLevels.keyframes(band: band)
             #expect(frames.count == DynamicIslandEqualizerLevels.frameCount + 1)
             #expect(frames.first == frames.last)

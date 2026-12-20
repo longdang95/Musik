@@ -9,8 +9,11 @@ struct DynamicIslandEqualizer: View {
     let size: CGFloat
 
     var body: some View {
-        if self.skin == .classicBars || !self.isPlaying {
-            NowPlayingIndicator(isPlaying: self.isPlaying, size: self.size)
+        if !self.isPlaying {
+            NowPlayingIndicator(isPlaying: false, size: self.size)
+        } else if self.skin == .classicBars {
+            DynamicIslandAudioBars()
+                .frame(width: Self.width, height: self.size)
         } else {
             DynamicIslandEqualizerLayerView(skin: self.skin)
                 .frame(width: Self.width, height: self.size)

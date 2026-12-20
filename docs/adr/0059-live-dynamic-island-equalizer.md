@@ -1,0 +1,66 @@
+# ADR-0059: Live seven-bar equalizer in the Dynamic Island
+
+## Status
+
+Accepted
+
+## Context
+
+The collapsed Dynamic Island plays the selected equalizer style while music is playing. Its default,
+Classic Bars, used the shared `NowPlayingIndicator`: three bars animated by fixed Core Animation
+keyframes that did not follow the music. The island needs seven bars that track the actual spectral
+levels of the song.
+
+The audio samples never enter the app process: YouTube Music plays through WebKit's GPU process
+([ADR-0017](0017-equalizer.md)). Web Audio analysis of the media element is not reliable for
+protected media, so the spectrum has to come from Core Audio, as the equalizer does.
+
+## Decision
+
+### Spectrum analysis
+
+- `AudioSpectrumAnalyzer` turns mono-mixed float samples into seven log-spaced band levels from
+  50 Hz to 12 kHz using a 1024-point Hann-windowed FFT (512-sample hop), a -64 to -10 dB scale, and
+  a 2.5 dB/octave tilt. Attack and release smoothing keeps the bars responsive without jitter.
+- Analysis runs on the Core Audio I/O callback without allocating. `AudioSpectrumLevels` is a
+  fixed seven-lane value published through an `OSAllocatedUnfairLock` with a non-blocking try-lock.
+
+### Audio capture
+
+- `AudioSpectrumTap` creates a `ProcessTap` for Musik's own WebKit processes with the `visualizer`
+  purpose. That purpose uses `.unmuted` mute behavior so playback continues to the hardware, zeroes
+  the aggregate device's output buffers, and uses its own aggregate UID prefix so start, stop, and
+  orphan cleanup cannot interfere with the equalizer tap.
+- Capture uses the existing Screen & System Audio Recording permission. The island never opens a
+  permission prompt; without permission, or before the tap observes audio, the seven bars fall back
+  to the looping synthetic levels from `DynamicIslandEqualizerLevels`.
+- The tap lives only while the seven-bar view is in its window. Paused playback keeps the speaker
+  icon, and Reduce Motion keeps a still frame without starting capture.
+
+### Rendering
+
+- `DynamicIslandAudioBarsView` draws seven 1.4 pt bars with 1 pt gaps inside the 16 pt indicator in
+  the brand accent color. While capture is live, a main-actor task samples the published levels at
+  30 Hz and updates the bar layer heights directly, without SwiftUI layout or animation ticks. The
+  synthetic fallback uses the same 30 Hz layer updates.
+- Classic Bars is the seven-bar live view in the collapsed island. The other nine equalizer styles
+  remain the synthetic Core Animation skins described in
+  [ADR-0058](0058-dynamic-island-player.md), and the playlist row keeps the shared three-bar
+  `NowPlayingIndicator`.
+
+## Consequences
+
+### Positive
+
+- The default island equalizer follows the bass, mids, and highs of the music being played.
+- The equalizer tap and the visualizer tap are independent, so either can start or stop without
+  disrupting the other.
+- The bars remain lively when capture permission or an audio source is unavailable.
+
+### Negative
+
+- Live tracking needs Screen & System Audio Recording permission; until it is granted the bars use
+  the synthetic fallback.
+- While the island is playing with permission, a second process tap and a 30 Hz main-actor layer
+  update run for as long as the view is visible. This is an audio-driven exception to the
+  Core Animation-only rule in [ADR-0040](0040-core-animation-for-repeating-animations.md).

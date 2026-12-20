@@ -5,6 +5,32 @@ import Darwin
 import Foundation
 
 struct ProcessTap {
+    enum Purpose: Equatable {
+        case equalizer
+        case visualizer
+
+        var aggregateUIDPrefix: String {
+            switch self {
+            case .equalizer: "com.longdang95.Musik.EQ.Aggregate."
+            case .visualizer: "com.longdang95.Musik.Visualizer.Aggregate."
+            }
+        }
+
+        var tapName: String {
+            switch self {
+            case .equalizer: "com.longdang95.Musik.EQ.Tap"
+            case .visualizer: "com.longdang95.Musik.Visualizer.Tap"
+            }
+        }
+
+        var muteBehavior: CATapMuteBehavior {
+            switch self {
+            case .equalizer: .mutedWhenTapped
+            case .visualizer: .unmuted
+            }
+        }
+    }
+
     struct Candidate: Equatable {
         let objectID: AudioObjectID
         let pid: pid_t
@@ -12,7 +38,6 @@ struct ProcessTap {
         let names: [String]
     }
 
-    private static let aggregateUIDPrefix = "com.longdang95.Musik.EQ.Aggregate."
     private static let webKitAudioBundleIDs: Set = ["com.apple.WebKit.WebContent", "com.apple.WebKit.GPU"]
     private static let system = AudioObjectID(kAudioObjectSystemObject)
     private static let logger = DiagnosticsLogger.equalizer
@@ -25,16 +50,16 @@ struct ProcessTap {
     let tapID: AudioObjectID
     let aggregateID: AudioObjectID
 
-    static func create() throws(EqualizerAudioEngine.StartFailure) -> ProcessTap {
+    static func create(purpose: Purpose = .equalizer) throws(EqualizerAudioEngine.StartFailure) -> ProcessTap {
         guard CGPreflightScreenCaptureAccess() else { throw .permissionDenied }
-        self.destroyOrphanedAggregates()
+        self.destroyOrphanedAggregates(prefix: purpose.aggregateUIDPrefix)
         let objects = self.ownedWebKitAudioObjects()
         guard !objects.isEmpty else { throw .noAudioSource }
         let description = CATapDescription(stereoMixdownOfProcesses: objects)
-        description.muteBehavior = .mutedWhenTapped
+        description.muteBehavior = purpose.muteBehavior
         description.isPrivate = true
         description.isExclusive = false
-        description.name = "com.longdang95.Musik.EQ.Tap"
+        description.name = purpose.tapName
         var tapID = AudioObjectID(kAudioObjectUnknown)
         let status = AudioHardwareCreateProcessTap(description, &tapID)
         guard status == noErr else {
@@ -44,7 +69,7 @@ struct ProcessTap {
             }
             throw .tapCreation(status)
         }
-        guard let aggregateID = self.makeAggregateDevice(wrapping: tapID) else {
+        guard let aggregateID = self.makeAggregateDevice(wrapping: tapID, purpose: purpose) else {
             AudioHardwareDestroyProcessTap(tapID)
             throw .aggregateDeviceCreation
         }
@@ -79,14 +104,14 @@ struct ProcessTap {
         return owned
     }
 
-    private static func makeAggregateDevice(wrapping tapID: AudioObjectID) -> AudioObjectID? {
+    private static func makeAggregateDevice(wrapping tapID: AudioObjectID, purpose: Purpose) -> AudioObjectID? {
         guard let output = self.read(self.system, kAudioHardwarePropertyDefaultOutputDevice, AudioObjectID(kAudioObjectUnknown)),
               let outputUID = self.string(output, kAudioDevicePropertyDeviceUID),
               let tapUID = self.string(tapID, kAudioTapPropertyUID)
         else { return nil }
         let description: [String: NSObject] = [
-            kAudioAggregateDeviceUIDKey: (self.aggregateUIDPrefix + UUID().uuidString) as NSString,
-            kAudioAggregateDeviceNameKey: "Musik EQ Aggregate" as NSString,
+            kAudioAggregateDeviceUIDKey: (purpose.aggregateUIDPrefix + UUID().uuidString) as NSString,
+            kAudioAggregateDeviceNameKey: "Musik \(purpose == .equalizer ? "EQ" : "Visualizer") Aggregate" as NSString,
             kAudioAggregateDeviceIsPrivateKey: NSNumber(value: true),
             kAudioAggregateDeviceIsStackedKey: NSNumber(value: false),
             kAudioAggregateDeviceMainSubDeviceKey: outputUID as NSString,
@@ -103,8 +128,8 @@ struct ProcessTap {
         return aggregateID
     }
 
-    private static func destroyOrphanedAggregates() {
-        for device in self.objects(kAudioHardwarePropertyDevices) where self.string(device, kAudioDevicePropertyDeviceUID)?.hasPrefix(self.aggregateUIDPrefix) == true {
+    private static func destroyOrphanedAggregates(prefix: String) {
+        for device in self.objects(kAudioHardwarePropertyDevices) where self.string(device, kAudioDevicePropertyDeviceUID)?.hasPrefix(prefix) == true {
             AudioHardwareDestroyAggregateDevice(device)
         }
     }

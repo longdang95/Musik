@@ -16,4 +16,11 @@ struct ProcessTapTests {
         let result = ProcessTap.owned([candidate], ourPID: 42, childPIDs: [301], hostNames: ["Musik"])
         #expect(result == (owned ? [candidate.objectID] : []))
     }
+
+    @Test("A visualizer tap observes audio without muting playback")
+    func visualizerDoesNotMute() {
+        #expect(ProcessTap.Purpose.visualizer.muteBehavior == .unmuted)
+        #expect(ProcessTap.Purpose.equalizer.muteBehavior == .mutedWhenTapped)
+        #expect(ProcessTap.Purpose.visualizer.aggregateUIDPrefix != ProcessTap.Purpose.equalizer.aggregateUIDPrefix)
+    }
 }

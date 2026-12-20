@@ -14,7 +14,7 @@ Sources/
       ├── Models/       → Data types (Song, Playlist, Album, Artist, etc.)
       ├── Services/     → Business logic
       │   ├── API/      → YTMusicClient, YouTubeClient, Parsers/
-      │   ├── Audio/    → EqualizerService, EqualizerAudioEngine, ProcessTap, BiquadFilter
+      │   ├── Audio/    → EqualizerService, EqualizerAudioEngine, AudioSpectrumTap, AudioSpectrumAnalyzer, ProcessTap, BiquadFilter
       │   ├── Auth/     → AuthService (login state machine)
       │   ├── Library/  → Library identity and optimistic reconciliation modules
       │   ├── Player/   → PlayerService, YouTubePlayerService, PlaybackArbiter, NowPlayingManager, queue metadata and album playback actions
@@ -421,7 +421,7 @@ Owns the equalizer feature's user-facing state and lifecycle. The actual DSP run
 
 **Engine seam**: `EqualizerAudioOutput` lets tests inject a no-op stub, and `EqualizerService.Options` injects playback, permission, and timing hooks, so `EqualizerServiceTests` can verify state transitions without touching Core Audio. Only `EqualizerService.shared` listens for default-output changes.
 
-> ⚠️ **Naming note**: `Sources/Musik/Views/SharedViews/EqualizerView.swift` is unrelated — it's a small now-playing animation indicator (three bouncing bars). The settings UI is `EqualizerSettingsView`.
+> ⚠️ **Naming note**: `Sources/Musik/Views/SharedViews/EqualizerView.swift` is unrelated — it's the small three-bar now-playing indicator used in playlist rows. The Dynamic Island's Classic Bars uses the seven-band `DynamicIslandAudioBarsView` ([ADR-0059](adr/0059-live-dynamic-island-equalizer.md)). The settings UI is `EqualizerSettingsView`.
 
 ### SyncedLyricsService
 
