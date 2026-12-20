@@ -2,7 +2,7 @@ import QuartzCore
 
 enum DynamicIslandEqualizerPalette {
     static var spectrum: [CGColor] {
-        [Self.red, Self.amber, Self.yellow, Self.green, Self.sky]
+        [red, amber, yellow, green, sky]
     }
 
     static var red: CGColor {
