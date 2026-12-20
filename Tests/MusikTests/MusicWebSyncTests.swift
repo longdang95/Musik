@@ -43,6 +43,35 @@ struct MusicWebSyncTests {
         #expect(await eventually { self.harness.web.calls.contains(.inject(videoId: "c", after: "b")) })
     }
 
+    @Test("A load that never confirms retries native playback and then reports an error")
+    func loadTimeoutFailsInsteadOfHanging() async {
+        defer { self.harness.tearDown() }
+        self.player.webSync.loadTimeout = .milliseconds(20)
+        await self.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
+        self.harness.web.reset()
+
+        #expect(await eventually { self.harness.web.calls == [.play] })
+        #expect(await eventually {
+            if case .error = self.player.state {
+                return true
+            }
+            return false
+        })
+        #expect(self.player.binding == .deferred(resumeAt: 0))
+    }
+
+    @Test("A confirmed load cancels the pending load timeout")
+    func confirmedLoadCancelsTimeout() async {
+        defer { self.harness.tearDown() }
+        self.player.webSync.loadTimeout = .milliseconds(30)
+        await self.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
+        self.harness.confirm()
+
+        try? await Task.sleep(for: .milliseconds(80))
+        #expect(self.player.state == .playing)
+        #expect(self.player.binding.load?.videoId == "a")
+    }
+
     @Test("A handoff that never arrives falls back to loading the next track")
     func handoffTimeoutFallsBack() async {
         defer { self.harness.tearDown() }

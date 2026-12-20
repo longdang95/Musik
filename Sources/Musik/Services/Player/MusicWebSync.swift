@@ -21,12 +21,15 @@ final class MusicWebSync {
     var handoffTimeout: Duration = .seconds(3)
     var adStallGrace: Duration = .seconds(15)
     var injectionRetryDelay: Duration = .seconds(2)
+    var loadTimeout: Duration = .seconds(15)
 
     let startRecovery: MusicStartRecovery
     private unowned let player: PlayerService
     private(set) var injection: Injection = .none
     private var retryTask: Task<Void, Never>?
     private var handoffTask: Task<Void, Never>?
+    private var loadTask: Task<Void, Never>?
+    private var loadRetries = 0
     private var endingToken: String?
     private var lastAdProgress: (value: TimeInterval, at: ContinuousClock.Instant)?
 
@@ -48,10 +51,19 @@ final class MusicWebSync {
         self.retryTask = nil
         self.handoffTask?.cancel()
         self.handoffTask = nil
+        self.loadTask?.cancel()
+        self.loadTask = nil
+        self.loadRetries = 0
         self.endingToken = nil
         self.injection = .none
         self.lastAdProgress = nil
         self.startRecovery.reset()
+    }
+
+    func loadStarted(_ load: MusicWebLoad) {
+        self.loadTask?.cancel()
+        self.loadRetries = 0
+        self.scheduleLoadTimeout(for: load)
     }
 
     func handle(_ event: MusicBridgeEvent) {
@@ -121,6 +133,8 @@ final class MusicWebSync {
 
     private func confirm(_ load: MusicWebLoad, state: MusicWebState) {
         let player = self.player
+        self.loadTask?.cancel()
+        self.loadTask = nil
         player.binding = .loaded(load)
         if load.startAt > 0.5 {
             player.webPlayer.seek(to: load.startAt)
@@ -255,5 +269,47 @@ final class MusicWebSync {
             else { return }
             self.inject(videoId, after: load.videoId, attempt: attempt + 1)
         }
+    }
+}
+
+private extension MusicWebSync {
+    func scheduleLoadTimeout(for load: MusicWebLoad) {
+        self.loadTask?.cancel()
+        let timeout = self.loadTimeout
+        self.loadTask = Task { [weak self] in
+            do {
+                try await Task.sleep(for: timeout)
+            } catch {
+                return
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.handleLoadTimeout(load)
+        }
+    }
+
+    func handleLoadTimeout(_ load: MusicWebLoad) {
+        self.loadTask = nil
+        guard case let .loading(current) = self.player.binding, current.token == load.token else { return }
+        if self.isAdProgressing {
+            self.scheduleLoadTimeout(for: load)
+            return
+        }
+        guard self.loadRetries < 1, load.wantsPlayback else {
+            self.failLoad(load)
+            return
+        }
+        self.loadRetries += 1
+        DiagnosticsLogger.player.info("Track load did not confirm; requesting native playback")
+        self.player.webPlayer.play()
+        self.scheduleLoadTimeout(for: load)
+    }
+
+    func failLoad(_ load: MusicWebLoad) {
+        let player = self.player
+        DiagnosticsLogger.player.warning("Track load did not confirm; reporting playback error")
+        player.webPlayer.pause()
+        player.binding = .deferred(resumeAt: load.startAt)
+        let title = player.currentTrack?.title ?? String(localized: "Unknown")
+        player.state = .error(String(localized: "Couldn't play “\(title)”."))
     }
 }

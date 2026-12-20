@@ -31,6 +31,17 @@ struct MusicScriptTests {
         }
     }
 
+    @Test("Media ready events post state even when playback stays paused")
+    func readyEventsPostState() throws {
+        let context = try MusicScriptTestContext.make(setup: "video.readyState = 0; video.currentSrc = ''; video.paused = true;")
+        context.evaluateScript("messages = []; video.readyState = 4; video.currentSrc = 'https://media.example/v1'; dispatch('loadeddata');")
+
+        let state = try #require(Self.messages(context, type: "STATE_UPDATE").last)
+        #expect(state["videoId"].string == "v1")
+        #expect(state["hasReadyMedia"].bool == true)
+        #expect(state["isPlaying"].bool == false)
+    }
+
     @Test("State updates carry the load token and the page's current track")
     func stateUpdateCarriesToken() throws {
         let context = try MusicScriptTestContext.make()

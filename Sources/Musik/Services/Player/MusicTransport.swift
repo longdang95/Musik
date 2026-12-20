@@ -347,6 +347,7 @@ private extension MusicTransport {
         player.progress = startAt
         player.state = playing ? .loading : .paused
         player.webSync.reset()
+        player.webSync.loadStarted(load)
         player.webPlayer.load(load)
         self.afterTrackChange()
     }

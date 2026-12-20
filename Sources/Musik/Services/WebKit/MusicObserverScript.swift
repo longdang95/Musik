@@ -141,7 +141,7 @@ enum MusicObserverScript {
                 post('TRACK_ENDED', { videoId: video.__musikBoundVideoId || __musikVideoId() });
                 stopPolling();
             });
-            on('waiting loadedmetadata', () => sendState(true));
+            on('waiting loadedmetadata loadeddata canplay canplaythrough', () => sendState(true));
             on('seeked', () => sendState(true));
             on('ratechange', () => sendState(true));
             on('timeupdate', () => { rememberIdentity(video); sendState(false); });
@@ -149,6 +149,7 @@ enum MusicObserverScript {
             on('loadedmetadata loadeddata', enforceVolume);
             on('canplay', () => { enforceVolume(); recoverAutoplay(true); });
             on('webkitcurrentplaybacktargetiswirelesschanged', sendAirPlay);
+            if (video.currentSrc || video.src) sendState(true);
             if (video.readyState >= 3) recoverAutoplay(true);
             let burst = 0;
             const burstTimer = setInterval(() => {
