@@ -13,10 +13,14 @@ final class AudioSpectrumAnalyzer {
     static let attack: Float = 0.65
     static let release: Float = 0.14
 
+    private struct Band {
+        let bins: ClosedRange<Int>
+        let tiltDB: Float
+    }
+
     private let setup: vDSP_DFT_Setup
     private let window: [Float]
-    private let bandRanges: [ClosedRange<Int>]
-    private let bandTilt: [Float]
+    private let bands: [Band]
     private var ring: [Float]
     private var writeIndex = 0
     private var framesSinceAnalysis = 0
@@ -34,8 +38,7 @@ final class AudioSpectrumAnalyzer {
         let half = Self.fftSize / 2
         let rate = max(sampleRate, 1)
         self.window = (0 ..< Self.fftSize).map { 0.5 * (1 - cosf(2 * .pi * Float($0) / Float(Self.fftSize - 1))) }
-        self.bandRanges = Self.makeBandRanges(sampleRate: rate)
-        self.bandTilt = Self.makeBandTilt()
+        self.bands = Self.makeBands(sampleRate: rate)
         self.ring = [Float](repeating: 0, count: Self.fftSize)
         self.inputReal = [Float](repeating: 0, count: half)
         self.inputImag = [Float](repeating: 0, count: half)
@@ -88,39 +91,31 @@ final class AudioSpectrumAnalyzer {
     }
 
     private func targetLevel(forBand band: Int) -> Float {
-        let range = self.bandRanges[band]
+        let definition = self.bands[band]
         var power: Float = 0
-        for bin in range {
+        for bin in definition.bins {
             power += self.outputReal[bin] * self.outputReal[bin] + self.outputImag[bin] * self.outputImag[bin]
         }
-        let magnitude = sqrtf(power / Float(range.count)) / (Float(Self.fftSize) * 0.5)
-        let decibels = 20 * log10f(max(magnitude, 0.0000001)) + self.bandTilt[band]
+        let magnitude = sqrtf(power / Float(definition.bins.count)) / (Float(Self.fftSize) * 0.5)
+        let decibels = 20 * log10f(max(magnitude, 0.0000001)) + definition.tiltDB
         let normalized = (decibels - Self.floorDB) / (Self.ceilingDB - Self.floorDB)
         let clamped = min(max(normalized, 0), 1)
         return AudioSpectrumLevels.minimum + (1 - AudioSpectrumLevels.minimum) * clamped
     }
 
-    private static func makeBandRanges(sampleRate: Float) -> [ClosedRange<Int>] {
+    private static func makeBands(sampleRate: Float) -> [Band] {
         let binWidth = sampleRate / Float(Self.fftSize)
         let highest = min(Self.maximumFrequency, sampleRate * 0.45)
-        let ratio = max(highest / Self.minimumFrequency, 1)
+        let rangeRatio = max(highest / Self.minimumFrequency, 1)
+        let tiltRatio = Self.maximumFrequency / Self.minimumFrequency
+        let bandCount = Float(AudioSpectrumLevels.bandCount)
         return (0 ..< AudioSpectrumLevels.bandCount).map { band in
-            let fraction = Float(band) / Float(AudioSpectrumLevels.bandCount)
-            let nextFraction = Float(band + 1) / Float(AudioSpectrumLevels.bandCount)
-            let low = Self.minimumFrequency * powf(ratio, fraction)
-            let high = Self.minimumFrequency * powf(ratio, nextFraction)
+            let low = Self.minimumFrequency * powf(rangeRatio, Float(band) / bandCount)
+            let high = Self.minimumFrequency * powf(rangeRatio, Float(band + 1) / bandCount)
             let lowBin = max(1, Int((low / binWidth).rounded()))
             let highBin = min(Self.fftSize / 2 - 1, max(lowBin, Int((high / binWidth).rounded()) - 1))
-            return lowBin ... highBin
-        }
-    }
-
-    private static func makeBandTilt() -> [Float] {
-        let ratio = Self.maximumFrequency / Self.minimumFrequency
-        return (0 ..< AudioSpectrumLevels.bandCount).map { band in
-            let fraction = (Float(band) + 0.5) / Float(AudioSpectrumLevels.bandCount)
-            let center = Self.minimumFrequency * powf(ratio, fraction)
-            return Self.tiltDBPerOctave * log2f(center / Self.referenceFrequency)
+            let center = Self.minimumFrequency * powf(tiltRatio, (Float(band) + 0.5) / bandCount)
+            return Band(bins: lowBin ... highBin, tiltDB: Self.tiltDBPerOctave * log2f(center / Self.referenceFrequency))
         }
     }
 }

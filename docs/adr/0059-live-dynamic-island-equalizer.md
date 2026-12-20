@@ -31,18 +31,21 @@ protected media, so the spectrum has to come from Core Audio, as the equalizer d
   purpose. That purpose uses `.unmuted` mute behavior so playback continues to the hardware, zeroes
   the aggregate device's output buffers, and uses its own aggregate UID prefix so start, stop, and
   orphan cleanup cannot interfere with the equalizer tap.
-- Capture uses the existing Screen & System Audio Recording permission. The island never opens a
-  permission prompt; without permission, or before the tap observes audio, the seven bars fall back
-  to the looping synthetic levels from `DynamicIslandEqualizerLevels`.
+- Capture uses the existing Screen & System Audio Recording permission. When the seven-bar view
+  first plays without permission it asks for access once; denial, a missing audio source, or the
+  moment before the tap observes audio falls back to the looping seven-band keyframes from
+  `DynamicIslandEqualizerLevels`, which run in Core Animation.
 - The tap lives only while the seven-bar view is in its window. Paused playback keeps the speaker
-  icon, and Reduce Motion keeps a still frame without starting capture.
+  icon, and Reduce Motion keeps a still frame without starting capture. If the tap observes no audio
+  within eight seconds, or stops publishing for 2.5 seconds after an output-device change or WebKit
+  restart, the view stops it, restores the fallback animation, and retries.
 
 ### Rendering
 
 - `DynamicIslandAudioBarsView` draws seven 1.4 pt bars with 1 pt gaps inside the 16 pt indicator in
   the brand accent color. While capture is live, a main-actor task samples the published levels at
   30 Hz and updates the bar layer heights directly, without SwiftUI layout or animation ticks. The
-  synthetic fallback uses the same 30 Hz layer updates.
+  synthetic fallback stays on Core Animation keyframes and needs no per-frame main-actor work.
 - Classic Bars is the seven-bar live view in the collapsed island. The other nine equalizer styles
   remain the synthetic Core Animation skins described in
   [ADR-0058](0058-dynamic-island-player.md), and the playlist row keeps the shared three-bar
@@ -62,5 +65,6 @@ protected media, so the spectrum has to come from Core Audio, as the equalizer d
 - Live tracking needs Screen & System Audio Recording permission; until it is granted the bars use
   the synthetic fallback.
 - While the island is playing with permission, a second process tap and a 30 Hz main-actor layer
-  update run for as long as the view is visible. This is an audio-driven exception to the
-  Core Animation-only rule in [ADR-0040](0040-core-animation-for-repeating-animations.md).
+  update run for as long as the view is visible. This live path is an audio-driven exception to the
+  Core Animation-only rule in [ADR-0040](0040-core-animation-for-repeating-animations.md); the
+  fallback remains Core Animation.

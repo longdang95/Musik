@@ -2,10 +2,10 @@ import Foundation
 
 struct AudioSpectrumLevels: Equatable, Sendable {
     static let bandCount = 7
-    static let minimum: Float = 0.15
+    static let minimum = Float(DynamicIslandEqualizerLevels.floor)
     static let silent = AudioSpectrumLevels(bands: SIMD8<Float>(repeating: minimum))
 
-    var bands: SIMD8<Float>
+    private var bands: SIMD8<Float>
 
     init(bands: SIMD8<Float> = .zero) {
         self.bands = bands
@@ -20,8 +20,14 @@ struct AudioSpectrumLevels: Equatable, Sendable {
     }
 
     subscript(index: Int) -> Float {
-        get { self.bands[index] }
-        set { self.bands[index] = newValue }
+        get {
+            precondition((0 ..< Self.bandCount).contains(index), "Spectrum band index out of range")
+            return self.bands[index]
+        }
+        set {
+            precondition((0 ..< Self.bandCount).contains(index), "Spectrum band index out of range")
+            self.bands[index] = newValue
+        }
     }
 
     func interpolating(toward other: AudioSpectrumLevels, factor: Float) -> AudioSpectrumLevels {

@@ -5,7 +5,7 @@ import Darwin
 import Foundation
 
 struct ProcessTap {
-    enum Purpose: Equatable {
+    enum Purpose {
         case equalizer
         case visualizer
 
@@ -20,6 +20,13 @@ struct ProcessTap {
             switch self {
             case .equalizer: "com.longdang95.Musik.EQ.Tap"
             case .visualizer: "com.longdang95.Musik.Visualizer.Tap"
+            }
+        }
+
+        var aggregateName: String {
+            switch self {
+            case .equalizer: "Musik EQ Aggregate"
+            case .visualizer: "Musik Visualizer Aggregate"
             }
         }
 
@@ -111,7 +118,7 @@ struct ProcessTap {
         else { return nil }
         let description: [String: NSObject] = [
             kAudioAggregateDeviceUIDKey: (purpose.aggregateUIDPrefix + UUID().uuidString) as NSString,
-            kAudioAggregateDeviceNameKey: "Musik \(purpose == .equalizer ? "EQ" : "Visualizer") Aggregate" as NSString,
+            kAudioAggregateDeviceNameKey: purpose.aggregateName as NSString,
             kAudioAggregateDeviceIsPrivateKey: NSNumber(value: true),
             kAudioAggregateDeviceIsStackedKey: NSNumber(value: false),
             kAudioAggregateDeviceMainSubDeviceKey: outputUID as NSString,

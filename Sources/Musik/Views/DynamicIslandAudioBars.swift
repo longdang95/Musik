@@ -20,8 +20,12 @@ final class DynamicIslandAudioBarsView: NSView {
         CGFloat(self.barCount) * self.barWidth + CGFloat(self.barCount - 1) * self.barSpacing
     }
 
+    private static let animationKey = "dynamicIslandEqualizer"
     private static let stillLevels = AudioSpectrumLevels(values: [0.34, 0.62, 0.88, 0.52, 0.74, 0.45, 0.3])
     private static let refreshInterval = Duration.milliseconds(33)
+    private static let retryInterval = Duration.seconds(2)
+    private static let startupTimeout: CFTimeInterval = 8
+    private static let stallTimeout: CFTimeInterval = 2.5
 
     var reduceMotion = false {
         didSet {
@@ -31,16 +35,20 @@ final class DynamicIslandAudioBarsView: NSView {
         }
     }
 
-    private let layers = (0 ..< DynamicIslandAudioBarsView.barCount).map { _ in CALayer() }
-    private var capture: AudioSpectrumTap?
-    private var updateTask: Task<Void, Never>?
-    private var displayed = DynamicIslandAudioBarsView.stillLevels
-    private var startedAt = CACurrentMediaTime()
-    private var nextCaptureAttempt: CFTimeInterval = 0
+    var captureFactory: () -> any AudioSpectrumCapturing = { AudioSpectrumTap() }
+    var hasCapturePermission: () -> Bool = { CGPreflightScreenCaptureAccess() }
+    var requestCapturePermission: () -> Bool = { CGRequestScreenCaptureAccess() }
 
-    var barLayerCount: Int {
-        self.layers.count
-    }
+    private let layers = (0 ..< DynamicIslandAudioBarsView.barCount).map { _ in CALayer() }
+    private var capture: (any AudioSpectrumCapturing)?
+    private var updateTask: Task<Void, Never>?
+    private var retryTask: Task<Void, Never>?
+    private var displayed = DynamicIslandAudioBarsView.stillLevels
+    private var isLive = false
+    private var requestedPermission = false
+    private var captureStartedAt: CFTimeInterval = 0
+    private var lastPublishCount: UInt64 = 0
+    private var lastPublishAt: CFTimeInterval = 0
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -51,7 +59,7 @@ final class DynamicIslandAudioBarsView: NSView {
             self.layer?.addSublayer(layer)
         }
         self.updateColors()
-        self.render()
+        self.render(levels: Self.stillLevels)
     }
 
     @available(*, unavailable)
@@ -74,7 +82,7 @@ final class DynamicIslandAudioBarsView: NSView {
 
     override func layout() {
         super.layout()
-        self.render()
+        self.updatePresentation()
     }
 
     override func viewDidMoveToWindow() {
@@ -85,56 +93,154 @@ final class DynamicIslandAudioBarsView: NSView {
     private func refresh() {
         self.updateTask?.cancel()
         self.updateTask = nil
-        guard self.window != nil else {
-            self.stopCapture()
-            return
-        }
+        self.retryTask?.cancel()
+        self.retryTask = nil
+        self.stopCapture()
+        guard self.window != nil else { return }
         guard !self.reduceMotion else {
-            self.stopCapture()
+            self.stopAnimations()
             self.displayed = Self.stillLevels
-            self.render()
+            self.render(levels: Self.stillLevels)
             return
         }
-        self.startedAt = CACurrentMediaTime()
-        self.tick()
-        self.updateTask = Task { @MainActor [weak self] in
+        self.displayed = Self.stillLevels
+        self.startFallbackAnimation()
+        guard !UITestConfig.isUITestMode else { return }
+        self.attemptCapture()
+        guard self.capture == nil else { return }
+        self.scheduleCaptureRetry()
+    }
+
+    private func updatePresentation() {
+        guard self.bounds.height > 0 else { return }
+        if self.reduceMotion {
+            self.render(levels: Self.stillLevels)
+        } else if self.isLive {
+            self.render(levels: self.displayed)
+        } else {
+            self.startFallbackAnimation()
+        }
+    }
+
+    private func attemptCapture() {
+        guard self.capture == nil, self.window != nil, !self.reduceMotion else { return }
+        if !self.hasCapturePermission() {
+            guard !self.requestedPermission else { return }
+            self.requestedPermission = true
+            _ = self.requestCapturePermission()
+        }
+        guard self.hasCapturePermission() else { return }
+        let tap = self.captureFactory()
+        do {
+            try tap.start()
+            self.capture = tap
+            let now = CACurrentMediaTime()
+            self.captureStartedAt = now
+            self.lastPublishAt = now
+            self.lastPublishCount = tap.snapshot.publishCount
+            self.startLiveTask()
+            self.liveTick()
+        } catch {
+            self.isLive = false
+        }
+    }
+
+    private func scheduleCaptureRetry() {
+        self.retryTask?.cancel()
+        self.retryTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: Self.refreshInterval)
-                guard !Task.isCancelled, let self else { return }
-                self.tick()
+                try? await Task.sleep(for: Self.retryInterval)
+                guard !Task.isCancelled, let self, self.window != nil, !self.reduceMotion, self.capture == nil else { return }
+                self.attemptCapture()
+                guard self.capture == nil else { return }
             }
         }
     }
 
-    private func tick() {
-        self.startCaptureIfNeeded()
-        let elapsed = CACurrentMediaTime() - self.startedAt
-        let target: AudioSpectrumLevels = if let snapshot = self.capture?.snapshot, snapshot.hasObservedAudio {
-            snapshot.levels
-        } else {
-            Self.syntheticLevels(at: elapsed)
+    private func startLiveTask() {
+        self.updateTask?.cancel()
+        self.updateTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: Self.refreshInterval)
+                guard !Task.isCancelled, let self, self.window != nil, !self.reduceMotion else { return }
+                self.liveTick()
+            }
         }
-        self.displayed = self.displayed.interpolating(toward: target, factor: 0.55)
-        self.render()
     }
 
-    private func startCaptureIfNeeded() {
+    private func liveTick() {
+        guard let capture = self.capture else { return }
+        let snapshot = capture.snapshot
         let now = CACurrentMediaTime()
-        guard self.capture == nil, !UITestConfig.isUITestMode, now >= self.nextCaptureAttempt else { return }
-        self.nextCaptureAttempt = now + 2
-        guard CGPreflightScreenCaptureAccess() else { return }
-        let tap = AudioSpectrumTap()
-        do {
-            try tap.start()
-            self.capture = tap
-        } catch {
-            self.nextCaptureAttempt = CACurrentMediaTime() + 2
+        guard snapshot.hasObservedAudio else {
+            if now - self.captureStartedAt > Self.startupTimeout {
+                self.recoverCapture()
+            }
+            return
         }
+        if snapshot.publishCount != self.lastPublishCount {
+            self.lastPublishCount = snapshot.publishCount
+            self.lastPublishAt = now
+        }
+        guard now - self.lastPublishAt <= Self.stallTimeout else {
+            self.recoverCapture()
+            return
+        }
+        if !self.isLive {
+            self.isLive = true
+            self.stopAnimations()
+            self.displayed = snapshot.levels
+        }
+        self.displayed = self.displayed.interpolating(toward: snapshot.levels, factor: 0.55)
+        self.render(levels: self.displayed)
+    }
+
+    private func recoverCapture() {
+        self.updateTask?.cancel()
+        self.updateTask = nil
+        self.retryTask?.cancel()
+        self.retryTask = nil
+        self.stopCapture()
+        self.displayed = Self.stillLevels
+        self.startFallbackAnimation()
+        self.attemptCapture()
+        guard self.capture == nil else { return }
+        self.scheduleCaptureRetry()
     }
 
     private func stopCapture() {
         self.capture?.stop()
         self.capture = nil
+        self.isLive = false
+    }
+
+    private func startFallbackAnimation() {
+        let height = self.bounds.height
+        guard height > 0 else { return }
+        let originX = (self.bounds.width - Self.contentWidth) / 2
+        let animates = self.window != nil && !self.reduceMotion
+        self.stopAnimations()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (index, layer) in self.layers.enumerated() {
+            let values = DynamicIslandEqualizerLevels.keyframes(band: index).map { height * CGFloat($0) }
+            layer.bounds.size = CGSize(width: Self.barWidth, height: values.first ?? 0)
+            layer.position = CGPoint(x: originX + CGFloat(index) * (Self.barWidth + Self.barSpacing) + Self.barWidth / 2, y: height)
+            guard animates else { continue }
+            let animation = CAKeyframeAnimation(keyPath: "bounds.size.height")
+            animation.values = values
+            animation.duration = DynamicIslandEqualizerLevels.loopDuration
+            animation.repeatCount = .infinity
+            animation.timingFunction = CAMediaTimingFunction(name: .linear)
+            animation.beginTime = layer.convertTime(CACurrentMediaTime(), from: nil) + Double(index) * 0.12
+            animation.fillMode = .backwards
+            layer.add(animation, forKey: Self.animationKey)
+        }
+        CATransaction.commit()
+    }
+
+    private func stopAnimations() {
+        self.layers.forEach { $0.removeAllAnimations() }
     }
 
     private func updateColors() {
@@ -144,22 +250,17 @@ final class DynamicIslandAudioBarsView: NSView {
         }
     }
 
-    private func render() {
+    private func render(levels: AudioSpectrumLevels) {
         let height = self.bounds.height
         guard height > 0 else { return }
         let originX = (self.bounds.width - Self.contentWidth) / 2
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         for (index, layer) in self.layers.enumerated() {
-            let level = CGFloat(min(max(self.displayed[index], 0), 1))
+            let level = CGFloat(min(max(levels[index], 0), 1))
             layer.bounds.size = CGSize(width: Self.barWidth, height: max(Self.barWidth, height * level))
             layer.position = CGPoint(x: originX + CGFloat(index) * (Self.barWidth + Self.barSpacing) + Self.barWidth / 2, y: height)
         }
         CATransaction.commit()
-    }
-
-    private static func syntheticLevels(at time: TimeInterval) -> AudioSpectrumLevels {
-        let values = (0 ..< AudioSpectrumLevels.bandCount).map { Float(DynamicIslandEqualizerLevels.level(band: $0, at: time)) }
-        return AudioSpectrumLevels(values: values)
     }
 }

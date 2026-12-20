@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import Musik
@@ -71,11 +72,50 @@ struct AudioSpectrumAnalyzerTests {
 @MainActor
 @Suite("Dynamic Island seven-bar indicator")
 struct DynamicIslandAudioBarsTests {
+    private final class FakeAudioSpectrumTap: AudioSpectrumCapturing {
+        var snapshot = AudioSpectrumState()
+        private(set) var startCount = 0
+        private(set) var stopCount = 0
+
+        func start() throws(EqualizerAudioEngine.StartFailure) {
+            self.startCount += 1
+        }
+
+        func stop() {
+            self.stopCount += 1
+        }
+    }
+
     @Test("Classic bars show seven layers inside the island indicator width")
-    func sevenBarsFitTheIndicator() {
+    func sevenBarsFitTheIndicator() throws {
         let view = DynamicIslandAudioBarsView(frame: CGRect(x: 0, y: 0, width: DynamicIslandEqualizer.width, height: DynamicIslandLayout.indicatorSize))
         #expect(DynamicIslandAudioBarsView.barCount == 7)
-        #expect(view.barLayerCount == 7)
+        #expect(try #require(view.layer?.sublayers).count == 7)
         #expect(DynamicIslandAudioBarsView.contentWidth <= DynamicIslandEqualizer.width)
+    }
+
+    @Test("Live spectrum snapshots drive the bar heights and capture stops with the window")
+    func liveSnapshotDrivesBars() throws {
+        let view = DynamicIslandAudioBarsView(frame: CGRect(x: 0, y: 0, width: DynamicIslandEqualizer.width, height: DynamicIslandLayout.indicatorSize))
+        let fake = FakeAudioSpectrumTap()
+        let levels = AudioSpectrumLevels(values: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
+        fake.snapshot = AudioSpectrumState(levels: levels, hasObservedAudio: true, publishCount: 1)
+        view.captureFactory = { fake }
+        view.hasCapturePermission = { true }
+        view.requestCapturePermission = { true }
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: DynamicIslandEqualizer.width, height: DynamicIslandLayout.indicatorSize),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentView = view
+        let layers = try #require(view.layer?.sublayers)
+        #expect(fake.startCount == 1)
+        for (index, layer) in layers.enumerated() {
+            #expect(abs(layer.bounds.height - DynamicIslandLayout.indicatorSize * CGFloat(levels[index])) < 0.01)
+        }
+        window.contentView = nil
+        #expect(fake.stopCount == 1)
     }
 }

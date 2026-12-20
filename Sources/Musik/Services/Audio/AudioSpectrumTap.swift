@@ -1,14 +1,20 @@
 import CoreAudio
 import Foundation
 import os
-import Synchronization
 
 struct AudioSpectrumState: Equatable, Sendable {
     var levels = AudioSpectrumLevels.silent
     var hasObservedAudio = false
+    var publishCount: UInt64 = 0
 }
 
-final class AudioSpectrumTap {
+protocol AudioSpectrumCapturing: AnyObject {
+    var snapshot: AudioSpectrumState { get }
+    func start() throws(EqualizerAudioEngine.StartFailure)
+    func stop()
+}
+
+final class AudioSpectrumTap: AudioSpectrumCapturing {
     private struct Running {
         let tap: ProcessTap
         let procID: AudioDeviceIOProcID
@@ -18,10 +24,6 @@ final class AudioSpectrumTap {
     private var running: Running?
     private var analyzer: AudioSpectrumAnalyzer?
     private var observedAudio = false
-
-    var isRunning: Bool {
-        self.running != nil
-    }
 
     var snapshot: AudioSpectrumState {
         self.state.withLock { $0 }
@@ -39,17 +41,19 @@ final class AudioSpectrumTap {
         do {
             self.running = try self.startIOProc(tap)
         } catch {
+            self.analyzer = nil
             tap.destroy()
             throw error
         }
     }
 
     func stop() {
-        guard let running else { return }
-        self.running = nil
-        AudioDeviceStop(running.tap.aggregateID, running.procID)
-        AudioDeviceDestroyIOProcID(running.tap.aggregateID, running.procID)
-        running.tap.destroy()
+        if let running {
+            self.running = nil
+            AudioDeviceStop(running.tap.aggregateID, running.procID)
+            AudioDeviceDestroyIOProcID(running.tap.aggregateID, running.procID)
+            running.tap.destroy()
+        }
         self.analyzer = nil
         self.observedAudio = false
         self.state.withLock { $0 = AudioSpectrumState() }
@@ -89,6 +93,7 @@ final class AudioSpectrumTap {
         self.state.withLockIfAvailable { state in
             state.levels = levels
             state.hasObservedAudio = observed
+            state.publishCount &+= 1
         }
     }
 
