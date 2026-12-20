@@ -12,7 +12,7 @@ final class PlayerService {
     static var shared: PlayerService?
 
     var state: PlaybackState = .idle
-    var currentTrack: Song?
+    @ObservationIgnored var currentTrackStorage: Song?
     var currentEpisode: ArtistEpisode?
     var progress: TimeInterval = 0
     var duration: TimeInterval = 0
