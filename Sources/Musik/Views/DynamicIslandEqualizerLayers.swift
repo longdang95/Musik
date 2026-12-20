@@ -30,7 +30,7 @@ struct DynamicIslandEqualizerLayers {
         DynamicIslandEqualizerLevels.keyframes(band: band).map { CGFloat($0) }
     }
 
-    func run<Value>(_ layer: CALayer, _ keyPath: String, _ values: [Value], _ timing: Timing = Timing()) {
+    func run(_ layer: CALayer, _ keyPath: String, _ values: [some Any], _ timing: Timing = Timing()) {
         guard !values.isEmpty else { return }
         layer.setValue(values[values.count / 2], forKeyPath: keyPath)
         guard self.animated else { return }
