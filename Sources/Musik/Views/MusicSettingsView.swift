@@ -2,10 +2,8 @@ import AppKit
 import SwiftUI
 
 struct MusicSettingsView: View {
-    private static let screenRecordingPaneURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
-
     @State private var settings = SettingsManager.shared
-    @State private var hasCapturePermission = CGPreflightScreenCaptureAccess()
+    @State private var hasCapturePermission = false
 
     var body: some View {
         Form {
@@ -39,6 +37,7 @@ struct MusicSettingsView: View {
         .formStyle(.grouped)
         .frame(minWidth: 400, minHeight: 300)
         .localizedNavigationTitle("Music")
+        .task { self.hasCapturePermission = CGPreflightScreenCaptureAccess() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             self.hasCapturePermission = CGPreflightScreenCaptureAccess()
         }
@@ -74,7 +73,7 @@ struct MusicSettingsView: View {
             Image(systemName: "lock.shield").foregroundStyle(.orange)
             Text(String(localized: "Permission needed")).font(.subheadline.weight(.medium))
             Spacer()
-            if let url = Self.screenRecordingPaneURL {
+            if let url = SystemSettingsLinks.screenRecording {
                 Link(String(localized: "Open Settings"), destination: url).controlSize(.small)
             }
         }

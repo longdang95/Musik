@@ -4,7 +4,6 @@ struct EqualizerSettingsView: View {
     @Environment(EqualizerService.self) private var service
 
     private static let range = EQSettings.minGainDB ... EQSettings.maxGainDB
-    private static let screenRecordingPaneURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
 
     private var settings: EQSettings {
         self.service.settings
@@ -71,7 +70,7 @@ struct EqualizerSettingsView: View {
                 }
             }
             Spacer()
-            if self.service.status == .permissionNeeded, let url = Self.screenRecordingPaneURL {
+            if self.service.status == .permissionNeeded, let url = SystemSettingsLinks.screenRecording {
                 Link(String(localized: "Open Settings"), destination: url).controlSize(.small)
             }
         }

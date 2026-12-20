@@ -25,6 +25,12 @@ final class DynamicIslandAudioBarsView: NSView {
         case live(tap: any AudioSpectrumCapturing, status: CaptureStatus)
     }
 
+    private struct LayoutState: Equatable {
+        let size: CGSize
+        let reduceMotion: Bool
+        let isLive: Bool
+    }
+
     static let barCount = AudioSpectrumLevels.bandCount
     static let barWidth: CGFloat = 1.4
     static let barSpacing: CGFloat = 1
@@ -56,6 +62,7 @@ final class DynamicIslandAudioBarsView: NSView {
     private var updateTask: Task<Void, Never>?
     private var retryTask: Task<Void, Never>?
     private var displayed = DynamicIslandAudioBarsView.stillLevels
+    private var laidOut: LayoutState?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -113,15 +120,14 @@ final class DynamicIslandAudioBarsView: NSView {
 
     private func refresh() {
         self.cancelCaptureAndTasks()
+        self.laidOut = nil
         guard self.window != nil else { return }
         guard !self.reduceMotion else {
-            self.stopAnimations()
-            self.displayed = Self.stillLevels
-            self.render(levels: Self.stillLevels)
+            self.updatePresentation()
             return
         }
         self.displayed = Self.stillLevels
-        self.startFallbackAnimation()
+        self.updatePresentation()
         guard !UITestConfig.isUITestMode else { return }
         self.beginCapture()
     }
@@ -142,7 +148,11 @@ final class DynamicIslandAudioBarsView: NSView {
 
     private func updatePresentation() {
         guard self.bounds.height > 0 else { return }
+        let state = LayoutState(size: self.bounds.size, reduceMotion: self.reduceMotion, isLive: self.isLive)
+        guard state != self.laidOut else { return }
+        self.laidOut = state
         if self.reduceMotion {
+            self.stopAnimations()
             self.render(levels: Self.stillLevels)
         } else if self.isLive {
             self.render(levels: self.displayed)
@@ -252,15 +262,14 @@ final class DynamicIslandAudioBarsView: NSView {
     private func recoverCapture() {
         self.cancelCaptureAndTasks()
         self.displayed = Self.stillLevels
-        self.startFallbackAnimation()
+        self.laidOut = nil
+        self.updatePresentation()
         self.beginCapture()
     }
 
     private func stopCapture() {
         switch self.captureState {
-        case let .waiting(tap, _, _):
-            tap.stop()
-        case let .live(tap, _):
+        case let .waiting(tap, _, _), let .live(tap, _):
             tap.stop()
         case .idle:
             break
