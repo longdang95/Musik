@@ -706,9 +706,9 @@ ${APP_LOCALIZATIONS_PLIST}
     <string>Musik.sdef</string>
 
     <key>NSAudioCaptureUsageDescription</key>
-    <string>Musik processes its own music output through a built-in equalizer. This permission only covers Musik's own playback — no other app's audio is captured.</string>
+    <string>Musik taps its own audio output to power the built-in equalizer and the Dynamic Island visualizer. This permission only covers Musik's own playback — no other app's audio is captured.</string>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>Musik taps its own audio output (not the screen) so the built-in equalizer can apply effects to your music. No screen content is recorded.</string>
+    <string>Musik taps its own audio output (not the screen) so the built-in equalizer and Dynamic Island visualizer can respond to your music. No screen content is recorded.</string>
 
     <key>MusikBuildTimestamp</key>
     <string>${BUILD_TIMESTAMP}</string>

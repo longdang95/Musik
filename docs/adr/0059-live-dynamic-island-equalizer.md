@@ -31,14 +31,16 @@ protected media, so the spectrum has to come from Core Audio, as the equalizer d
   purpose. That purpose uses `.unmuted` mute behavior so playback continues to the hardware, zeroes
   the aggregate device's output buffers, and uses its own aggregate UID prefix so start, stop, and
   orphan cleanup cannot interfere with the equalizer tap.
-- Capture uses the existing Screen & System Audio Recording permission. When the seven-bar view
-  first plays without permission it asks for access once; denial, a missing audio source, or the
-  moment before the tap observes audio falls back to the looping seven-band keyframes from
-  `DynamicIslandEqualizerLevels`, which run in Core Animation.
+- Capture uses the existing Screen & System Audio Recording permission. The view never opens a
+  permission prompt; Settings > Music > Dynamic Island shows a Permission needed row with a link to
+  System Settings while the live Classic Bars equalizer is selected without access. Denial, a
+  missing audio source, or the moment before the tap observes audio falls back to the looping
+  seven-band keyframes from `DynamicIslandEqualizerLevels`, which run in Core Animation.
 - The tap lives only while the seven-bar view is in its window. Paused playback keeps the speaker
   icon, and Reduce Motion keeps a still frame without starting capture. If the tap observes no audio
-  within eight seconds, or stops publishing for 2.5 seconds after an output-device change or WebKit
-  restart, the view stops it, restores the fallback animation, and retries.
+  within eight seconds, stops publishing for 2.5 seconds after an output-device change, or publishes
+  only silence for eight seconds after a WebKit restart, the view stops it, restores the fallback
+  animation, and retries.
 
 ### Rendering
 

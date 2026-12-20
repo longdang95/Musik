@@ -5,37 +5,25 @@ import Darwin
 import Foundation
 
 struct ProcessTap {
-    enum Purpose {
-        case equalizer
-        case visualizer
+    struct Purpose: Equatable {
+        let aggregateUIDPrefix: String
+        let tapName: String
+        let aggregateName: String
+        let muteBehavior: CATapMuteBehavior
 
-        var aggregateUIDPrefix: String {
-            switch self {
-            case .equalizer: "com.longdang95.Musik.EQ.Aggregate."
-            case .visualizer: "com.longdang95.Musik.Visualizer.Aggregate."
-            }
-        }
+        static let equalizer = Purpose(
+            aggregateUIDPrefix: "com.longdang95.Musik.EQ.Aggregate.",
+            tapName: "com.longdang95.Musik.EQ.Tap",
+            aggregateName: "Musik EQ Aggregate",
+            muteBehavior: .mutedWhenTapped
+        )
 
-        var tapName: String {
-            switch self {
-            case .equalizer: "com.longdang95.Musik.EQ.Tap"
-            case .visualizer: "com.longdang95.Musik.Visualizer.Tap"
-            }
-        }
-
-        var aggregateName: String {
-            switch self {
-            case .equalizer: "Musik EQ Aggregate"
-            case .visualizer: "Musik Visualizer Aggregate"
-            }
-        }
-
-        var muteBehavior: CATapMuteBehavior {
-            switch self {
-            case .equalizer: .mutedWhenTapped
-            case .visualizer: .unmuted
-            }
-        }
+        static let visualizer = Purpose(
+            aggregateUIDPrefix: "com.longdang95.Musik.Visualizer.Aggregate.",
+            tapName: "com.longdang95.Musik.Visualizer.Tap",
+            aggregateName: "Musik Visualizer Aggregate",
+            muteBehavior: .unmuted
+        )
     }
 
     struct Candidate: Equatable {

@@ -1,7 +1,7 @@
 import Foundation
 
 enum DynamicIslandEqualizerLevels {
-    static let floor = 0.15
+    static let floor = Double(AudioSpectrumLevels.minimum)
     static let frameCount = 24
     static let frameDuration: TimeInterval = 0.1
 
@@ -14,7 +14,7 @@ enum DynamicIslandEqualizerLevels {
         return frames + frames.prefix(1)
     }
 
-    static func level(band: Int, at time: TimeInterval) -> Double {
+    private static func level(band: Int, at time: TimeInterval) -> Double {
         let seed = Double(band)
         let slow = sin(time * (5.1 + seed * 1.3) + seed * 1.7)
         let fast = sin(time * (11.3 + seed * 2.1) + seed * 0.9)

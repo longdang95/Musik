@@ -1,7 +1,11 @@
+import AppKit
 import SwiftUI
 
 struct MusicSettingsView: View {
+    private static let screenRecordingPaneURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+
     @State private var settings = SettingsManager.shared
+    @State private var hasCapturePermission = CGPreflightScreenCaptureAccess()
 
     var body: some View {
         Form {
@@ -35,6 +39,9 @@ struct MusicSettingsView: View {
         .formStyle(.grouped)
         .frame(minWidth: 400, minHeight: 300)
         .localizedNavigationTitle("Music")
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            self.hasCapturePermission = CGPreflightScreenCaptureAccess()
+        }
     }
 
     private var dynamicIslandSection: some View {
@@ -56,6 +63,20 @@ struct MusicSettingsView: View {
                 ForEach(DynamicIslandFontStyle.allCases) { Text($0.displayName).tag($0) }
             }
             self.equalizerSkinPicker
+            if self.settings.showDynamicIsland, self.settings.dynamicIslandAppearance.equalizerSkin == .classicBars, !self.hasCapturePermission {
+                self.liveEqualizerPermissionRow
+            }
+        }
+    }
+
+    private var liveEqualizerPermissionRow: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "lock.shield").foregroundStyle(.orange)
+            Text(String(localized: "Permission needed")).font(.subheadline.weight(.medium))
+            Spacer()
+            if let url = Self.screenRecordingPaneURL {
+                Link(String(localized: "Open Settings"), destination: url).controlSize(.small)
+            }
         }
     }
 

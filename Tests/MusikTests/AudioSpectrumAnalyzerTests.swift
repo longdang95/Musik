@@ -102,7 +102,6 @@ struct DynamicIslandAudioBarsTests {
         fake.snapshot = AudioSpectrumState(levels: levels, hasObservedAudio: true, publishCount: 1)
         view.captureFactory = { fake }
         view.hasCapturePermission = { true }
-        view.requestCapturePermission = { true }
         let window = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: DynamicIslandEqualizer.width, height: DynamicIslandLayout.indicatorSize),
             styleMask: [.borderless],
@@ -117,5 +116,24 @@ struct DynamicIslandAudioBarsTests {
         }
         window.contentView = nil
         #expect(fake.stopCount == 1)
+    }
+
+    @Test("Without capture permission the bars use their Core Animation fallback")
+    func permissionDeniedUsesFallback() throws {
+        let view = DynamicIslandAudioBarsView(frame: CGRect(x: 0, y: 0, width: DynamicIslandEqualizer.width, height: DynamicIslandLayout.indicatorSize))
+        let fake = FakeAudioSpectrumTap()
+        view.captureFactory = { fake }
+        view.hasCapturePermission = { false }
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: DynamicIslandEqualizer.width, height: DynamicIslandLayout.indicatorSize),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentView = view
+        let layers = try #require(view.layer?.sublayers)
+        #expect(fake.startCount == 0)
+        #expect(layers.allSatisfy { $0.animation(forKey: "dynamicIslandEqualizer") != nil })
+        window.contentView = nil
     }
 }

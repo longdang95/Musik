@@ -2,7 +2,7 @@ import Foundation
 
 struct AudioSpectrumLevels: Equatable, Sendable {
     static let bandCount = 7
-    static let minimum = Float(DynamicIslandEqualizerLevels.floor)
+    static let minimum: Float = 0.15
     static let silent = AudioSpectrumLevels(bands: SIMD8<Float>(repeating: minimum))
 
     private var bands: SIMD8<Float>
