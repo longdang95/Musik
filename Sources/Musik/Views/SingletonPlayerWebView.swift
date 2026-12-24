@@ -27,6 +27,7 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
     private var fallbackTask: Task<Void, Never>?
     private var displayTask: Task<Void, Never>?
     private var traceTask: Task<Void, Never>?
+    private var recovery: String?
 
     init(webView: WKWebView? = nil) {
         self.webView = webView
@@ -130,6 +131,7 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
         )
         self.startTrace(for: load)
         guard let webView else { return }
+        self.undoRecoveryExperiments(webView)
         guard self.isDocumentLive, Self.isMusicURL(webView.url) else {
             MusicLoadTrace.record("load -> full navigation (document not live)")
             self.navigate(webView, to: load)
@@ -202,18 +204,63 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
             for step in 1 ... 45 {
                 try? await Task.sleep(for: .seconds(2))
                 guard !Task.isCancelled, let self, self.activeLoad?.token == load.token, let webView = self.webView else { return }
-                let probe = await self.probe(webView)
+                let probe = await self.evaluateTrace(MusicLoadTrace.probeScript, in: webView)
                 let binding = self.player.map { MusicLoadTrace.label($0.binding) } ?? "-"
                 let state = self.player.map { String(describing: $0.state) } ?? "-"
                 MusicLoadTrace.record("probe +\(step * 2)s binding=\(binding) player=\(state) \(probe)")
-                if self.player?.state == .playing, (self.player?.progress ?? 0) > 3 { return }
+                await MusicLoadTrace.record("media +\(step * 2)s \(self.evaluateTrace(MusicMediaTraceScript.report, in: webView))")
+                guard !Task.isCancelled, self.activeLoad?.token == load.token else { return }
+                if self.player?.state == .playing, (self.player?.progress ?? 0) > 3 {
+                    MusicLoadTrace.record("RESULT playing after \(step * 2)s; last recovery=\(self.recovery ?? "none")")
+                    return
+                }
+                if case let .loading(current) = self.player?.binding, current.token == load.token, current.wantsPlayback {
+                    self.tryRecovery(step: step, load: load, webView: webView)
+                }
             }
         }
     }
 
-    private func probe(_ webView: WKWebView) async -> String {
+    private func tryRecovery(step: Int, load: MusicWebLoad, webView: WKWebView) {
+        switch step {
+        case 3:
+            self.recovery = "loadVideoById"
+            self.evaluate("document.getElementById('movie_player')?.loadVideoById?.('\(load.videoId)');")
+        case 6:
+            self.recovery = "larger-view"
+            webView.frame = CGRect(x: 0, y: 0, width: 640, height: 360)
+            self.navigate(webView, to: load)
+        case 11:
+            self.recovery = "current-safari-user-agent"
+            webView.customUserAgent = Self.currentSafariUserAgent
+            self.navigate(webView, to: load)
+        case 16:
+            self.recovery = "h264-only"
+            self.evaluate("sessionStorage.setItem('__musikH264Only', '1');")
+            self.navigate(webView, to: load)
+        default:
+            return
+        }
+        MusicLoadTrace.record("RECOVERY trying \(self.recovery ?? "-")")
+    }
+
+    private func undoRecoveryExperiments(_ webView: WKWebView) {
+        guard self.recovery != nil else { return }
+        self.recovery = nil
+        self.isDocumentLive = false
+        self.evaluate("sessionStorage.removeItem('__musikH264Only');")
+        webView.customUserAgent = WebKitManager.userAgent
+        if self.displayMode == .hidden {
+            webView.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
+        }
+    }
+
+    private static let currentSafariUserAgent =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15"
+
+    private func evaluateTrace(_ script: String, in webView: WKWebView) async -> String {
         await withCheckedContinuation { continuation in
-            webView.evaluateJavaScript(MusicLoadTrace.probeScript) { result, error in
+            webView.evaluateJavaScript(script) { result, error in
                 continuation.resume(returning: (result as? String) ?? "js-error: \(error?.localizedDescription ?? "nil")")
             }
         }
@@ -223,7 +270,7 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
         let controller = webView.configuration.userContentController
         controller.removeAllUserScripts()
         let bootstrap = MusicPageScript.bootstrap(load: self.player?.binding.load, preferences: self.preferences)
-        let startScripts = [bootstrap, WebPlaybackAudioOutput.script, MusicMediaSessionScript.wrapper]
+        let startScripts = [MusicMediaTraceScript.source, bootstrap, WebPlaybackAudioOutput.script, MusicMediaSessionScript.wrapper]
         let endScripts = [MusicMediaSessionScript.override, MusicMediaSessionScript.audioQuality, MusicObserverScript.source]
         for source in startScripts {
             controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
