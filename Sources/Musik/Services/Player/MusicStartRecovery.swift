@@ -59,6 +59,7 @@ final class MusicStartRecovery {
     func resumeIfStalled() {
         guard self.isStalled else { return }
         DiagnosticsLogger.player.info("Resuming a track that did not start while the app was inactive")
+        MusicLoadTrace.record("recovery: resuming stalled start after app activation")
         self.player.webPlayer.play()
     }
 
@@ -88,6 +89,7 @@ final class MusicStartRecovery {
                 guard !Task.isCancelled, let self else { return }
                 guard self.current == attempt, self.isStalled else { break }
                 self.retries += 1
+                MusicLoadTrace.record("recovery: native play retry \(self.retries) of \(self.delays.count)")
                 DiagnosticsLogger.player.info("Track did not start after loading; requesting native playback")
                 self.player.webPlayer.play()
             }

@@ -52,6 +52,7 @@ final class MusicTransport {
         if case .loaded = player.binding, player.currentTrack?.videoId == item.song.videoId,
            player.playingEntryID == item.entryID, player.currentEpisode == item.episode
         {
+            MusicLoadTrace.record("start: video \(item.song.videoId) already loaded; resume=\(playing)")
             if let startAt {
                 self.seekLoaded(to: startAt)
             }
@@ -343,6 +344,10 @@ private extension MusicTransport {
         let player = self.player
         guard let track = player.currentTrack else { return }
         let load = MusicWebLoad(videoId: self.webVideoId(for: track), startAt: startAt, wantsPlayback: playing)
+        MusicLoadTrace.record(
+            "issueLoad token=\(MusicLoadTrace.short(load.token)) video=\(load.videoId) startAt=\(Int(startAt)) playing=\(playing) "
+                + "type=\(track.musicVideoType.map { String(describing: $0) } ?? "-") showVideo=\(player.showVideo) previous=\(MusicLoadTrace.label(player.binding))"
+        )
         player.binding = .loading(load)
         player.progress = startAt
         player.state = playing ? .loading : .paused

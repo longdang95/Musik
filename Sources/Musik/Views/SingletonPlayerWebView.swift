@@ -26,6 +26,7 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
     private var audioQuality = SettingsManager.shared.playbackAudioQuality
     private var fallbackTask: Task<Void, Never>?
     private var displayTask: Task<Void, Never>?
+    private var traceTask: Task<Void, Never>?
 
     init(webView: WKWebView? = nil) {
         self.webView = webView
@@ -61,6 +62,7 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
             webView.isInspectable = true
         #endif
         self.webView = webView
+        MusicLoadTrace.record("web view created cookieFree=\(usesCookieFreeDataStore)")
         if let previousContainer {
             self.ensureInHierarchy(container: previousContainer)
             self.updateDisplayMode(previousMode)
@@ -121,13 +123,21 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
     func load(_ load: MusicWebLoad) {
         self.activeLoad = load
         self.fallbackTask?.cancel()
+        let size = self.webView.map { "\(Int($0.frame.width))x\(Int($0.frame.height))" } ?? "-"
+        MusicLoadTrace.record(
+            "load token=\(MusicLoadTrace.short(load.token)) video=\(load.videoId) playing=\(load.wantsPlayback) documentLive=\(self.isDocumentLive) "
+                + "page=\(MusicLoadTrace.describe(self.webView?.url)) mode=\(self.displayMode) size=\(size)"
+        )
+        self.startTrace(for: load)
         guard let webView else { return }
         guard self.isDocumentLive, Self.isMusicURL(webView.url) else {
+            MusicLoadTrace.record("load -> full navigation (document not live)")
             self.navigate(webView, to: load)
             return
         }
-        webView.evaluateJavaScript(MusicRouterScript.navigate(to: load)) { [weak self] result, _ in
+        webView.evaluateJavaScript(MusicRouterScript.navigate(to: load)) { [weak self] result, error in
             guard let self, self.activeLoad?.token == load.token, self.webView === webView else { return }
+            MusicLoadTrace.record("router result=\(String(describing: result)) error=\(error?.localizedDescription ?? "none")")
             if result as? Bool == true {
                 self.scheduleRouterFallback(for: load)
             } else {
@@ -168,6 +178,7 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
         self.installUserScripts(on: webView)
         self.isDocumentLive = false
         self.isNavigating = true
+        MusicLoadTrace.record("navigate to \(MusicLoadTrace.describe(load.map { Self.watchURL(videoId: $0.videoId) } ?? Self.homeURL))")
         webView.load(URLRequest(url: load.map { Self.watchURL(videoId: $0.videoId) } ?? Self.homeURL))
     }
 
@@ -180,7 +191,31 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
             guard !Task.isCancelled, let self, let webView = self.webView,
                   case let .loading(current) = self.player?.binding, current.token == load.token
             else { return }
+            MusicLoadTrace.record("router fallback fired after \(self.routerFallbackDelay); full navigation")
             self.navigate(webView, to: load)
+        }
+    }
+
+    private func startTrace(for load: MusicWebLoad) {
+        self.traceTask?.cancel()
+        self.traceTask = Task { [weak self] in
+            for step in 1 ... 45 {
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled, let self, self.activeLoad?.token == load.token, let webView = self.webView else { return }
+                let probe = await self.probe(webView)
+                let binding = self.player.map { MusicLoadTrace.label($0.binding) } ?? "-"
+                let state = self.player.map { String(describing: $0.state) } ?? "-"
+                MusicLoadTrace.record("probe +\(step * 2)s binding=\(binding) player=\(state) \(probe)")
+                if self.player?.state == .playing, (self.player?.progress ?? 0) > 3 { return }
+            }
+        }
+    }
+
+    private func probe(_ webView: WKWebView) async -> String {
+        await withCheckedContinuation { continuation in
+            webView.evaluateJavaScript(MusicLoadTrace.probeScript) { result, error in
+                continuation.resume(returning: (result as? String) ?? "js-error: \(error?.localizedDescription ?? "nil")")
+            }
         }
     }
 
@@ -203,6 +238,7 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
     }
 
     private func documentDidFinish(_ webView: WKWebView) {
+        MusicLoadTrace.record("document finished \(MusicLoadTrace.describe(webView.url))")
         self.isNavigating = WebPlaybackDocumentGeneration.isTrustedIntermediaryURL(webView.url)
         self.isDocumentLive = Self.isMusicURL(webView.url)
         self.webKitManager?.extensionHostWebViewDidFinishNavigation(webView)
@@ -212,6 +248,7 @@ final class SingletonPlayerWebView: NSObject, MusicWebPlaying {
     }
 
     private func documentDidFail(_ webView: WKWebView, error: Error) {
+        MusicLoadTrace.record("document failed domain=\((error as NSError).domain) code=\((error as NSError).code) \(error.localizedDescription)")
         guard !WebPlaybackNavigationFailure.isRetryableCancellation(error) else { return }
         self.isNavigating = false
         self.webKitManager?.extensionHostWebViewDidFailNavigation(webView)
@@ -253,6 +290,7 @@ extension SingletonPlayerWebView {
     func updateDisplayMode(_ mode: DisplayMode) {
         guard let webView, self.displayMode != mode else { return }
         self.displayMode = mode
+        MusicLoadTrace.record("display mode -> \(mode)")
         self.displayTask?.cancel()
         switch mode {
         case .hidden:
@@ -308,9 +346,11 @@ extension SingletonPlayerWebView: WKNavigationDelegate {
         let isOwnNavigation = self.isNavigating
             && (Self.isMusicURL(url) || WebPlaybackDocumentGeneration.isTrustedIntermediaryURL(url))
         guard isOwnNavigation || WebPlaybackDocumentGeneration.isFragmentOnlyNavigation(from: webView.url, to: url) else {
+            MusicLoadTrace.record("navigation CANCELLED to \(MusicLoadTrace.describe(url)) isNavigating=\(self.isNavigating)")
             decisionHandler(.cancel)
             return
         }
+        MusicLoadTrace.record("navigation allowed to \(MusicLoadTrace.describe(url)) own=\(isOwnNavigation)")
         self.webKitManager?.extensionHostWebViewWillNavigate(webView, to: url)
         decisionHandler(.allow)
     }
@@ -336,6 +376,7 @@ extension SingletonPlayerWebView: WKNavigationDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_: WKWebView) {
+        MusicLoadTrace.record("web content process did terminate")
         self.isDocumentLive = false
         self.isNavigating = false
         self.player?.webSync.contentProcessTerminated()

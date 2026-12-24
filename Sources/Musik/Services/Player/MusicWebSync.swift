@@ -70,10 +70,12 @@ final class MusicWebSync {
     }
 
     func contentProcessTerminated() {
+        MusicLoadTrace.record("web content process terminated; reloading")
         self.player.transport.reload(at: self.player.progress, playing: self.player.binding.wantsPlayback)
     }
 
     func navigationFailed() {
+        MusicLoadTrace.record("navigationFailed binding=\(MusicLoadTrace.label(self.player.binding))")
         guard self.player.binding.load != nil else { return }
         self.reset()
         self.player.binding = .deferred(resumeAt: self.player.progress)
@@ -94,6 +96,7 @@ final class MusicWebSync {
 
     private func apply(_ state: MusicWebState) {
         let player = self.player
+        MusicLoadTrace.recordState(state, load: player.binding.load, binding: player.binding, playerState: String(describing: player.state))
         guard let load = player.binding.load, state.token == load.token else {
             if player.isPendingRestoredLoadDeferred, state.isPlaying {
                 player.webPlayer.pause()
@@ -121,6 +124,7 @@ final class MusicWebSync {
 
     private func confirm(_ load: MusicWebLoad, state: MusicWebState) {
         let player = self.player
+        MusicLoadTrace.record("confirm token=\(MusicLoadTrace.short(load.token)) video=\(load.videoId) wantsPlayback=\(load.wantsPlayback) pagePlaying=\(state.isPlaying)")
         player.binding = .loaded(load)
         if load.startAt > 0.5 {
             player.webPlayer.seek(to: load.startAt)
