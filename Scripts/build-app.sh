@@ -688,7 +688,7 @@ ${APP_LOCALIZATIONS_PLIST}
     </array>
 
     <key>SUFeedURL</key>
-    <string>https://github.com/longdang95/Musik/releases/latest/download/appcast.xml</string>
+    <string>https://github.com/longdang95/Musik-releases/releases/latest/download/appcast.xml</string>
     <key>SUPublicEDKey</key>
     <string>sKsKeA8A+GI1LBZ/Cnm6n/ur4/GBpKuJGtka++mKVEM=</string>
     <key>SUEnableAutomaticChecks</key>

@@ -27,9 +27,12 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
    - EdDSA (Ed25519) signatures for security
    - Automatic delta updates for bandwidth efficiency
 
-2. **Appcast published as a release asset**
-   - CI writes `appcast.xml` for each tagged release and uploads it to that GitHub Release
-   - The app reads `https://github.com/longdang95/Musik/releases/latest/download/appcast.xml`, which follows the latest non-prerelease release
+2. **Appcast and DMG published to a public releases repository**
+   - The source repository is private, and GitHub answers 404 to anonymous requests for its release assets, so Sparkle cannot read a feed or download an update from it
+   - CI writes `appcast.xml` for each tagged release and uploads it, together with the DMG, to a release in the public `longdang95/Musik-releases` repository, authenticated by the `RELEASES_REPO_TOKEN` secret (a fine-grained token with contents write access to that repository only)
+   - Without the secret the step warns and publishes nothing, so the app is not offered that version
+   - Public release notes carry only the version, so commit subjects from the private repository are not exposed
+   - The app reads `https://github.com/longdang95/Musik-releases/releases/latest/download/appcast.xml`, which follows the latest non-prerelease release
    - No branch holds the feed, so renaming or changing the default branch can't break updates, and releases need no appcast pull request
    - Prerelease tags (`-alpha`, `-beta`, `-rc`, `-dev`) are never the latest release, so they are not offered as updates
 
@@ -108,8 +111,8 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
 5. CI creates the DMG
 6. If using Developer ID and notarization credentials are configured, CI signs, notarizes, and staples the DMG
 7. CI signs the final DMG with Sparkle's EdDSA key
-8. CI uploads the DMG to GitHub Releases
-9. CI uploads `appcast.xml`, carrying the final DMG length and signature, to the same release
+8. CI uploads the DMG to the private repository's GitHub Release
+9. CI uploads the DMG and `appcast.xml`, carrying the final DMG length and signature, to a release in the public releases repository
 10. Users receive update on next check
 
 ## Consequences
@@ -142,7 +145,7 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
 
 ```xml
 <key>SUFeedURL</key>
-<string>https://github.com/longdang95/Musik/releases/latest/download/appcast.xml</string>
+<string>https://github.com/longdang95/Musik-releases/releases/latest/download/appcast.xml</string>
 
 <key>SUPublicEDKey</key>
 <string>YOUR_BASE64_ENCODED_PUBLIC_KEY</string>

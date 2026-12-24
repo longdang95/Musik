@@ -473,31 +473,39 @@ jobs:
           git diff --cached --quiet || git commit -m "Update musik to ${TAG}"
           git push origin main
 
-      - name: Publish Appcast
+      - name: Publish update to the public releases repo
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+          RELEASES_REPO: longdang95/Musik-releases
         run: |
+          set -eo pipefail
+
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::RELEASES_REPO_TOKEN is not set; the update was not published, so the app will not offer it"
+            exit 0
+          fi
+
           TAG="${{ steps.artifact.outputs.tag }}"
           VERSION="${TAG#v}"
-
+          FILE="${{ steps.artifact.outputs.filename }}"
           SIGNATURE="${{ steps.sparkle_sign.outputs.signature }}"
           LENGTH="${{ steps.sparkle_sign.outputs.length }}"
 
           if [ -z "$SIGNATURE" ]; then
-            echo "::warning::No Sparkle signature available; the release has no appcast, so the app will not offer it as an update"
+            echo "::warning::No Sparkle signature available; the update was not published"
             exit 0
           fi
 
           PUB_DATE=$(date -u "+%a, %d %b %Y %H:%M:%S %z")
-          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${{ steps.artifact.outputs.filename }}"
-          RELEASE_NOTES_URL="https://github.com/${{ github.repository }}/releases/tag/${TAG}"
+          DOWNLOAD_URL="https://github.com/${RELEASES_REPO}/releases/download/${TAG}/${FILE}"
+          RELEASE_NOTES_URL="https://github.com/${RELEASES_REPO}/releases/tag/${TAG}"
 
           cat > appcast.xml << APPCAST_EOF
           <?xml version="1.0" encoding="utf-8"?>
           <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
               <channel>
                   <title>Musik Updates</title>
-                  <link>https://github.com/${{ github.repository }}/releases</link>
+                  <link>https://github.com/${RELEASES_REPO}/releases</link>
                   <description>Most recent updates for Musik, a native macOS YouTube Music client.</description>
                   <language>en</language>
 
@@ -519,4 +527,13 @@ jobs:
           </rss>
           APPCAST_EOF
 
-          gh release upload "$TAG" appcast.xml --clobber
+          PRERELEASE_FLAG=""
+          if [ "${{ steps.prerelease.outputs.is_prerelease }}" = "true" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          if gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" appcast.xml --repo "$RELEASES_REPO" --clobber
+          else
+            gh release create "$TAG" "$FILE" appcast.xml --repo "$RELEASES_REPO" --title "$TAG" --notes "Musik ${VERSION}" $PRERELEASE_FLAG
+          fi
