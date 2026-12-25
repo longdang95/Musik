@@ -167,6 +167,18 @@ struct SettingsManagerTests {
         #expect(fallback.dynamicIslandAppearance.equalizerSkin == .classicBars)
     }
 
+    @Test("The equalizer bar count starts at ten, persists, and stays between ten and thirty", arguments: [(3, 10), (17, 17), (99, 30)])
+    func dynamicIslandBarCount(saved: Int, expected: Int) throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        let fresh = isolated.make()
+        #expect(fresh.dynamicIslandAppearance.equalizerBarCount == 10)
+        fresh.dynamicIslandAppearance.equalizerBarCount = 24
+        #expect(isolated.make().dynamicIslandAppearance.equalizerBarCount == 24)
+        isolated.set(saved, .dynamicIslandEqualizerBarCount)
+        #expect(isolated.make().dynamicIslandAppearance.equalizerBarCount == expected)
+    }
+
     @Test("Collapsed sidebar sections persist and start expanded")
     func collapsedSidebarSections() throws {
         let isolated = try IsolatedSettings()

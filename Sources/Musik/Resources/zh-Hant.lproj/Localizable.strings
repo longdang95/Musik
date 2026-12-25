@@ -770,6 +770,7 @@
 "Font Style" = "字體樣式";
 "System" = "系統";
 "Equalizer Style" = "等化器樣式";
+"Number of Bars" = "條形數量";
 "Contemporary" = "當代";
 "Vintage" = "復古";
 "The animation that plays in the collapsed island while music is playing" = "播放音樂時收合的動態島中顯示的動畫";

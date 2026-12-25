@@ -104,9 +104,11 @@ animation in the collapsed pill. `SettingsManager.dynamicIslandAppearance` store
 together. The collapsed width is measured with the chosen font, so larger or monospaced
 text widens the pill instead of being clipped.
 
-All ten equalizer styles use the seven-band live audio equalizer described in
-[ADR-0064](0064-live-dynamic-island-equalizer.md), with each style mapping the seven bands to its
-own layers. When capture permission or audio is unavailable, they fall back to the synthetic Core
+All ten equalizer styles use the live audio equalizer described in
+[ADR-0064](0064-live-dynamic-island-equalizer.md), with each style mapping the bands to its own
+layers. The styles made of bars also have a Number of Bars slider, from 10 to 30. More bars widen the
+collapsed island instead of thinning the bars or taking room from the lyric line. Around a notch both
+sides grow, so the island stays centered on it. When capture permission or audio is unavailable, they fall back to the synthetic Core
 Animation keyframes; the island stays on screen nearly all the time, so the fallback avoids a
 SwiftUI timeline redrawing the panel on every frame. Every style shows the speaker icon while
 paused and a still frame when Reduce Motion is on.

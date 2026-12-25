@@ -15,6 +15,7 @@ final class SettingsManager {
         case ambientBackdropEnabled, ambientBackdropStyle, popOutVideoOnNavigateAway, autoAdvanceShorts
         case showYouTubeControlsOnVideo, swipeToGoBackEnabled, hiddenPlayerBarControls, hiddenYouTubePlayerBarControls
         case dynamicIslandBackground, dynamicIslandTextColor, dynamicIslandCaptionSize, dynamicIslandFontStyle, dynamicIslandEqualizerSkin
+        case dynamicIslandEqualizerBarCount
         case deepColorMatchEnabled, matchesHomeBackground, animatesBackground, backgroundStyle, progressiveBlurEnabled
         case useLegacyMacOS15UI, transitionStyle, crossfadeSeconds
         case collapsedSidebarSections
@@ -197,6 +198,7 @@ final class SettingsManager {
             self.save(self.dynamicIslandAppearance.captionSize.rawValue, .dynamicIslandCaptionSize)
             self.save(self.dynamicIslandAppearance.fontStyle.rawValue, .dynamicIslandFontStyle)
             self.save(self.dynamicIslandAppearance.equalizerSkin.rawValue, .dynamicIslandEqualizerSkin)
+            self.save(self.dynamicIslandAppearance.equalizerBarCount, .dynamicIslandEqualizerBarCount)
         }
     }
 
@@ -323,7 +325,10 @@ private struct Loader {
             textColor: self.raw(.dynamicIslandTextColor, original.textColor),
             captionSize: self.raw(.dynamicIslandCaptionSize, original.captionSize),
             fontStyle: self.raw(.dynamicIslandFontStyle, original.fontStyle),
-            equalizerSkin: self.raw(.dynamicIslandEqualizerSkin, original.equalizerSkin)
+            equalizerSkin: self.raw(.dynamicIslandEqualizerSkin, original.equalizerSkin),
+            equalizerBarCount: self.clamped(
+                .dynamicIslandEqualizerBarCount, original.equalizerBarCount, DynamicIslandEqualizerStyle.barCounts
+            )
         )
     }
 

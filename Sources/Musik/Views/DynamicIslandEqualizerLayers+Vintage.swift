@@ -1,8 +1,14 @@
 import QuartzCore
 
 enum DynamicIslandEqualizerPalette {
-    static var spectrum: [CGColor] {
-        [red, amber, yellow, green, sky, blue, violet]
+    static func spectrum(count: Int) -> [CGColor] {
+        let stops = [red, amber, yellow, green, sky, blue, violet].map { $0.components ?? [] }
+        return (0 ..< count).map { index in
+            let position = CGFloat(index) / CGFloat(max(count - 1, 1)) * CGFloat(stops.count - 1)
+            let lower = min(Int(position), stops.count - 2)
+            let mixed = zip(stops[lower], stops[lower + 1]).map { $0 + ($1 - $0) * (position - CGFloat(lower)) }
+            return CGColor(red: mixed[0], green: mixed[1], blue: mixed[2], alpha: 1)
+        }
     }
 
     static var red: CGColor {
@@ -47,17 +53,15 @@ enum DynamicIslandEqualizerPalette {
 }
 
 extension DynamicIslandEqualizerLayers {
-    func ledSegments() -> [CALayer] {
-        let count = CGFloat(AudioSpectrumLevels.bandCount)
-        let columnWidth: CGFloat = 1.4
-        let spacing = (self.bounds.width - count * columnWidth) / (count - 1)
+    func ledSegments(count: Int) -> [CALayer] {
+        let columnWidth = DynamicIslandEqualizerStyle.barWidth
         let cellHeight = (self.bounds.height - 3) / 4
-        return (0 ..< AudioSpectrumLevels.bandCount).flatMap { column in
+        return (0 ..< count).flatMap { column in
             (0 ..< 4).map { segment in
                 let cell = CALayer()
                 cell.backgroundColor = segment == 3 ? DynamicIslandEqualizerPalette.red : segment == 2 ? DynamicIslandEqualizerPalette.amber : DynamicIslandEqualizerPalette.green
                 cell.cornerRadius = 0.6
-                cell.frame = CGRect(x: CGFloat(column) * (columnWidth + spacing), y: self.bounds.maxY - CGFloat(segment + 1) * (cellHeight + 1) + 1, width: columnWidth, height: cellHeight)
+                cell.frame = CGRect(x: self.bounds.barMinX(column, of: count), y: self.bounds.maxY - CGFloat(segment + 1) * (cellHeight + 1) + 1, width: columnWidth, height: cellHeight)
                 let lit = self.levels(column).map { Int(($0 * 4).rounded()) > segment ? 1.0 : 0.18 }
                 self.run(cell, "opacity", lit, Timing(mode: .discrete))
                 return cell
@@ -92,22 +96,28 @@ extension DynamicIslandEqualizerLayers {
         ]
     }
 
-    func tubeGlow() -> [CALayer] {
+    func tubeGlow(count: Int) -> [CALayer] {
         let tube = CALayer()
-        tube.frame = CGRect(x: self.bounds.midX - 3.5, y: self.bounds.minY + 0.5, width: 7, height: self.bounds.height - 1)
-        tube.cornerRadius = 3.5
+        tube.frame = self.bounds.insetBy(dx: 0, dy: 0.5)
+        tube.cornerRadius = tube.frame.height / 2
         tube.backgroundColor = DynamicIslandEqualizerPalette.ember()
         tube.shadowColor = DynamicIslandEqualizerPalette.ember()
         tube.shadowRadius = 2.5
         tube.shadowOffset = .zero
         tube.shadowOpacity = 0.8
         self.run(tube, "opacity", self.levels(0).map { 0.3 + 0.6 * $0 })
-        let filament = CALayer()
-        filament.frame = CGRect(x: self.bounds.midX - 0.6, y: tube.frame.minY + 2.5, width: 1.2, height: tube.frame.height - 5)
-        filament.cornerRadius = 0.6
-        filament.backgroundColor = DynamicIslandEqualizerPalette.cream()
-        self.run(filament, "opacity", self.levels(0).map { 0.5 + 0.5 * $0 })
-        return [tube, filament]
+        let area = tube.frame.insetBy(dx: 2, dy: 1.8)
+        let width: CGFloat = 0.9
+        return [tube] + (0 ..< count).map { band in
+            let filament = CALayer()
+            filament.backgroundColor = DynamicIslandEqualizerPalette.cream()
+            filament.cornerRadius = width / 2
+            filament.anchorPoint = CGPoint(x: 0.5, y: 1)
+            filament.bounds.size.width = width
+            filament.position = CGPoint(x: area.barMinX(band, of: count, width: width) + width / 2, y: area.maxY)
+            self.run(filament, "bounds.size.height", self.levels(band).map { area.height * $0 })
+            return filament
+        }
     }
 
     func oscilloscope() -> [CALayer] {

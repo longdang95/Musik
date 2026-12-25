@@ -15,6 +15,7 @@ final class AudioSpectrumAnalyzer {
 
     private struct Band {
         let bins: ClosedRange<Int>
+        let blend: Float?
         let tiltDB: Float
     }
 
@@ -28,9 +29,9 @@ final class AudioSpectrumAnalyzer {
     private var inputImag: [Float]
     private var outputReal: [Float]
     private var outputImag: [Float]
-    private(set) var levels = AudioSpectrumLevels.silent
+    private(set) var levels: AudioSpectrumLevels
 
-    init(sampleRate: Float) {
+    init(sampleRate: Float, bandCount: Int) {
         guard let setup = vDSP_DFT_zrop_CreateSetup(nil, vDSP_Length(Self.fftSize), .FORWARD) else {
             fatalError("Unable to create the spectrum FFT setup")
         }
@@ -38,7 +39,8 @@ final class AudioSpectrumAnalyzer {
         let half = Self.fftSize / 2
         let rate = max(sampleRate, 1)
         self.window = (0 ..< Self.fftSize).map { 0.5 * (1 - cosf(2 * .pi * Float($0) / Float(Self.fftSize - 1))) }
-        self.bands = Self.makeBands(sampleRate: rate)
+        self.bands = Self.makeBands(sampleRate: rate, count: bandCount)
+        self.levels = .silent(count: bandCount)
         self.ring = [Float](repeating: 0, count: Self.fftSize)
         self.inputReal = [Float](repeating: 0, count: half)
         self.inputImag = [Float](repeating: 0, count: half)
@@ -82,7 +84,7 @@ final class AudioSpectrumAnalyzer {
             self.inputImag[index] = self.ring[odd] * self.window[index * 2 + 1]
         }
         vDSP_DFT_Execute(self.setup, self.inputReal, self.inputImag, &self.outputReal, &self.outputImag)
-        for band in 0 ..< AudioSpectrumLevels.bandCount {
+        for band in self.bands.indices {
             let target = self.targetLevel(forBand: band)
             let current = self.levels[band]
             let coefficient = target > current ? Self.attack : Self.release
@@ -92,30 +94,48 @@ final class AudioSpectrumAnalyzer {
 
     private func targetLevel(forBand band: Int) -> Float {
         let definition = self.bands[band]
-        var power: Float = 0
-        for bin in definition.bins {
-            power += self.outputReal[bin] * self.outputReal[bin] + self.outputImag[bin] * self.outputImag[bin]
-        }
-        let magnitude = sqrtf(power / Float(definition.bins.count)) / (Float(Self.fftSize) * 0.5)
+        let magnitude = sqrtf(self.meanPower(of: definition)) / (Float(Self.fftSize) * 0.5)
         let decibels = 20 * log10f(max(magnitude, 0.0000001)) + definition.tiltDB
         let normalized = (decibels - Self.floorDB) / (Self.ceilingDB - Self.floorDB)
         let clamped = min(max(normalized, 0), 1)
         return AudioSpectrumLevels.minimum + (1 - AudioSpectrumLevels.minimum) * clamped
     }
 
-    private static func makeBands(sampleRate: Float) -> [Band] {
+    private func meanPower(of band: Band) -> Float {
+        if let blend = band.blend {
+            let lower = self.power(at: band.bins.lowerBound)
+            return lower + (self.power(at: band.bins.upperBound) - lower) * blend
+        }
+        var total: Float = 0
+        for bin in band.bins {
+            total += self.power(at: bin)
+        }
+        return total / Float(band.bins.count)
+    }
+
+    private func power(at bin: Int) -> Float {
+        self.outputReal[bin] * self.outputReal[bin] + self.outputImag[bin] * self.outputImag[bin]
+    }
+
+    private static func makeBands(sampleRate: Float, count: Int) -> [Band] {
         let binWidth = sampleRate / Float(Self.fftSize)
         let highest = min(Self.maximumFrequency, sampleRate * 0.45)
         let rangeRatio = max(highest / Self.minimumFrequency, 1)
         let tiltRatio = Self.maximumFrequency / Self.minimumFrequency
-        let bandCount = Float(AudioSpectrumLevels.bandCount)
-        return (0 ..< AudioSpectrumLevels.bandCount).map { band in
+        let bandCount = Float(count)
+        return (0 ..< count).map { band in
             let low = Self.minimumFrequency * powf(rangeRatio, Float(band) / bandCount)
             let high = Self.minimumFrequency * powf(rangeRatio, Float(band + 1) / bandCount)
+            let center = Self.minimumFrequency * powf(tiltRatio, (Float(band) + 0.5) / bandCount)
+            let tiltDB = Self.tiltDBPerOctave * log2f(center / Self.referenceFrequency)
+            if high - low < binWidth {
+                let position = max(1, sqrtf(low * high) / binWidth)
+                let lower = min(Int(position), Self.fftSize / 2 - 2)
+                return Band(bins: lower ... lower + 1, blend: position - Float(lower), tiltDB: tiltDB)
+            }
             let lowBin = max(1, Int((low / binWidth).rounded()))
             let highBin = min(Self.fftSize / 2 - 1, max(lowBin, Int((high / binWidth).rounded()) - 1))
-            let center = Self.minimumFrequency * powf(tiltRatio, (Float(band) + 0.5) / bandCount)
-            return Band(bins: lowBin ... highBin, tiltDB: Self.tiltDBPerOctave * log2f(center / Self.referenceFrequency))
+            return Band(bins: lowBin ... highBin, blend: nil, tiltDB: tiltDB)
         }
     }
 }

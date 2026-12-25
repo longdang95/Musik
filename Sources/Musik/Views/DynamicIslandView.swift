@@ -15,7 +15,10 @@ struct DynamicIslandView: View {
     @State private var hasOpened = false
 
     var body: some View {
-        let compactWidth = self.layout.compactWidth(fitting: self.captions, font: self.settings.dynamicIslandAppearance.captionFont)
+        let appearance = self.settings.dynamicIslandAppearance
+        let compactWidth = self.layout.compactWidth(
+            fitting: self.captions, font: appearance.captionFont, indicatorWidth: appearance.equalizerStyle.width
+        )
         let size = self.isExpanded ? self.layout.expandedSize : CGSize(width: compactWidth, height: self.layout.compactSize.height)
         ZStack(alignment: .topLeading) {
             if self.isExpanded {
@@ -31,7 +34,7 @@ struct DynamicIslandView: View {
             self.artwork
         }
         .frame(width: size.width, height: size.height)
-        .background(self.settings.dynamicIslandAppearance.background.color)
+        .background(appearance.background.color)
         .clipShape(self.shape)
         .overlay { self.shape.strokeBorder(.white.opacity(self.layout.hasNotch ? 0 : 0.14), lineWidth: 0.5) }
         .shadow(color: .black.opacity(self.isExpanded ? 0.4 : 0), radius: 12, y: 5)
@@ -173,7 +176,8 @@ private struct DynamicIslandPill: View {
     @State private var settings = SettingsManager.shared
 
     var body: some View {
-        let captionWidth = self.width - 2 * DynamicIslandLayout.captionInset
+        let style = self.settings.dynamicIslandAppearance.equalizerStyle
+        let captionWidth = self.width - DynamicIslandLayout.captionInset - DynamicIslandLayout.trailingInset(indicatorWidth: style.width)
         Button(action: self.expand) {
             ZStack(alignment: .leading) {
                 if !self.layout.hasNotch {
@@ -183,7 +187,7 @@ private struct DynamicIslandPill: View {
                         .padding(.leading, DynamicIslandLayout.captionInset)
                 }
                 DynamicIslandEqualizer(
-                    skin: self.settings.dynamicIslandAppearance.equalizerSkin,
+                    style: style,
                     isPlaying: self.playerService.isPlayingOrBuffering,
                     size: DynamicIslandLayout.indicatorSize
                 )

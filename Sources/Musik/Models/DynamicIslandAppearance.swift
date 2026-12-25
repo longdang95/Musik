@@ -6,6 +6,11 @@ struct DynamicIslandAppearance: Equatable, Sendable {
     var captionSize = DynamicIslandCaptionSize.standard
     var fontStyle = DynamicIslandFontStyle.standard
     var equalizerSkin = DynamicIslandEqualizerSkin.classicBars
+    var equalizerBarCount = DynamicIslandEqualizerStyle.barCounts.lowerBound
+
+    var equalizerStyle: DynamicIslandEqualizerStyle {
+        DynamicIslandEqualizerStyle(skin: self.equalizerSkin, barCount: self.equalizerBarCount)
+    }
 }
 
 enum DynamicIslandBackground: String, CaseIterable, Identifiable, Sendable {

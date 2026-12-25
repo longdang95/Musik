@@ -58,6 +58,9 @@ struct MusicSettingsView: View {
                 ForEach(DynamicIslandFontStyle.allCases) { Text($0.displayName).tag($0) }
             }
             self.equalizerSkinPicker
+            if self.settings.dynamicIslandAppearance.equalizerSkin.hasBars {
+                self.equalizerBarCountSlider
+            }
             if self.settings.showDynamicIsland, !self.hasCapturePermission {
                 self.liveEqualizerPermissionRow
             }
@@ -86,6 +89,23 @@ struct MusicSettingsView: View {
         }
         .pickerStyle(.menu)
         .help(String(localized: "The animation that plays in the collapsed island while music is playing"))
+    }
+
+    private var equalizerBarCountSlider: some View {
+        let count = Binding<Double>(
+            get: { Double(self.settings.dynamicIslandAppearance.equalizerBarCount) },
+            set: { self.settings.dynamicIslandAppearance.equalizerBarCount = Int($0.rounded()) }
+        )
+        let range = DynamicIslandEqualizerStyle.barCounts
+        return HStack {
+            Slider(value: count, in: Double(range.lowerBound) ... Double(range.upperBound), step: 1) {
+                Text("Number of Bars")
+            }
+            .accessibilityValue(Text(self.settings.dynamicIslandAppearance.equalizerBarCount, format: .number))
+            Text(self.settings.dynamicIslandAppearance.equalizerBarCount, format: .number)
+                .monospacedDigit()
+                .accessibilityHidden(true)
+        }
     }
 
     private var audioSection: some View {

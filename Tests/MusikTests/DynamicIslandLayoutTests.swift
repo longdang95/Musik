@@ -79,6 +79,22 @@ struct DynamicIslandLayoutTests {
         #expect(notched.compactWidth(fitting: [longLine]) == notched.compactSize.width)
     }
 
+    @Test("More equalizer bars widen the island, evenly around a notch, without taking room from the text")
+    func compactWidthFitsBars() {
+        let few = DynamicIslandEqualizerStyle(barCount: 10).width
+        let many = DynamicIslandEqualizerStyle(barCount: 30).width
+        let line = "Waiting for the night to come around"
+        let layout = DynamicIslandLayout(display: self.ultrafine)
+        let growth = DynamicIslandLayout.trailingInset(indicatorWidth: many) - DynamicIslandLayout.trailingInset(indicatorWidth: few)
+        #expect(growth == many - few)
+        #expect(layout.compactWidth(fitting: [line], indicatorWidth: many) - layout.compactWidth(fitting: [line], indicatorWidth: few) == growth)
+
+        let notched = DynamicIslandLayout(display: self.macBook)
+        let wing = (notched.compactWidth(fitting: [], indicatorWidth: many) - 185) / 2
+        #expect(wing >= DynamicIslandLayout.indicatorInset + many)
+        #expect(notched.compactWidth(fitting: [], indicatorWidth: many) <= notched.expandedSize.width)
+    }
+
     @Test("A larger or wider caption font widens the collapsed island so the line still fits")
     func compactWidthFollowsCaptionFont() {
         let layout = DynamicIslandLayout(display: self.ultrafine)

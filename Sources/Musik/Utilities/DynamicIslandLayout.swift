@@ -17,6 +17,7 @@ struct DynamicIslandLayout: Equatable {
     static let captionInset: CGFloat = 31
     static let indicatorSize: CGFloat = 12
     static let indicatorInset: CGFloat = 11
+    private static let indicatorGap: CGFloat = 4
 
     private static let defaultMenuBarHeight: CGFloat = 24
     private static let minimumCompactWidth: CGFloat = 240
@@ -65,9 +66,18 @@ struct DynamicIslandLayout: Equatable {
         return font.fontDescriptor.withDesign(design).flatMap { NSFont(descriptor: $0, size: size) } ?? font
     }
 
-    func compactWidth(fitting captions: [String], font: NSFont = Self.captionFont(size: Self.captionFontSize, design: .default)) -> CGFloat {
-        guard !self.hasNotch else { return self.compactSize.width }
+    static func trailingInset(indicatorWidth: CGFloat) -> CGFloat {
+        max(self.captionInset, self.indicatorInset + indicatorWidth + self.indicatorGap)
+    }
+
+    func compactWidth(
+        fitting captions: [String],
+        font: NSFont = Self.captionFont(size: Self.captionFontSize, design: .default),
+        indicatorWidth: CGFloat = 0
+    ) -> CGFloat {
+        let trailingInset = Self.trailingInset(indicatorWidth: indicatorWidth)
+        guard !self.hasNotch else { return self.notchSize.width + 2 * max(Self.notchWingWidth, trailingInset) }
         let longest = captions.map { ($0 as NSString).size(withAttributes: [.font: font]).width.rounded(.up) }.max() ?? 0
-        return min(max(longest + 2 * Self.captionInset, self.compactSize.width), self.expandedSize.width)
+        return min(max(longest + Self.captionInset + trailingInset, self.compactSize.width), self.expandedSize.width)
     }
 }

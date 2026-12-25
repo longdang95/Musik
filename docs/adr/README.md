@@ -98,4 +98,4 @@ What becomes easier or more difficult because of this change?
 | [0061](0061-sidebar-style.md) | Sidebar style and collapsible sections | Accepted |
 | [0062](0062-native-airplay.md) | AirPlay for native music playback | Accepted |
 | [0063](0063-dynamic-island-player.md) | Dynamic Island player on the external display | Accepted |
-| [0064](0064-live-dynamic-island-equalizer.md) | Live seven-bar equalizer in the Dynamic Island | Accepted |
+| [0064](0064-live-dynamic-island-equalizer.md) | Live equalizer in the Dynamic Island | Accepted |
