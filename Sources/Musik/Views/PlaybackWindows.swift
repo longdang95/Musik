@@ -131,12 +131,13 @@ struct PlaybackWindows: ViewModifier {
             DynamicIslandWindowController.shared.close()
             return
         }
-        DynamicIslandWindowController.shared.show(
-            playerService: self.player,
+        let services = DynamicIslandServices(
+            player: self.player,
             client: self.services.client,
-            syncedLyricsService: self.services.syncedLyrics,
-            authService: self.services.auth,
-            showMainWindow: self.showMainWindow
+            syncedLyrics: self.services.syncedLyrics,
+            songCounts: self.services.songCounts,
+            auth: self.services.auth
         )
+        DynamicIslandWindowController.shared.show(services, showMainWindow: self.showMainWindow)
     }
 }

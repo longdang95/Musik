@@ -3,6 +3,8 @@ import Foundation
 struct WatchNextData {
     var videoTitle: String?
     var viewCountText: String?
+    var likeCountText: String?
+    var commentCountText: String?
     var publishedText: String?
     var channel: YouTubeChannel?
     var related: [YouTubeVideo] = []

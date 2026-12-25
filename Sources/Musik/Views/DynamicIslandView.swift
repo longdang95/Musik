@@ -249,8 +249,10 @@ private struct DynamicIslandPlayer: View {
 
     let showMainWindow: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AuthService.self) private var authService
     @Environment(PlayerService.self) private var playerService
+    @Environment(SongCountsService.self) private var songCountsService
     @State private var settings = SettingsManager.shared
 
     var body: some View {
@@ -272,14 +274,20 @@ private struct DynamicIslandPlayer: View {
         .padding([.top, .horizontal], Self.inset)
         .frame(maxHeight: .infinity, alignment: .top)
         .environment(\.playerControlStyle, .flat)
+        .task(id: self.playerService.currentTrack?.videoId) {
+            if let videoId = self.playerService.currentTrack?.videoId {
+                await self.songCountsService.load(videoId)
+            }
+        }
     }
 
     private var track: some View {
         let track = self.playerService.currentTrack
         let artist = track?.artistsDisplay ?? ""
         let appearance = self.settings.dynamicIslandAppearance
+        let counts = self.songCountsService.counts(for: track?.videoId)
         return Button(action: self.showMainWindow) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(track?.title ?? String(localized: "Not Playing"))
                     .font(appearance.font(size: 14, weight: .semibold))
                     .foregroundStyle(appearance.textColor.color.opacity(0.96))
@@ -294,7 +302,13 @@ private struct DynamicIslandPlayer: View {
                 }
                 .font(appearance.font(size: 12))
                 .foregroundStyle(appearance.textColor.color.opacity(0.62))
+                if let counts {
+                    DynamicIslandCounts(counts: counts)
+                        .font(appearance.font(size: 10.5))
+                        .foregroundStyle(appearance.textColor.color.opacity(0.62))
+                }
             }
+            .animation(self.reduceMotion ? nil : AppAnimation.smooth, value: counts)
             .lineLimit(1)
             .padding(.leading, DynamicIslandArtwork.side + 12)
             .frame(maxWidth: .infinity, minHeight: DynamicIslandArtwork.side, alignment: .leading)

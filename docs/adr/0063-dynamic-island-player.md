@@ -43,6 +43,17 @@ display with keyboard focus, so it cannot identify the external display either.
   "256 kbps". A long artist name is shortened so the number stays readable. YouTube's web player
   does not report a bitrate, so songs playing in WebKit show none.
 
+### Views, likes, and comments in the open island
+
+- The open island shows the song's view, like, and comment counts under the artist. A count that
+  YouTube does not give, such as hidden likes or disabled comments, is left out.
+- `SongCountsService` reads all three from the regular YouTube `next` response for the playing
+  recording. It asks when the island opens, not when a song starts, and once per song. A failed
+  request shows nothing and is tried again the next time the island opens.
+- YouTube returns the like button's word instead of a number when a song has no like count, so only
+  text with a digit is shown. The view count is only reliable as a full number, which Musik shortens
+  and rounds down as YouTube does, in the language the other two counts arrive in.
+
 ### Lyrics in the collapsed island
 
 - While music plays, the collapsed island shows the synced line being sung. The song title is shown

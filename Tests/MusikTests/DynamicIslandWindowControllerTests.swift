@@ -162,14 +162,17 @@ struct DynamicIslandWindowControllerTests {
     private static func show(
         _ controller: DynamicIslandWindowController,
         _ player: PlayerService,
-        lyrics: SyncedLyricsService = SyncedLyricsService(providers: [])
+        lyrics: SyncedLyricsService = SyncedLyricsService(providers: []),
+        youtube: MockYouTubeClient = MockYouTubeClient()
     ) {
-        controller.show(
-            playerService: player,
+        let services = DynamicIslandServices(
+            player: player,
             client: MockYTMusicClient(),
-            syncedLyricsService: lyrics,
-            authService: AuthService(webKitManager: MockWebKitManager())
-        ) {
+            syncedLyrics: lyrics,
+            songCounts: SongCountsService(client: youtube),
+            auth: AuthService(webKitManager: MockWebKitManager())
+        )
+        controller.show(services) {
             Issue.record("Nothing here asks for the main window")
         }
     }

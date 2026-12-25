@@ -80,6 +80,8 @@ struct YouTubeParserTests {
         let data = try WatchNextParser.parse(Self.fixture("youtube_watch_next"))
         #expect(data.videoTitle == "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)")
         #expect(data.viewCountText == "1,781,910,755 views")
+        #expect(data.likeCountText == "19M")
+        #expect(data.commentCountText == "2.4M")
         #expect(data.publishedText == "16 years ago")
         #expect(data.channel?.name == "Rick Astley")
         let related = try #require(data.related.first)

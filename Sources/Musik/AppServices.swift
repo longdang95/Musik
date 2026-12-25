@@ -12,6 +12,7 @@ struct AppServices {
     let scrobbling: ScrobblingCoordinator
     let tracklist: NowPlayingTracklistProvider
     let syncedLyrics: SyncedLyricsService
+    let songCounts: SongCountsService
     let notifications: NotificationService
     let updater = UpdaterService()
     let podcasts = PodcastsAvailabilityService()
@@ -24,6 +25,7 @@ struct AppServices {
         self.youtubeClient = UITestConfig.isUITestMode ? MockUITestYouTubeClient() : Self.youtubeClient(self.auth, self.accounts)
         self.arbiter = PlaybackArbiter(playerService: self.player, youtubePlayerService: self.youtubePlayer)
         self.syncedLyrics = SyncedLyricsService(providers: [YTMusicSyncedProvider(client: self.client), LRCLibProvider()])
+        self.songCounts = SongCountsService(client: self.youtubeClient)
         self.notifications = NotificationService(playerService: self.player)
         let mixParser = MixTracklistParser(youTubeClient: self.youtubeClient)
         self.tracklist = NowPlayingTracklistProvider(parser: mixParser)
