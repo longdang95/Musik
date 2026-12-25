@@ -175,8 +175,7 @@ final class DynamicIslandAudioBarsView: NSView {
     }
 
     private func attemptCapture() {
-        guard !self.hasCapture, self.window != nil, !self.reduceMotion else { return }
-        guard self.hasCapturePermission() else { return }
+        guard !self.hasCapture, self.window != nil, !self.reduceMotion, self.hasCapturePermission() else { return }
         let tap = self.captureFactory()
         do {
             try tap.start()
