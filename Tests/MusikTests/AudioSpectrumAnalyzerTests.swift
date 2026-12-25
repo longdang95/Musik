@@ -126,7 +126,8 @@ struct DynamicIslandAudioBarsTests {
         #expect(bars.count == count)
         #expect(bars.allSatisfy { abs($0.bounds.width - 1.4) < 0.001 })
         #expect(zip(bars, bars.dropFirst()).allSatisfy { abs($1.frame.minX - $0.frame.maxX - 1) < 0.001 })
-        #expect(abs(try #require(bars.last).frame.maxX - style.width) < 0.001)
+        let last = try #require(bars.last)
+        #expect(abs(last.frame.maxX - style.width) < 0.001)
     }
 
     @Test("Changing the bar count stops the running capture and shows the new number of bars at once")
