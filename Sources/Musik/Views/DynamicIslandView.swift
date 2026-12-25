@@ -283,9 +283,17 @@ private struct DynamicIslandPlayer: View {
                 Text(track?.title ?? String(localized: "Not Playing"))
                     .font(appearance.font(size: 14, weight: .semibold))
                     .foregroundStyle(appearance.textColor.color.opacity(0.96))
-                Text(artist.isEmpty ? String(localized: "Musik") : artist)
-                    .font(appearance.font(size: 12))
-                    .foregroundStyle(appearance.textColor.color.opacity(0.62))
+                HStack(spacing: 6) {
+                    Text(artist.isEmpty ? String(localized: "Musik") : artist)
+                    if let bitrate = self.playerService.bitrateLabel {
+                        Text(verbatim: "·")
+                        Text(verbatim: bitrate)
+                            .monospacedDigit()
+                            .fixedSize()
+                    }
+                }
+                .font(appearance.font(size: 12))
+                .foregroundStyle(appearance.textColor.color.opacity(0.62))
             }
             .lineLimit(1)
             .padding(.leading, DynamicIslandArtwork.side + 12)

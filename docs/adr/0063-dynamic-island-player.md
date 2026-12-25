@@ -37,6 +37,12 @@ display with keyboard focus, so it cannot identify the external display either.
 - The button is `PlayerBarControl.dynamicIsland`, last in the player bar, and can be hidden like
   the other controls.
 
+### Bitrate in the open island
+
+- The open island shows the bitrate of the current native stream after the artist, for example
+  "256 kbps". A long artist name is shortened so the number stays readable. YouTube's web player
+  does not report a bitrate, so songs playing in WebKit show none.
+
 ### Lyrics in the collapsed island
 
 - While music plays, the collapsed island shows the synced line being sung. The song title is shown

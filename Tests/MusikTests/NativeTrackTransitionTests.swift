@@ -55,6 +55,7 @@ struct NativeTrackTransitionTests {
         await self.player.next()
         try #require(await eventually { audio.next?.status == .unavailable })
         #expect(audio.stream == NativeAudioStream(url: url, bitrate: 130_677))
+        #expect(self.player.bitrateLabel == "131 kbps")
         #expect(audio.stream?.format == "AAC · \(131.0.formatted()) kbps")
         #expect(self.player.binding.load?.webReason == nil)
         self.player.repeatMode = .one

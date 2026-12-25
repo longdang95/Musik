@@ -80,6 +80,16 @@ struct PlaybackDetails: View {
 
 extension NativeAudioStream {
     var format: String {
-        "AAC · \((Double(self.bitrate) / 1000).rounded().formatted()) kbps"
+        "AAC · \(self.bitrateLabel)"
+    }
+
+    var bitrateLabel: String {
+        "\((Double(self.bitrate) / 1000).rounded().formatted()) kbps"
+    }
+}
+
+extension PlayerService {
+    var bitrateLabel: String? {
+        self.nativeAudio?.stream?.bitrateLabel
     }
 }
