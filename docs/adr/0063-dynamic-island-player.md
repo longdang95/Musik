@@ -1,4 +1,4 @@
-# ADR-0058: Dynamic Island player on the external display
+# ADR-0063: Dynamic Island player on the external display
 
 ## Status
 
@@ -88,7 +88,7 @@ together. The collapsed width is measured with the chosen font, so larger or mon
 text widens the pill instead of being clipped.
 
 All ten equalizer styles use the seven-band live audio equalizer described in
-[ADR-0059](0059-live-dynamic-island-equalizer.md), with each style mapping the seven bands to its
+[ADR-0064](0064-live-dynamic-island-equalizer.md), with each style mapping the seven bands to its
 own layers. When capture permission or audio is unavailable, they fall back to the synthetic Core
 Animation keyframes; the island stays on screen nearly all the time, so the fallback avoids a
 SwiftUI timeline redrawing the panel on every frame. Every style shows the speaker icon while

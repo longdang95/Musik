@@ -1,4 +1,4 @@
-# ADR-0059: Live seven-bar equalizer in the Dynamic Island
+# ADR-0064: Live seven-bar equalizer in the Dynamic Island
 
 ## Status
 
@@ -11,8 +11,9 @@ Classic Bars, used the shared `NowPlayingIndicator`: three bars animated by fixe
 keyframes that did not follow the music. The island needs seven bars that track the actual spectral
 levels of the song.
 
-The audio samples never enter the app process: YouTube Music plays through WebKit's GPU process
-([ADR-0017](0017-equalizer.md)). Web Audio analysis of the media element is not reliable for
+Web playback never enters the app process: it plays through WebKit's GPU process
+([ADR-0017](0017-equalizer.md)). Native playback ([ADR-0058](0058-experimental-native-audio.md))
+plays from the app process itself. Web Audio analysis of the media element is not reliable for
 protected media, so the spectrum has to come from Core Audio, as the equalizer does.
 
 ## Decision
@@ -27,8 +28,9 @@ protected media, so the spectrum has to come from Core Audio, as the equalizer d
 
 ### Audio capture
 
-- `AudioSpectrumTap` creates a `ProcessTap` for Musik's own WebKit processes with the `visualizer`
-  purpose. That purpose uses `.unmuted` mute behavior so playback continues to the hardware, zeroes
+- `AudioSpectrumTap` creates a `ProcessTap` for Musik's own WebKit processes and for Musik itself,
+  with the `visualizer` purpose, so the bars follow both players. The equalizer tap leaves Musik out
+  because it plays the processed audio from there. That purpose uses `.unmuted` mute behavior so playback continues to the hardware, zeroes
   the aggregate device's output buffers, and uses its own aggregate UID prefix so start, stop, and
   orphan cleanup cannot interfere with the equalizer tap.
 - Capture uses the existing Screen & System Audio Recording permission. The view never opens a

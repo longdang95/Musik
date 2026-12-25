@@ -231,7 +231,7 @@ and delegates behavior to one collaborator per responsibility:
 | `MusicQueueLoader` | Mix continuations, radio, Smart Shuffle window |
 | `QueueMetadataEnricher` | Background metadata for queued songs |
 | `CurrentTrackLibrary` | Like/dislike and library membership, serialized per song |
-| `PlaybackSessionStore` | Saves and restores the queue and position |
+| `PlaybackSessionStore` | Saves and restores the queue and position; routine saves encode off the main thread, while quit, sign-out, and account changes save immediately |
 | `PlayerPresentation` | Mini player, Dynamic Island, full-screen, lyrics, and queue panels |
 
 Every async path checks `MusicPlaybackIntent` or the queue context by identity
@@ -421,7 +421,7 @@ Owns the equalizer feature's user-facing state and lifecycle. The actual DSP run
 
 **Engine seam**: `EqualizerAudioOutput` lets tests inject a no-op stub, and `EqualizerService.Options` injects playback, permission, and timing hooks, so `EqualizerServiceTests` can verify state transitions without touching Core Audio. Only `EqualizerService.shared` listens for default-output changes.
 
-> ⚠️ **Naming note**: `Sources/Musik/Views/SharedViews/EqualizerView.swift` is unrelated — it's the small three-bar now-playing indicator used in playlist rows. The Dynamic Island's Classic Bars uses the seven-band `DynamicIslandAudioBarsView` ([ADR-0059](adr/0059-live-dynamic-island-equalizer.md)). The settings UI is `EqualizerSettingsView`.
+> ⚠️ **Naming note**: `Sources/Musik/Views/SharedViews/EqualizerView.swift` is unrelated — it's the small three-bar now-playing indicator used in playlist rows. The Dynamic Island's Classic Bars uses the seven-band `DynamicIslandAudioBarsView` ([ADR-0064](adr/0064-live-dynamic-island-equalizer.md)). The settings UI is `EqualizerSettingsView`.
 
 ### SyncedLyricsService
 
@@ -441,7 +441,7 @@ Coordinates synced and plain lyrics resolution for the current track:
 - Runs one lookup per song, shared by every view that asks for it. Closing a view doesn't stop the lookup; asking for another song cancels it
 - `load(_:client:)` falls back to plain YouTube Music lyrics when providers return nothing
 - Preserves plain lyrics fallback state until a higher-quality synced result is resolved
-- `sungLine(for:)` returns the line to show on its own in the Dynamic Island, or `nil` when the title should show instead ([ADR-0058](adr/0058-dynamic-island-player.md))
+- `sungLine(for:)` returns the line to show on its own in the Dynamic Island, or `nil` when the title should show instead ([ADR-0063](adr/0063-dynamic-island-player.md))
 
 **Related Files**:
 - `Sources/Musik/Services/Lyrics/LyricsProvider.swift` — Provider protocol and search model
@@ -803,7 +803,11 @@ Extracts dominant colors from album art for dynamic theming:
 
 - Uses `CIAreaAverage` filter for color extraction
 - Caches extracted colors to avoid repeated processing
-- Used by `AccentBackground` for gradient overlays
+- Used by `AccentBackground` for gradient overlays when Deep Color Match is off
+
+### Deep Color Match
+
+An opt-in setting (Settings → General → Appearance → Color Match) that colors YouTube Music and YouTube from artwork. Each source has its own `DeepColorService` for the current track or video and open page. `DeepColorScope` puts the resulting `DeepColorTheme` in the environment, and `DeepColorMeshView` draws all three background styles with Metal. Static and Animated use artwork. Live updates only the mesh from the current YouTube storyboard cell and keeps artwork for music. Use the `artwork…` shape styles in both sources so they follow the theme. See [ADR-0059](adr/0059-deep-color-match.md). `ProgressiveBlur` handles the blurred window edges, see [ADR-0060](adr/0060-progressive-blur.md).
 
 ### AnimationConfiguration
 
@@ -1284,10 +1288,12 @@ Clean, minimal sidebar with only functional navigation:
 - Only show items that have implemented functionality
 - Remove placeholder items (Artists, Albums, Songs, Liked Songs, etc.)
 - Use standard SwiftUI `List` with `.listStyle(.sidebar)` as the column root
-- Apply `compatTranslucentSidebar()`: on macOS 26 it hides the list's opaque
+- Apply `sidebarSurface()`, which calls `compatTranslucentSidebar()`: on macOS 26 it hides the list's opaque
   background so the floating Liquid Glass shows through and detail content
   slides under it; on legacy macOS 15 it falls back to an `.ultraThinMaterial`
   frosted panel (ADR-0021)
+- Build rows with `MusikSidebarRow` and sections with `CollapsibleSidebarSection`,
+  which keep the list semantics and share the style between both sources (ADR-0061)
 
 ### Persistent UI Elements
 

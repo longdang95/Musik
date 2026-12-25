@@ -23,4 +23,11 @@ struct ProcessTapTests {
         #expect(ProcessTap.Purpose.equalizer.muteBehavior == .mutedWhenTapped)
         #expect(ProcessTap.Purpose.visualizer.aggregateUIDPrefix != ProcessTap.Purpose.equalizer.aggregateUIDPrefix)
     }
+    @Test("The island visualizer hears native and web playback, while the equalizer hears only web playback")
+    func nativePlaybackSources() {
+        #expect(ProcessTap.sources(for: .visualizer, webKit: [1, 2], native: 9) == [1, 2, 9])
+        #expect(ProcessTap.sources(for: .visualizer, webKit: [], native: 9) == [9])
+        #expect(ProcessTap.sources(for: .visualizer, webKit: [1], native: nil) == [1])
+        #expect(ProcessTap.sources(for: .equalizer, webKit: [1, 2], native: 9) == [1, 2])
+    }
 }

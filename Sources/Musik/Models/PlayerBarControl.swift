@@ -20,6 +20,7 @@ enum PlayerBarControl: String, PlayerBarCustomizableControl {
     case shuffle
     case `repeat`
     case volume
+    case playbackDetails
     case lyrics
     case queue
     case video
@@ -37,6 +38,7 @@ enum PlayerBarControl: String, PlayerBarCustomizableControl {
         case .shuffle: String(localized: "Shuffle")
         case .repeat: String(localized: "Repeat")
         case .volume: String(localized: "Volume")
+        case .playbackDetails: String(localized: "Playback Details")
         case .lyrics: String(localized: "Lyrics")
         case .queue: String(localized: "Queue")
         case .video: String(localized: "Video")

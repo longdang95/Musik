@@ -198,7 +198,7 @@ struct NowPlayingQueueRow: View {
                 if self.entry.source == .suggested {
                     Image(systemName: "sparkles")
                         .font(.system(size: self.isCompact ? 9 : 10, weight: .semibold))
-                        .foregroundStyle(PackageResourceLookup.brandAccent)
+                        .foregroundStyle(.artworkAccent)
                         .accessibilityLabel(String(localized: "Suggested"))
                 }
             }
@@ -215,10 +215,14 @@ struct NowPlayingQueueRow: View {
                 if self.position == .current {
                     RoundedRectangle(cornerRadius: self.artworkCornerRadius)
                         .fill(.black.opacity(0.45))
-                    Image(systemName: "waveform")
-                        .font(.system(size: self.isCompact ? 12 : 14, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .symbolEffect(.variableColor.iterative, options: .repeating, isActive: self.isPlaying)
+                    if self.isPlaying {
+                        EqualizerView(color: .white)
+                            .frame(height: self.isCompact ? 12 : 14)
+                    } else {
+                        Image(systemName: "waveform")
+                            .font(.system(size: self.isCompact ? 12 : 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
                 }
             }
     }
