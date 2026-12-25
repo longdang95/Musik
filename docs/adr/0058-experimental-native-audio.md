@@ -183,6 +183,11 @@ and the equalizer use WebKit. Native playback has its own AirPlay picker
 ([ADR-0062](0062-native-airplay.md)).
 The regular YouTube player is unchanged.
 
+A load sent to WebKit has 15 seconds to confirm. Musik then asks the page to play
+once more, and after another 15 seconds it reports an error and leaves the track
+ready to retry. The wait restarts while an ad is playing or the load is paused, so
+a paused track neither starts by itself nor fails.
+
 ## Consequences
 
 YouTube can link the guest requests of one app run through the visitor ID, and

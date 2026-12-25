@@ -41,14 +41,7 @@ struct PlaybackWindows: ViewModifier {
                 self.settings.appSource = .video
                 self.showMainWindow()
             }
-            .onChange(of: self.player.showVideo) { _, showVideo in
-                self.player.transport.syncVideoRecording()
-                if showVideo {
-                    VideoWindowController.shared.show(playerService: self.player, webKitManager: .shared, authService: self.services.auth)
-                } else {
-                    VideoWindowController.shared.close()
-                }
-            }
+            .onChange(of: self.player.showVideo) { self.showVideoChanged($1) }
             .onChange(of: self.settings.appSource) { _, source in
                 guard source == .video else { return }
                 self.player.showLyrics = false
@@ -61,6 +54,15 @@ struct PlaybackWindows: ViewModifier {
             .onChange(of: self.player.isDynamicIslandVisible) { self.dynamicIslandVisibilityChanged($1) }
             .onChange(of: self.settings.showDynamicIsland) { self.showDynamicIslandChanged($1) }
             .onChange(of: self.settings.keepYouTubeVideoOnTop) { YouTubeVideoWindowController.shared.syncWindowState() }
+    }
+
+    private func showVideoChanged(_ showVideo: Bool) {
+        self.player.transport.syncVideoRecording()
+        if showVideo {
+            VideoWindowController.shared.show(playerService: self.player, webKitManager: .shared, authService: self.services.auth)
+        } else {
+            VideoWindowController.shared.close()
+        }
     }
 
     private func experienceChanged(_ experience: AppExperience) {

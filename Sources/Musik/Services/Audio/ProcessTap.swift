@@ -10,23 +10,24 @@ struct ProcessTap {
         let tapName: String
         let aggregateName: String
         let muteBehavior: CATapMuteBehavior
-        let includesNativePlayback: Bool
 
         static let equalizer = Purpose(
             aggregateUIDPrefix: "com.longdang95.Musik.EQ.Aggregate.",
             tapName: "com.longdang95.Musik.EQ.Tap",
             aggregateName: "Musik EQ Aggregate",
-            muteBehavior: .mutedWhenTapped,
-            includesNativePlayback: false
+            muteBehavior: .mutedWhenTapped
         )
 
         static let visualizer = Purpose(
             aggregateUIDPrefix: "com.longdang95.Musik.Visualizer.Aggregate.",
             tapName: "com.longdang95.Musik.Visualizer.Tap",
             aggregateName: "Musik Visualizer Aggregate",
-            muteBehavior: .unmuted,
-            includesNativePlayback: true
+            muteBehavior: .unmuted
         )
+    }
+
+    enum Source {
+        case web, native
     }
 
     struct Candidate: Equatable {
@@ -48,10 +49,10 @@ struct ProcessTap {
     let tapID: AudioObjectID
     let aggregateID: AudioObjectID
 
-    static func create(purpose: Purpose = .equalizer) throws(EqualizerAudioEngine.StartFailure) -> ProcessTap {
+    static func create(purpose: Purpose = .equalizer, source: Source = .web) throws(EqualizerAudioEngine.StartFailure) -> ProcessTap {
         guard CGPreflightScreenCaptureAccess() else { throw .permissionDenied }
         self.destroyOrphanedAggregates(prefix: purpose.aggregateUIDPrefix)
-        let objects = self.sources(for: purpose, webKit: self.ownedWebKitAudioObjects(), native: self.nativeAudioObject())
+        let objects = self.audioObjects(for: source)
         guard !objects.isEmpty else { throw .noAudioSource }
         let description = CATapDescription(stereoMixdownOfProcesses: objects)
         description.muteBehavior = purpose.muteBehavior
@@ -79,9 +80,14 @@ struct ProcessTap {
         AudioHardwareDestroyProcessTap(self.tapID)
     }
 
-    static func sources(for purpose: Purpose, webKit: [AudioObjectID], native: AudioObjectID?) -> [AudioObjectID] {
-        guard purpose.includesNativePlayback, let native else { return webKit }
-        return webKit + [native]
+    private static func audioObjects(for source: Source) -> [AudioObjectID] {
+        switch source {
+        case .web:
+            return self.ownedWebKitAudioObjects()
+        case .native:
+            let ourPID = ProcessInfo.processInfo.processIdentifier
+            return self.objects(kAudioHardwarePropertyProcessObjectList).filter { self.read($0, kAudioProcessPropertyPID, pid_t(-1)) == ourPID }
+        }
     }
 
     static func owned(_ candidates: [Candidate], ourPID: pid_t, childPIDs: Set<pid_t>, hostNames: Set<String>) -> [AudioObjectID] {
@@ -90,11 +96,6 @@ struct ProcessTap {
                 hostNames.contains { name.range(of: $0, options: [.caseInsensitive, .anchored]) != nil }
             })
         }.map(\.objectID)
-    }
-
-    private static func nativeAudioObject() -> AudioObjectID? {
-        let ourPID = ProcessInfo.processInfo.processIdentifier
-        return self.objects(kAudioHardwarePropertyProcessObjectList).first { self.read($0, kAudioProcessPropertyPID, pid_t(-1)) == ourPID }
     }
 
     private static func ownedWebKitAudioObjects() -> [AudioObjectID] {

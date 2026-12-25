@@ -89,6 +89,15 @@ struct MusicWebSyncTests {
         })
     }
 
+    @Test("A song that fails to load keeps the position chosen while it was loading")
+    func failedLoadKeepsSeek() async {
+        defer { self.harness.tearDown() }
+        self.player.webSync.loadTimeout = .milliseconds(40)
+        await self.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
+        await self.player.seek(to: 90)
+        #expect(await eventually { self.player.binding == .deferred(resumeAt: 90) })
+    }
+
     @Test("Pausing a song while it loads neither starts it nor reports an error")
     func pausedLoadKeepsWaiting() async {
         defer { self.harness.tearDown() }

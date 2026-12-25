@@ -105,7 +105,7 @@ final class SyncedLyricsService {
     func sungLine(for player: PlayerService) -> SyncedLyricLine? {
         let displayTimeMs = player.currentLyricsDisplayTimeMs
         guard !self.isLoading,
-              player.isPlaying,
+              player.isPlayingOrBuffering,
               !player.isShowingAd,
               player.currentTrack?.videoId == self.info?.videoId,
               let displayTimeMs,

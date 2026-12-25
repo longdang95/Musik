@@ -220,10 +220,15 @@ final class SettingsManager {
         didSet { self.save(self.useLegacyMacOS15UI, .useLegacyMacOS15UI) }
     }
 
-    init(defaults: UserDefaults = .standard, applyLocalization: ((String?) -> Void)? = nil) {
-        self.defaults = defaults
+    convenience init(defaults: UserDefaults = .standard, applyLocalization: ((String?) -> Void)? = nil) {
         let load = Loader(defaults: defaults)
-        self.applyLocalization = applyLocalization ?? load.applyLocalization
+        self.init(load: load, applyLocalization: applyLocalization ?? load.applyLocalization)
+        self.applyLocalization(self.contentLanguage.languageCode)
+    }
+
+    private init(load: Loader, applyLocalization: @escaping (String?) -> Void) {
+        self.defaults = load.defaults
+        self.applyLocalization = applyLocalization
         self.appearance = load.raw(.appearance, .system)
         let experience = load.raw(.appExperience, AppExperience.both)
         self.appExperience = experience
@@ -262,7 +267,6 @@ final class SettingsManager {
         self.matchesHomeBackground = load.value(.matchesHomeBackground, false)
         self.progressiveBlurEnabled = load.value(.progressiveBlurEnabled, false)
         self.useLegacyMacOS15UI = load.debugFlag(.useLegacyMacOS15UI)
-        self.applyLocalization(self.contentLanguage.languageCode)
     }
 
     var lastFMEnabled: Bool {

@@ -67,7 +67,12 @@ final class AudioSpectrumTap: AudioSpectrumCapturing {
         let renderer: Renderer
     }
 
+    private let source: ProcessTap.Source
     private var running: Running?
+
+    init(source: ProcessTap.Source) {
+        self.source = source
+    }
 
     var snapshot: AudioSpectrumState {
         self.running?.renderer.snapshot ?? AudioSpectrumState()
@@ -79,7 +84,7 @@ final class AudioSpectrumTap: AudioSpectrumCapturing {
 
     func start() throws(EqualizerAudioEngine.StartFailure) {
         guard self.running == nil else { return }
-        let tap = try ProcessTap.create(purpose: .visualizer)
+        let tap = try ProcessTap.create(purpose: .visualizer, source: self.source)
         do {
             self.running = try self.startIOProc(tap)
         } catch {

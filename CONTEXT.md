@@ -6,7 +6,7 @@ The active content experience selected by the sidebar source toggle. `.music` is
 
 ## Music Experience
 
-Musik's YouTube Music surface: songs, albums, artists, playlists, podcasts, lyrics, queue management, and DRM audio playback through the hidden `SingletonPlayerWebView`. Data fetching belongs to `YTMusicClient` and music-specific parsers.
+Musik's YouTube Music surface: songs, albums, artists, playlists, podcasts, lyrics, queue management, and audio playback through the native player, with the hidden `SingletonPlayerWebView` for songs and features that need the web player. Data fetching belongs to `YTMusicClient` and music-specific parsers.
 
 ## YouTube Experience
 

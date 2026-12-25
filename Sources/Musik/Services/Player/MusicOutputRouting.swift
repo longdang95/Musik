@@ -29,6 +29,14 @@ extension PlayerService {
         return self.webPlayer
     }
 
+    var audioSource: ProcessTap.Source {
+        self.nativeAudio == nil ? .web : .native
+    }
+
+    var isPlayingOrBuffering: Bool {
+        self.isPlaying || (self.state == .buffering && self.intendsPlayback)
+    }
+
     var isAirPlaying: Bool {
         if self.nativeAudio == nil, self.isAirPlayConnected || self.binding.load != nil {
             return self.isAirPlayConnected

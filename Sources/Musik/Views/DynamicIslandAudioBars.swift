@@ -69,7 +69,7 @@ final class DynamicIslandAudioBarsView: NSView {
         }
     }
 
-    var captureFactory: () -> any AudioSpectrumCapturing = { AudioSpectrumTap() }
+    var captureFactory: () -> any AudioSpectrumCapturing = { AudioSpectrumTap(source: PlayerService.shared?.audioSource ?? .web) }
     var hasCapturePermission: () -> Bool = { CGPreflightScreenCaptureAccess() }
 
     private var captureState = CaptureState.idle

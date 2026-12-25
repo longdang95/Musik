@@ -28,11 +28,15 @@ protected media, so the spectrum has to come from Core Audio, as the equalizer d
 
 ### Audio capture
 
-- `AudioSpectrumTap` creates a `ProcessTap` for Musik's own WebKit processes and for Musik itself,
-  with the `visualizer` purpose, so the bars follow both players. The equalizer tap leaves Musik out
-  because it plays the processed audio from there. That purpose uses `.unmuted` mute behavior so playback continues to the hardware, zeroes
-  the aggregate device's output buffers, and uses its own aggregate UID prefix so start, stop, and
-  orphan cleanup cannot interfere with the equalizer tap.
+- `AudioSpectrumTap` creates a `ProcessTap` with the `visualizer` purpose for the player that is
+  making the sound: Musik itself for native playback, or its own WebKit processes for the web player.
+  The two are never mixed, because the equalizer plays its processed copy of the web audio from
+  Musik. Each capture attempt picks the source again.
+- A native seek or rebuffer briefly reports buffering. The island keeps its bars and lyric line
+  through it, so the tap is not rebuilt for every seek.
+- The `visualizer` purpose uses `.unmuted` mute behavior so playback continues to the hardware,
+  zeroes the aggregate device's output buffers, and uses its own aggregate UID prefix so start,
+  stop, and orphan cleanup cannot interfere with the equalizer tap.
 - Capture uses the existing Screen & System Audio Recording permission. The view never opens a
   permission prompt; Settings > Music > Dynamic Island shows a Permission needed row with a link to
   System Settings while the live equalizer is selected without access. Denial, a missing audio

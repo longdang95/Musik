@@ -184,7 +184,7 @@ private struct DynamicIslandPill: View {
                 }
                 DynamicIslandEqualizer(
                     skin: self.settings.dynamicIslandAppearance.equalizerSkin,
-                    isPlaying: self.playerService.isPlaying,
+                    isPlaying: self.playerService.isPlayingOrBuffering,
                     size: DynamicIslandLayout.indicatorSize
                 )
                 .padding(.trailing, DynamicIslandLayout.indicatorInset)

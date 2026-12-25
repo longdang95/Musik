@@ -36,6 +36,22 @@ extension NativeAirPlayTests {
         #expect(self.player.binding.wantsPlayback != pauses)
     }
 
+    @Test("A song waiting for the speaker picker reports an error when its page never loads")
+    func stuckHandoffReportsError() async throws {
+        defer { self.harness.tearDown(removing: self.url) }
+        self.player.webSync.loadTimeout = .milliseconds(20)
+        try await self.playOnSpeaker()
+        self.harness.web.reset()
+        self.player.transport.fallbackToWeb(.stalled)
+        #expect(await eventually {
+            if case .error = self.player.state {
+                return true
+            }
+            return false
+        })
+        #expect(!self.harness.web.calls.contains(.play))
+    }
+
     @Test("Changing the recording while the handoff waits keeps the play request", arguments: [true, false])
     func recordingChangeDuringHandoff(pickerOpened: Bool) async throws {
         defer { self.harness.tearDown(removing: self.url) }

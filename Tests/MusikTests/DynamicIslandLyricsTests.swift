@@ -58,6 +58,9 @@ struct DynamicIslandLyricsTests {
         #expect(service.sungLine(for: player)?.text == "First line")
         harness.confirm(progress: 14.5)
         #expect(service.sungLine(for: player)?.text == "Second line")
+        player.state = .buffering
+        #expect(service.sungLine(for: player)?.text == "Second line")
+        player.state = .playing
 
         harness.confirm(playing: false, progress: 14.6)
         #expect(service.sungLine(for: player) == nil)
