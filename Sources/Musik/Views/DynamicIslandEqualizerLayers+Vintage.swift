@@ -52,6 +52,36 @@ enum DynamicIslandEqualizerPalette {
     }
 }
 
+struct DynamicIslandTubeGlow {
+    private static let filamentWidth: CGFloat = 0.9
+
+    let tube = CALayer()
+    let filaments: [CALayer]
+    let filamentHeight: CGFloat
+
+    init(bounds: CGRect, count: Int) {
+        self.tube.frame = bounds.insetBy(dx: 0, dy: 0.5)
+        self.tube.cornerRadius = self.tube.frame.height / 2
+        self.tube.backgroundColor = DynamicIslandEqualizerPalette.ember()
+        self.tube.shadowColor = DynamicIslandEqualizerPalette.ember()
+        self.tube.shadowRadius = 2.5
+        self.tube.shadowOffset = .zero
+        self.tube.shadowOpacity = 0.8
+        let area = self.tube.frame.insetBy(dx: 2, dy: 1.8)
+        let width = Self.filamentWidth
+        self.filamentHeight = area.height
+        self.filaments = (0 ..< count).map { band in
+            let filament = CALayer()
+            filament.backgroundColor = DynamicIslandEqualizerPalette.cream()
+            filament.cornerRadius = width / 2
+            filament.anchorPoint = CGPoint(x: 0.5, y: 1)
+            filament.bounds.size.width = width
+            filament.position = CGPoint(x: area.barMinX(band, of: count, width: width) + width / 2, y: area.maxY)
+            return filament
+        }
+    }
+}
+
 extension DynamicIslandEqualizerLayers {
     func ledSegments(count: Int) -> [CALayer] {
         let columnWidth = DynamicIslandEqualizerStyle.barWidth
@@ -97,27 +127,12 @@ extension DynamicIslandEqualizerLayers {
     }
 
     func tubeGlow(count: Int) -> [CALayer] {
-        let tube = CALayer()
-        tube.frame = self.bounds.insetBy(dx: 0, dy: 0.5)
-        tube.cornerRadius = tube.frame.height / 2
-        tube.backgroundColor = DynamicIslandEqualizerPalette.ember()
-        tube.shadowColor = DynamicIslandEqualizerPalette.ember()
-        tube.shadowRadius = 2.5
-        tube.shadowOffset = .zero
-        tube.shadowOpacity = 0.8
-        self.run(tube, "opacity", self.levels(0).map { 0.3 + 0.6 * $0 })
-        let area = tube.frame.insetBy(dx: 2, dy: 1.8)
-        let width: CGFloat = 0.9
-        return [tube] + (0 ..< count).map { band in
-            let filament = CALayer()
-            filament.backgroundColor = DynamicIslandEqualizerPalette.cream()
-            filament.cornerRadius = width / 2
-            filament.anchorPoint = CGPoint(x: 0.5, y: 1)
-            filament.bounds.size.width = width
-            filament.position = CGPoint(x: area.barMinX(band, of: count, width: width) + width / 2, y: area.maxY)
-            self.run(filament, "bounds.size.height", self.levels(band).map { area.height * $0 })
-            return filament
+        let glow = DynamicIslandTubeGlow(bounds: self.bounds, count: count)
+        self.run(glow.tube, "opacity", self.levels(0).map { 0.3 + 0.6 * $0 })
+        for (band, filament) in glow.filaments.enumerated() {
+            self.run(filament, "bounds.size.height", self.levels(band).map { glow.filamentHeight * $0 })
         }
+        return [glow.tube] + glow.filaments
     }
 
     func oscilloscope() -> [CALayer] {

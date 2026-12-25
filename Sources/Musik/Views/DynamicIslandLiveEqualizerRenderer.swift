@@ -18,6 +18,7 @@ final class DynamicIslandLiveEqualizerRenderer {
     private var vuTicks: [CAShapeLayer] = []
     private var tubeLayer: CALayer?
     private var filaments: [CALayer] = []
+    private var filamentHeight: CGFloat = 0
     private var pulseCore: CALayer?
     private var pulseDots: [CALayer] = []
     private var pulseRadius: CGFloat = 0
@@ -250,40 +251,20 @@ extension DynamicIslandLiveEqualizerRenderer {
     }
 
     private func buildTubeGlow() {
-        let tube = CALayer()
-        tube.frame = self.bounds.insetBy(dx: 0, dy: 0.5)
-        tube.cornerRadius = tube.frame.height / 2
-        tube.backgroundColor = DynamicIslandEqualizerPalette.ember()
-        tube.shadowColor = DynamicIslandEqualizerPalette.ember()
-        tube.shadowRadius = 2.5
-        tube.shadowOffset = .zero
-        tube.shadowOpacity = 0.8
-        let filamentWidth: CGFloat = 0.9
-        let filamentArea = tube.frame.insetBy(dx: 2, dy: 1.8)
-        self.tubeLayer = tube
-        self.filaments = (0 ..< self.style.bandCount).map { band in
-            let filament = CALayer()
-            filament.backgroundColor = DynamicIslandEqualizerPalette.cream()
-            filament.cornerRadius = filamentWidth / 2
-            filament.anchorPoint = CGPoint(x: 0.5, y: 1)
-            filament.bounds.size.width = filamentWidth
-            filament.position = CGPoint(
-                x: filamentArea.barMinX(band, of: self.style.bandCount, width: filamentWidth) + filamentWidth / 2,
-                y: filamentArea.maxY
-            )
-            return filament
-        }
-        self.layers = [tube] + self.filaments
+        let glow = DynamicIslandTubeGlow(bounds: self.bounds, count: self.style.bandCount)
+        self.tubeLayer = glow.tube
+        self.filaments = glow.filaments
+        self.filamentHeight = glow.filamentHeight
+        self.layers = [glow.tube] + glow.filaments
     }
 
     private func renderTubeGlow(_ levels: AudioSpectrumLevels) {
         let values = self.values(levels)
         let peak = values.max() ?? 0
         self.tubeLayer?.opacity = Float(0.25 + 0.55 * peak)
-        let innerHeight = max(1, self.bounds.height - 5.3)
         for (band, filament) in self.filaments.enumerated() {
             let level = values[band]
-            filament.bounds.size.height = max(0.8, innerHeight * level)
+            filament.bounds.size.height = self.filamentHeight * level
             filament.opacity = Float(0.35 + 0.65 * level)
         }
     }
@@ -343,11 +324,5 @@ extension DynamicIslandLiveEqualizerRenderer {
 
     private func clamped(_ value: Float) -> CGFloat {
         CGFloat(min(max(value, 0), 1))
-    }
-}
-
-extension CGRect {
-    func barMinX(_ index: Int, of count: Int, width: CGFloat = DynamicIslandEqualizerStyle.barWidth) -> CGFloat {
-        self.minX + CGFloat(index) * (self.width - width) / CGFloat(max(count - 1, 1))
     }
 }

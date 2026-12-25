@@ -66,6 +66,10 @@ struct DynamicIslandLayout: Equatable {
         return font.fontDescriptor.withDesign(design).flatMap { NSFont(descriptor: $0, size: size) } ?? font
     }
 
+    func openSize(compactWidth: CGFloat) -> CGSize {
+        CGSize(width: max(self.expandedSize.width, compactWidth), height: self.expandedSize.height)
+    }
+
     static func trailingInset(indicatorWidth: CGFloat) -> CGFloat {
         max(self.captionInset, self.indicatorInset + indicatorWidth + self.indicatorGap)
     }

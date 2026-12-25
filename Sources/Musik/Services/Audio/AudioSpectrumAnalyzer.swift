@@ -14,8 +14,12 @@ final class AudioSpectrumAnalyzer {
     static let release: Float = 0.14
 
     private struct Band {
-        let bins: ClosedRange<Int>
-        let blend: Float?
+        enum Power {
+            case average(ClosedRange<Int>)
+            case blend(lower: Int, fraction: Float)
+        }
+
+        let power: Power
         let tiltDB: Float
     }
 
@@ -94,23 +98,25 @@ final class AudioSpectrumAnalyzer {
 
     private func targetLevel(forBand band: Int) -> Float {
         let definition = self.bands[band]
-        let magnitude = sqrtf(self.meanPower(of: definition)) / (Float(Self.fftSize) * 0.5)
+        let magnitude = sqrtf(self.power(of: definition)) / (Float(Self.fftSize) * 0.5)
         let decibels = 20 * log10f(max(magnitude, 0.0000001)) + definition.tiltDB
         let normalized = (decibels - Self.floorDB) / (Self.ceilingDB - Self.floorDB)
         let clamped = min(max(normalized, 0), 1)
         return AudioSpectrumLevels.minimum + (1 - AudioSpectrumLevels.minimum) * clamped
     }
 
-    private func meanPower(of band: Band) -> Float {
-        if let blend = band.blend {
-            let lower = self.power(at: band.bins.lowerBound)
-            return lower + (self.power(at: band.bins.upperBound) - lower) * blend
+    private func power(of band: Band) -> Float {
+        switch band.power {
+        case let .average(bins):
+            var total: Float = 0
+            for bin in bins {
+                total += self.power(at: bin)
+            }
+            return total / Float(bins.count)
+        case let .blend(lower, fraction):
+            let power = self.power(at: lower)
+            return power + (self.power(at: lower + 1) - power) * fraction
         }
-        var total: Float = 0
-        for bin in band.bins {
-            total += self.power(at: bin)
-        }
-        return total / Float(band.bins.count)
     }
 
     private func power(at bin: Int) -> Float {
@@ -131,11 +137,11 @@ final class AudioSpectrumAnalyzer {
             if high - low < binWidth {
                 let position = max(1, sqrtf(low * high) / binWidth)
                 let lower = min(Int(position), Self.fftSize / 2 - 2)
-                return Band(bins: lower ... lower + 1, blend: position - Float(lower), tiltDB: tiltDB)
+                return Band(power: .blend(lower: lower, fraction: position - Float(lower)), tiltDB: tiltDB)
             }
             let lowBin = max(1, Int((low / binWidth).rounded()))
             let highBin = min(Self.fftSize / 2 - 1, max(lowBin, Int((high / binWidth).rounded()) - 1))
-            return Band(bins: lowBin ... highBin, blend: nil, tiltDB: tiltDB)
+            return Band(power: .average(lowBin ... highBin), tiltDB: tiltDB)
         }
     }
 }

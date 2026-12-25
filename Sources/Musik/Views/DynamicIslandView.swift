@@ -19,12 +19,13 @@ struct DynamicIslandView: View {
         let compactWidth = self.layout.compactWidth(
             fitting: self.captions, font: appearance.captionFont, indicatorWidth: appearance.equalizerStyle.width
         )
-        let size = self.isExpanded ? self.layout.expandedSize : CGSize(width: compactWidth, height: self.layout.compactSize.height)
+        let openSize = self.layout.openSize(compactWidth: compactWidth)
+        let size = self.isExpanded ? openSize : CGSize(width: compactWidth, height: self.layout.compactSize.height)
         ZStack(alignment: .topLeading) {
             if self.isExpanded {
                 DynamicIslandPlayer(showMainWindow: self.showMainWindow)
                     .padding(.top, self.layout.notchSize.height)
-                    .frame(width: self.layout.expandedSize.width, height: self.layout.expandedSize.height)
+                    .frame(width: openSize.width, height: openSize.height)
                     .transition(self.contentTransition)
             } else {
                 DynamicIslandPill(layout: self.layout, width: compactWidth) { self.setExpanded(true) }

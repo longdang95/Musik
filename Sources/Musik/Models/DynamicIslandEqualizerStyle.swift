@@ -19,3 +19,9 @@ struct DynamicIslandEqualizerStyle: Equatable, Sendable {
         return CGFloat(self.barCount) * (Self.barWidth + Self.barSpacing) - Self.barSpacing
     }
 }
+
+extension CGRect {
+    func barMinX(_ index: Int, of count: Int, width: CGFloat = DynamicIslandEqualizerStyle.barWidth) -> CGFloat {
+        self.minX + CGFloat(index) * (self.width - width) / CGFloat(max(count - 1, 1))
+    }
+}

@@ -137,6 +137,18 @@ struct DynamicIslandWindowControllerTests {
         #expect(await eventually { !harness.player.lyricsTimeline.isActive })
     }
 
+    @Test("Opening the island asks YouTube for the playing song's counts")
+    func requestsCounts() async {
+        let harness = PlayerHarness()
+        defer { harness.tearDown() }
+        await harness.player.play(song: Self.song)
+        let youtube = MockYouTubeClient()
+        let controller = DynamicIslandWindowController { [Self.external] }
+        defer { controller.close() }
+        Self.show(controller, harness.player, youtube: youtube)
+        #expect(await eventually { youtube.requestedWatchNextVideoIds == ["a"] })
+    }
+
     @Test("A song opened from a link is looked up once its real title is known")
     func waitsForTitle() async {
         let gate = AsyncGate()

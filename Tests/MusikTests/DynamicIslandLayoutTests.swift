@@ -95,6 +95,19 @@ struct DynamicIslandLayoutTests {
         #expect(notched.compactWidth(fitting: [], indicatorWidth: many) <= notched.expandedSize.width)
     }
 
+    @Test("The open island is never narrower than the collapsed one, even around a wide notch, and still fits its panel")
+    func openIslandCoversCollapsedIsland() {
+        let wideNotch = DynamicIslandDisplay(
+            frame: CGRect(x: 0, y: 0, width: 1800, height: 1169), menuBarHeight: 39, notchWidth: 220, isBuiltIn: true
+        )
+        let layout = DynamicIslandLayout(display: wideNotch)
+        let collapsed = layout.compactWidth(fitting: [], indicatorWidth: DynamicIslandEqualizerStyle(barCount: 30).width)
+        #expect(collapsed > layout.expandedSize.width)
+        #expect(layout.openSize(compactWidth: collapsed).width == collapsed)
+        #expect(collapsed <= layout.panelFrame.width)
+        #expect(layout.openSize(compactWidth: 240) == layout.expandedSize)
+    }
+
     @Test("A larger or wider caption font widens the collapsed island so the line still fits")
     func compactWidthFollowsCaptionFont() {
         let layout = DynamicIslandLayout(display: self.ultrafine)

@@ -130,8 +130,8 @@ struct DynamicIslandAudioBarsTests {
         #expect(abs(last.frame.maxX - style.width) < 0.001)
     }
 
-    @Test("Changing the bar count stops the running capture and shows the new number of bars at once")
-    func barCountChangeRestartsCapture() throws {
+    @Test("Changing the bar count shows the new number of bars at once, then captures again for that count")
+    func barCountChangeRestartsCapture() async throws {
         let view = DynamicIslandAudioBarsView(frame: Self.frame(DynamicIslandEqualizerStyle()))
         let fake = FakeAudioSpectrumTap(levels: .silent(count: 10))
         var requested: [Int] = []
@@ -148,6 +148,8 @@ struct DynamicIslandAudioBarsTests {
         view.style.barCount = 24
         #expect(fake.stopCount == 1)
         #expect(try #require(view.layer?.sublayers).count == 24)
+        #expect(await eventually(timeout: .seconds(10)) { requested == [10, 24] })
+        #expect(fake.startCount == 2)
         window.contentView = nil
     }
 

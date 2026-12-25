@@ -59,7 +59,12 @@ struct MusicSettingsView: View {
             }
             self.equalizerSkinPicker
             if self.settings.dynamicIslandAppearance.equalizerSkin.hasBars {
-                self.equalizerBarCountSlider
+                self.integerSlider(
+                    "Number of Bars",
+                    value: self.$settings.dynamicIslandAppearance.equalizerBarCount,
+                    range: DynamicIslandEqualizerStyle.barCounts,
+                    display: self.settings.dynamicIslandAppearance.equalizerBarCount.formatted()
+                )
             }
             if self.settings.showDynamicIsland, !self.hasCapturePermission {
                 self.liveEqualizerPermissionRow
@@ -91,23 +96,6 @@ struct MusicSettingsView: View {
         .help(String(localized: "The animation that plays in the collapsed island while music is playing"))
     }
 
-    private var equalizerBarCountSlider: some View {
-        let count = Binding<Double>(
-            get: { Double(self.settings.dynamicIslandAppearance.equalizerBarCount) },
-            set: { self.settings.dynamicIslandAppearance.equalizerBarCount = Int($0.rounded()) }
-        )
-        let range = DynamicIslandEqualizerStyle.barCounts
-        return HStack {
-            Slider(value: count, in: Double(range.lowerBound) ... Double(range.upperBound), step: 1) {
-                Text("Number of Bars")
-            }
-            .accessibilityValue(Text(self.settings.dynamicIslandAppearance.equalizerBarCount, format: .number))
-            Text(self.settings.dynamicIslandAppearance.equalizerBarCount, format: .number)
-                .monospacedDigit()
-                .accessibilityHidden(true)
-        }
-    }
-
     private var audioSection: some View {
         Section {
             Picker(String(localized: "Playback Audio Quality"), selection: self.$settings.playbackAudioQuality) {
@@ -134,21 +122,12 @@ struct MusicSettingsView: View {
             ForEach(NativeTrackTransition.Style.allCases, id: \.self) { Text(String(localized: $0.label)).tag($0) }
         }
         if self.settings.transitionStyle != .gapless {
-            let seconds = Binding<Double>(
-                get: { Double(self.settings.crossfadeSeconds) },
-                set: { self.settings.crossfadeSeconds = Int($0.rounded()) }
+            self.integerSlider(
+                "Crossfade Duration",
+                value: self.$settings.crossfadeSeconds,
+                range: NativeTrackTransition.secondsRange,
+                display: Duration.seconds(self.settings.crossfadeSeconds).formatted(.units(allowed: [.seconds], width: .abbreviated))
             )
-            let range = NativeTrackTransition.secondsRange
-            let duration = Duration.seconds(self.settings.crossfadeSeconds).formatted(.units(allowed: [.seconds], width: .abbreviated))
-            HStack {
-                Slider(value: seconds, in: Double(range.lowerBound) ... Double(range.upperBound), step: 1) {
-                    Text("Crossfade Duration")
-                }
-                .accessibilityValue(duration)
-                Text(verbatim: duration)
-                    .monospacedDigit()
-                    .accessibilityHidden(true)
-            }
         }
     }
 
@@ -164,6 +143,19 @@ struct MusicSettingsView: View {
                 self.numberField("Keep suggestions queued ahead", unit: "tracks", value: self.$settings.smartShuffleSuggestionsAhead)
                     .help(String(localized: "How many recommendations to keep ready ahead of the current track"))
             }
+        }
+    }
+
+    private func integerSlider(_ label: LocalizedStringKey, value: Binding<Int>, range: ClosedRange<Int>, display: String) -> some View {
+        let position = Binding<Double>(get: { Double(value.wrappedValue) }, set: { value.wrappedValue = Int($0.rounded()) })
+        return HStack {
+            Slider(value: position, in: Double(range.lowerBound) ... Double(range.upperBound), step: 1) {
+                Text(label)
+            }
+            .accessibilityValue(display)
+            Text(verbatim: display)
+                .monospacedDigit()
+                .accessibilityHidden(true)
         }
     }
 
