@@ -1,4 +1,4 @@
-# ADR-0058: Dynamic Island player on the external display
+# ADR-0063: Dynamic Island player on the external display
 
 ## Status
 
@@ -36,6 +36,24 @@ display with keyboard focus, so it cannot identify the external display either.
   `PlayerPresentation.reset()` and when the app switches away from music.
 - The button is `PlayerBarControl.dynamicIsland`, last in the player bar, and can be hidden like
   the other controls.
+
+### Bitrate in the open island
+
+- The open island shows the bitrate of the current native stream after the artist, for example
+  "256 kbps". A long artist name is shortened so the number stays readable. YouTube's web player
+  does not report a bitrate, so songs playing in WebKit show none.
+
+### Views, likes, and comments in the open island
+
+- The open island shows the song's view, like, and comment counts under the artist. A count that
+  YouTube does not give, such as hidden likes or disabled comments, is left out.
+- `SongCountsService` reads all three from the regular YouTube `next` response for the playing
+  recording. It asks only while the island is open, and keeps the latest song's counts, so opening the
+  island again for the same song does not ask again. A failed
+  request shows nothing and is tried again the next time the island opens.
+- YouTube returns the like button's word instead of a number when a song has no like count, so only
+  text with a digit is shown. The view count is only reliable as a full number, which Musik shortens
+  and rounds down as YouTube does, in the language the other two counts arrive in.
 
 ### Lyrics in the collapsed island
 
@@ -87,9 +105,12 @@ animation in the collapsed pill. `SettingsManager.dynamicIslandAppearance` store
 together. The collapsed width is measured with the chosen font, so larger or monospaced
 text widens the pill instead of being clipped.
 
-All ten equalizer styles use the seven-band live audio equalizer described in
-[ADR-0059](0059-live-dynamic-island-equalizer.md), with each style mapping the seven bands to its
-own layers. When capture permission or audio is unavailable, they fall back to the synthetic Core
+All ten equalizer styles use the live audio equalizer described in
+[ADR-0064](0064-live-dynamic-island-equalizer.md), with each style mapping the bands to its own
+layers. The styles made of bars also have a Number of Bars slider, from 10 to 30. More bars widen the
+collapsed island instead of thinning the bars or taking room from the lyric line. Around a notch both
+sides grow, so the island stays centered on it. The open island is never narrower than the collapsed
+one; otherwise a pointer at the edge would leave it as it opened, closing it again. When capture permission or audio is unavailable, they fall back to the synthetic Core
 Animation keyframes; the island stays on screen nearly all the time, so the fallback avoids a
 SwiftUI timeline redrawing the panel on every frame. Every style shows the speaker icon while
 paused and a still frame when Reduce Motion is on.

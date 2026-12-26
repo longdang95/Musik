@@ -21,6 +21,8 @@ struct PlaybackWindows: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task { self.startUp() }
+            .onChange(of: self.player.transport.nativeQuality()) { self.player.audioPreferenceChanged() }
+            .onChange(of: self.settings.nativeTransition) { self.player.nativeAudio?.prepareNext() }
             .onChange(of: self.player.isPlaying) { _, isPlaying in
                 guard isPlaying else { return }
                 EqualizerService.shared.retryStartIfEnabled()
@@ -39,14 +41,7 @@ struct PlaybackWindows: ViewModifier {
                 self.settings.appSource = .video
                 self.showMainWindow()
             }
-            .onChange(of: self.player.showVideo) { _, showVideo in
-                self.player.transport.syncVideoRecording()
-                if showVideo {
-                    VideoWindowController.shared.show(playerService: self.player, webKitManager: .shared, authService: self.services.auth)
-                } else {
-                    VideoWindowController.shared.close()
-                }
-            }
+            .onChange(of: self.player.showVideo) { self.showVideoChanged($1) }
             .onChange(of: self.settings.appSource) { _, source in
                 guard source == .video else { return }
                 self.player.showLyrics = false
@@ -59,6 +54,15 @@ struct PlaybackWindows: ViewModifier {
             .onChange(of: self.player.isDynamicIslandVisible) { self.dynamicIslandVisibilityChanged($1) }
             .onChange(of: self.settings.showDynamicIsland) { self.showDynamicIslandChanged($1) }
             .onChange(of: self.settings.keepYouTubeVideoOnTop) { YouTubeVideoWindowController.shared.syncWindowState() }
+    }
+
+    private func showVideoChanged(_ showVideo: Bool) {
+        self.player.transport.syncVideoRecording()
+        if showVideo {
+            VideoWindowController.shared.show(playerService: self.player, webKitManager: .shared, authService: self.services.auth)
+        } else {
+            VideoWindowController.shared.close()
+        }
     }
 
     private func experienceChanged(_ experience: AppExperience) {
@@ -127,12 +131,13 @@ struct PlaybackWindows: ViewModifier {
             DynamicIslandWindowController.shared.close()
             return
         }
-        DynamicIslandWindowController.shared.show(
-            playerService: self.player,
+        let services = DynamicIslandServices(
+            player: self.player,
             client: self.services.client,
-            syncedLyricsService: self.services.syncedLyrics,
-            authService: self.services.auth,
-            showMainWindow: self.showMainWindow
+            syncedLyrics: self.services.syncedLyrics,
+            songCounts: self.services.songCounts,
+            auth: self.services.auth
         )
+        DynamicIslandWindowController.shared.show(services, showMainWindow: self.showMainWindow)
     }
 }

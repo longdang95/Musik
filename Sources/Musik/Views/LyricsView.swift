@@ -100,7 +100,7 @@ struct LyricsView: View {
                 .frame(width: 20, height: 20)
             Text("Loading lyrics...", comment: "Lyrics panel loading state")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.artworkSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -139,7 +139,7 @@ struct LyricsView: View {
                 Text(lyrics.text)
                     .font(.system(size: self.showsPanel ? 15 : 20, weight: self.showsPanel ? .medium : .semibold))
                     .lineSpacing(self.showsPanel ? 8 : 12)
-                    .foregroundStyle(self.showsPanel ? .primary : .secondary)
+                    .foregroundStyle(self.showsPanel ? .artworkPrimary : .artworkSecondary)
                     .multilineTextAlignment(self.showsPanel ? .leading : .center)
                     .frame(maxWidth: .infinity, alignment: self.showsPanel ? .leading : .center)
                     .textSelection(.enabled)
@@ -152,7 +152,7 @@ struct LyricsView: View {
 
                     Text(source)
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.artworkTertiary)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
                 }
@@ -185,15 +185,15 @@ struct LyricsView: View {
         VStack(spacing: 12) {
             Image(systemName: "music.note")
                 .font(.system(size: 40))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.artworkTertiary)
 
             Text(String(localized: "No Lyrics Available"))
                 .font(.headline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.artworkSecondary)
 
             Text("There aren't any lyrics available for this song.", comment: "Lyrics unavailable message")
                 .font(.subheadline)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.artworkTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
         }
@@ -204,15 +204,15 @@ struct LyricsView: View {
         VStack(spacing: 12) {
             Image(systemName: "play.circle")
                 .font(.system(size: 40))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.artworkTertiary)
 
             Text(String(localized: "No Song Playing"))
                 .font(.headline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.artworkSecondary)
 
             Text("Play a song to view its lyrics here.", comment: "No song playing lyrics message")
                 .font(.subheadline)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.artworkTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
         }

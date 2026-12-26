@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 struct MusicSettingsView: View {
+    @Environment(PlayerService.self) private var player
     @State private var settings = SettingsManager.shared
     @State private var hasCapturePermission = false
 
@@ -21,12 +22,7 @@ struct MusicSettingsView: View {
             }
             self.dynamicIslandSection
             self.smartShuffleSection
-            Section(String(localized: "Audio")) {
-                Picker(String(localized: "Playback Audio Quality"), selection: self.$settings.playbackAudioQuality) {
-                    ForEach(SettingsManager.PlaybackAudioQuality.allCases) { Text($0.displayName).tag($0) }
-                }
-                .help(String(localized: "Choose the preferred audio quality for YouTube Music playback"))
-            }
+            self.audioSection
             Section(String(localized: "Lyrics")) {
                 Toggle("Enable Synced Lyrics", isOn: self.$settings.syncedLyricsEnabled)
                     .help(String(localized: "Fetch and display real-time synced lyrics when available"))
@@ -62,6 +58,14 @@ struct MusicSettingsView: View {
                 ForEach(DynamicIslandFontStyle.allCases) { Text($0.displayName).tag($0) }
             }
             self.equalizerSkinPicker
+            if self.settings.dynamicIslandAppearance.equalizerSkin.hasBars {
+                self.integerSlider(
+                    "Number of Bars",
+                    value: self.$settings.dynamicIslandAppearance.equalizerBarCount,
+                    range: DynamicIslandEqualizerStyle.barCounts,
+                    display: self.settings.dynamicIslandAppearance.equalizerBarCount.formatted()
+                )
+            }
             if self.settings.showDynamicIsland, !self.hasCapturePermission {
                 self.liveEqualizerPermissionRow
             }
@@ -92,6 +96,41 @@ struct MusicSettingsView: View {
         .help(String(localized: "The animation that plays in the collapsed island while music is playing"))
     }
 
+    private var audioSection: some View {
+        Section {
+            Picker(String(localized: "Playback Audio Quality"), selection: self.$settings.playbackAudioQuality) {
+                ForEach(SettingsManager.PlaybackAudioQuality.allCases) { Text($0.displayName).tag($0) }
+            }
+            .help(String(localized: "Choose the preferred audio quality for YouTube Music playback"))
+            self.trackTransitions
+            if self.player.binding.load != nil {
+                LabeledContent(String(localized: "Playback Details")) { PlaybackStatisticsButton() }
+            }
+        } header: {
+            Text(String(localized: "Audio"))
+        } footer: {
+            Text("Plays AAC at up to 256 kbps for Premium accounts and up to 128 kbps otherwise. During native playback, Musik updates your YouTube history only after confirming the selected profile. The equalizer and unsupported tracks use WebKit.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private var trackTransitions: some View {
+        Picker("Track Transitions", selection: self.$settings.transitionStyle) {
+            ForEach(NativeTrackTransition.Style.allCases, id: \.self) { Text(String(localized: $0.label)).tag($0) }
+        }
+        if self.settings.transitionStyle != .gapless {
+            self.integerSlider(
+                "Crossfade Duration",
+                value: self.$settings.crossfadeSeconds,
+                range: NativeTrackTransition.secondsRange,
+                display: Duration.seconds(self.settings.crossfadeSeconds).formatted(.units(allowed: [.seconds], width: .abbreviated))
+            )
+        }
+    }
+
     private var smartShuffleSection: some View {
         Section(String(localized: "Smart Shuffle")) {
             Toggle("Enable Smart Shuffle", isOn: self.$settings.smartShuffleEnabled)
@@ -104,6 +143,19 @@ struct MusicSettingsView: View {
                 self.numberField("Keep suggestions queued ahead", unit: "tracks", value: self.$settings.smartShuffleSuggestionsAhead)
                     .help(String(localized: "How many recommendations to keep ready ahead of the current track"))
             }
+        }
+    }
+
+    private func integerSlider(_ label: LocalizedStringKey, value: Binding<Int>, range: ClosedRange<Int>, display: String) -> some View {
+        let position = Binding<Double>(get: { Double(value.wrappedValue) }, set: { value.wrappedValue = Int($0.rounded()) })
+        return HStack {
+            Slider(value: position, in: Double(range.lowerBound) ... Double(range.upperBound), step: 1) {
+                Text(label)
+            }
+            .accessibilityValue(display)
+            Text(verbatim: display)
+                .monospacedDigit()
+                .accessibilityHidden(true)
         }
     }
 

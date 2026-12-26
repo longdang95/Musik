@@ -1,6 +1,14 @@
 import AppKit
 import SwiftUI
 
+struct DynamicIslandServices {
+    let player: PlayerService
+    let client: any YTMusicClientProtocol
+    let syncedLyrics: SyncedLyricsService
+    let songCounts: SongCountsService
+    let auth: AuthService
+}
+
 @MainActor
 final class DynamicIslandWindowController {
     static let shared = DynamicIslandWindowController { NSScreen.screens.map { DynamicIslandDisplay(screen: $0) } }
@@ -15,26 +23,21 @@ final class DynamicIslandWindowController {
         self.displays = displays
     }
 
-    func show(
-        playerService: PlayerService,
-        client: any YTMusicClientProtocol,
-        syncedLyricsService: SyncedLyricsService,
-        authService: AuthService,
-        showMainWindow: @escaping () -> Void
-    ) {
+    func show(_ services: DynamicIslandServices, showMainWindow: @escaping () -> Void) {
         guard self.panel == nil, let layout = self.preferredLayout else { return }
         func content(_ layout: DynamicIslandLayout) -> some View {
-            DynamicIslandView(layout: layout, client: client, showMainWindow: showMainWindow)
-                .environment(playerService)
-                .environment(syncedLyricsService)
-                .environment(authService)
+            DynamicIslandView(layout: layout, client: services.client, showMainWindow: showMainWindow)
+                .environment(services.player)
+                .environment(services.syncedLyrics)
+                .environment(services.songCounts)
+                .environment(services.auth)
         }
         let hostingView = FirstMouseHostingView(rootView: content(layout))
         hostingView.sizingOptions = []
         hostingView.safeAreaRegions = []
         let panel = Self.makePanel(contentView: hostingView, frame: layout.panelFrame)
         self.panel = panel
-        self.playerService = playerService
+        self.playerService = services.player
         self.applyLayout = { layout in
             hostingView.rootView = content(layout)
             panel.setFrame(layout.panelFrame, display: true)

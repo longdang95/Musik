@@ -1,4 +1,5 @@
 import CoreAudio
+import Foundation
 import Testing
 @testable import Musik
 
@@ -22,5 +23,24 @@ struct ProcessTapTests {
         #expect(ProcessTap.Purpose.visualizer.muteBehavior == .unmuted)
         #expect(ProcessTap.Purpose.equalizer.muteBehavior == .mutedWhenTapped)
         #expect(ProcessTap.Purpose.visualizer.aggregateUIDPrefix != ProcessTap.Purpose.equalizer.aggregateUIDPrefix)
+    }
+
+    @Test("The island listens to the player that is making the sound")
+    @MainActor
+    func audioSourceFollowsPlayback() async {
+        let harness = PlayerHarness()
+        defer { harness.tearDown() }
+        let player = harness.player
+        #expect(player.audioSource == .web)
+        player.transport.nativeQuality = { .auto }
+        player.transport.resolveAudio = { _, _ in
+            try await Task.sleep(for: .seconds(10))
+            throw URLError(.timedOut)
+        }
+        await player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
+        #expect(player.audioSource == .native)
+        player.transport.fallbackToWeb(.stalled)
+        #expect(player.audioSource == .web)
+        player.transport.stop()
     }
 }

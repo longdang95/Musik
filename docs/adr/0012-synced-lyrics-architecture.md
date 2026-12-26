@@ -25,7 +25,7 @@ Introduce `SyncedLyricsService` as an `@MainActor @Observable` environment servi
 
 - The current `LyricResult` (`.synced`, `.plain`, or `.unavailable`)
 - In-memory caching by `videoId`
-- Stale-request protection by running one lookup per song, which asking for another song cancels ([ADR-0058](0058-dynamic-island-player.md))
+- Stale-request protection by running one lookup per song, which asking for another song cancels ([ADR-0063](0063-dynamic-island-player.md))
 - The plain YouTube Music lyrics fallback when no provider returns lyrics
 
 This keeps multi-source lyric resolution out of `LyricsView` and avoids expanding `YTMusicClient` beyond authenticated YouTube Music API responsibilities.

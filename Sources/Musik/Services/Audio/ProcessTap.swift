@@ -26,6 +26,10 @@ struct ProcessTap {
         )
     }
 
+    enum Source {
+        case web, native
+    }
+
     struct Candidate: Equatable {
         let objectID: AudioObjectID
         let pid: pid_t
@@ -45,10 +49,10 @@ struct ProcessTap {
     let tapID: AudioObjectID
     let aggregateID: AudioObjectID
 
-    static func create(purpose: Purpose = .equalizer) throws(EqualizerAudioEngine.StartFailure) -> ProcessTap {
+    static func create(purpose: Purpose = .equalizer, source: Source = .web) throws(EqualizerAudioEngine.StartFailure) -> ProcessTap {
         guard CGPreflightScreenCaptureAccess() else { throw .permissionDenied }
         self.destroyOrphanedAggregates(prefix: purpose.aggregateUIDPrefix)
-        let objects = self.ownedWebKitAudioObjects()
+        let objects = self.audioObjects(for: source)
         guard !objects.isEmpty else { throw .noAudioSource }
         let description = CATapDescription(stereoMixdownOfProcesses: objects)
         description.muteBehavior = purpose.muteBehavior
@@ -74,6 +78,16 @@ struct ProcessTap {
     func destroy() {
         AudioHardwareDestroyAggregateDevice(self.aggregateID)
         AudioHardwareDestroyProcessTap(self.tapID)
+    }
+
+    private static func audioObjects(for source: Source) -> [AudioObjectID] {
+        switch source {
+        case .web:
+            return self.ownedWebKitAudioObjects()
+        case .native:
+            let ourPID = ProcessInfo.processInfo.processIdentifier
+            return self.objects(kAudioHardwarePropertyProcessObjectList).filter { self.read($0, kAudioProcessPropertyPID, pid_t(-1)) == ourPID }
+        }
     }
 
     static func owned(_ candidates: [Candidate], ourPID: pid_t, childPIDs: Set<pid_t>, hostNames: Set<String>) -> [AudioObjectID] {

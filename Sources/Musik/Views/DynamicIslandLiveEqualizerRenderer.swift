@@ -3,15 +3,12 @@ import QuartzCore
 final class DynamicIslandLiveEqualizerRenderer {
     let bounds: CGRect
     let accent: CGColor
-    let skin: DynamicIslandEqualizerSkin
+    let style: DynamicIslandEqualizerStyle
     private(set) var layers: [CALayer] = []
 
     private var bars: [CALayer] = []
-    private var barWidth: CGFloat = 1.4
-    private var barSpacing: CGFloat = 0
     private var mirroredBars = false
     private var dots: [CALayer] = []
-    private var dotDiameter: CGFloat = 1.4
     private var ledCells: [CALayer] = []
     private var waveLayer: CAShapeLayer?
     private var oscilloscopeTrace: CAShapeLayer?
@@ -21,18 +18,19 @@ final class DynamicIslandLiveEqualizerRenderer {
     private var vuTicks: [CAShapeLayer] = []
     private var tubeLayer: CALayer?
     private var filaments: [CALayer] = []
+    private var filamentHeight: CGFloat = 0
     private var pulseCore: CALayer?
     private var pulseDots: [CALayer] = []
     private var pulseRadius: CGFloat = 0
 
-    init(bounds: CGRect, accent: CGColor, skin: DynamicIslandEqualizerSkin) {
+    init(bounds: CGRect, accent: CGColor, style: DynamicIslandEqualizerStyle) {
         self.bounds = bounds
         self.accent = accent
-        self.skin = skin
-        switch skin {
-        case .classicBars: self.buildBars(width: 1.4, colors: [accent], mirrored: false)
-        case .spectrum: self.buildBars(width: 1.4, colors: DynamicIslandEqualizerPalette.spectrum, mirrored: false)
-        case .mirror: self.buildBars(width: 1.4, colors: [accent], mirrored: true)
+        self.style = style
+        switch style.skin {
+        case .classicBars: self.buildBars(colors: [accent], mirrored: false)
+        case .spectrum: self.buildBars(colors: DynamicIslandEqualizerPalette.spectrum(count: style.bandCount), mirrored: false)
+        case .mirror: self.buildBars(colors: [accent], mirrored: true)
         case .wave: self.buildWave()
         case .dots: self.buildDots()
         case .pulseRing: self.buildPulseRing()
@@ -46,7 +44,7 @@ final class DynamicIslandLiveEqualizerRenderer {
     func render(_ levels: AudioSpectrumLevels) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        switch self.skin {
+        switch self.style.skin {
         case .classicBars, .spectrum, .mirror:
             self.renderBars(levels)
         case .wave:
@@ -73,17 +71,18 @@ extension DynamicIslandLiveEqualizerRenderer {
         CGFloat(AudioSpectrumLevels.minimum)
     }
 
-    private func buildBars(width: CGFloat, colors: [CGColor], mirrored: Bool) {
-        let count = CGFloat(AudioSpectrumLevels.bandCount)
-        self.barWidth = width
-        self.barSpacing = max(0, (self.bounds.width - count * width) / max(count - 1, 1))
+    private var barWidth: CGFloat {
+        DynamicIslandEqualizerStyle.barWidth
+    }
+
+    private func buildBars(colors: [CGColor], mirrored: Bool) {
         self.mirroredBars = mirrored
-        self.bars = (0 ..< AudioSpectrumLevels.bandCount).map { index in
+        self.bars = (0 ..< self.style.bandCount).map { index in
             let bar = CALayer()
             bar.backgroundColor = colors[index % colors.count]
-            bar.cornerRadius = width / 2
+            bar.cornerRadius = self.barWidth / 2
             bar.anchorPoint = CGPoint(x: 0.5, y: mirrored ? 0.5 : 1)
-            bar.bounds.size.width = width
+            bar.bounds.size.width = self.barWidth
             bar.position = CGPoint(x: self.barX(index), y: mirrored ? self.bounds.midY : self.bounds.maxY)
             return bar
         }
@@ -100,7 +99,7 @@ extension DynamicIslandLiveEqualizerRenderer {
     }
 
     private func barX(_ index: Int) -> CGFloat {
-        self.barWidth / 2 + CGFloat(index) * (self.barWidth + self.barSpacing)
+        self.bounds.barMinX(index, of: self.style.bandCount) + self.barWidth / 2
     }
 
     private func buildWave() {
@@ -110,25 +109,22 @@ extension DynamicIslandLiveEqualizerRenderer {
     }
 
     private func buildDots() {
-        let diameter: CGFloat = 1.4
-        let spacing = (self.bounds.width - 7 * diameter) / 6
-        self.dotDiameter = diameter
-        self.dots = (0 ..< AudioSpectrumLevels.bandCount).map { band in
+        self.dots = (0 ..< self.style.bandCount).map { band in
             let dot = CALayer()
             dot.backgroundColor = self.accent
-            dot.cornerRadius = diameter / 2
-            dot.bounds.size = CGSize(width: diameter, height: diameter)
-            dot.position = CGPoint(x: diameter / 2 + CGFloat(band) * (diameter + spacing), y: self.bounds.midY)
+            dot.cornerRadius = self.barWidth / 2
+            dot.bounds.size = CGSize(width: self.barWidth, height: self.barWidth)
+            dot.position = CGPoint(x: self.barX(band), y: self.bounds.midY)
             return dot
         }
         self.layers = self.dots
     }
 
     private func renderDots(_ levels: AudioSpectrumLevels) {
-        let travel = self.bounds.height - self.dotDiameter
+        let travel = self.bounds.height - self.barWidth
         for (band, dot) in self.dots.enumerated() {
             let normalized = (self.clamped(levels[band]) - self.levelFloor) / (1 - self.levelFloor)
-            dot.position.y = self.bounds.maxY - self.dotDiameter / 2 - normalized * travel
+            dot.position.y = self.bounds.maxY - self.barWidth / 2 - normalized * travel
         }
     }
 
@@ -147,7 +143,7 @@ extension DynamicIslandLiveEqualizerRenderer {
         core.cornerRadius = 2.2
         core.position = CGPoint(x: self.bounds.midX, y: self.bounds.midY)
         self.pulseCore = core
-        self.pulseDots = (0 ..< AudioSpectrumLevels.bandCount).map { _ in
+        self.pulseDots = (0 ..< self.style.bandCount).map { _ in
             let dot = CALayer()
             dot.backgroundColor = self.accent
             dot.bounds.size = CGSize(width: 1.2, height: 1.2)
@@ -158,13 +154,13 @@ extension DynamicIslandLiveEqualizerRenderer {
     }
 
     private func renderPulseRing(_ levels: AudioSpectrumLevels) {
-        let values = (0 ..< AudioSpectrumLevels.bandCount).map { self.clamped(levels[$0]) }
+        let values = self.values(levels)
         let average = values.reduce(0, +) / CGFloat(values.count)
         let scale = 0.55 + 0.45 * average
         self.pulseCore?.transform = CATransform3DMakeScale(scale, scale, 1)
         for (band, dot) in self.pulseDots.enumerated() {
             let level = values[band]
-            let angle = -CGFloat.pi / 2 + CGFloat(band) * 2 * .pi / CGFloat(AudioSpectrumLevels.bandCount)
+            let angle = -CGFloat.pi / 2 + CGFloat(band) * 2 * .pi / CGFloat(self.style.bandCount)
             let distance = 2.0 + level * max(0, self.pulseRadius - 2.2)
             dot.position = CGPoint(
                 x: self.bounds.midX + cos(angle) * distance,
@@ -175,19 +171,16 @@ extension DynamicIslandLiveEqualizerRenderer {
     }
 
     private func buildLEDSegments() {
-        let count = CGFloat(AudioSpectrumLevels.bandCount)
-        let columnWidth: CGFloat = 1.4
-        let spacing = (self.bounds.width - count * columnWidth) / (count - 1)
         let cellHeight = (self.bounds.height - 3) / 4
-        self.ledCells = (0 ..< AudioSpectrumLevels.bandCount).flatMap { column in
+        self.ledCells = (0 ..< self.style.bandCount).flatMap { column in
             (0 ..< 4).map { segment in
                 let cell = CALayer()
                 cell.backgroundColor = segment == 3 ? DynamicIslandEqualizerPalette.red : segment == 2 ? DynamicIslandEqualizerPalette.amber : DynamicIslandEqualizerPalette.green
                 cell.cornerRadius = 0.5
                 cell.frame = CGRect(
-                    x: CGFloat(column) * (columnWidth + spacing),
+                    x: self.bounds.barMinX(column, of: self.style.bandCount),
                     y: self.bounds.maxY - CGFloat(segment + 1) * (cellHeight + 1) + 1,
-                    width: columnWidth,
+                    width: self.barWidth,
                     height: cellHeight
                 )
                 return cell
@@ -197,7 +190,7 @@ extension DynamicIslandLiveEqualizerRenderer {
     }
 
     private func renderLEDSegments(_ levels: AudioSpectrumLevels) {
-        for column in 0 ..< AudioSpectrumLevels.bandCount {
+        for column in 0 ..< self.style.bandCount {
             let lit = Int((self.clamped(levels[column]) * 4).rounded())
             for segment in 0 ..< 4 {
                 self.ledCells[column * 4 + segment].opacity = lit > segment ? 1 : 0.18
@@ -217,7 +210,7 @@ extension DynamicIslandLiveEqualizerRenderer {
         let redArc = CGMutablePath()
         redArc.addLines(between: stride(from: 55, through: 30, by: -5).map { self.needlePoint(degrees: $0, distance: radius) })
         self.needleLayer = self.shape(stroke: DynamicIslandEqualizerPalette.cream(), lineWidth: 1.1)
-        self.vuTicks = (0 ..< AudioSpectrumLevels.bandCount).map { band in
+        self.vuTicks = (0 ..< self.style.bandCount).map { band in
             let angle = 150 - CGFloat(band) * 20
             let path = CGMutablePath()
             path.addLines(between: [
@@ -240,7 +233,7 @@ extension DynamicIslandLiveEqualizerRenderer {
     }
 
     private func renderVUNeedle(_ levels: AudioSpectrumLevels) {
-        let values = (0 ..< AudioSpectrumLevels.bandCount).map { self.clamped(levels[$0]) }
+        let values = self.values(levels)
         let average = values.reduce(0, +) / CGFloat(values.count)
         let path = CGMutablePath()
         path.addLines(between: [self.needlePivot, self.needlePoint(degrees: 150 - average * 120, distance: self.needleRadius)])
@@ -258,39 +251,20 @@ extension DynamicIslandLiveEqualizerRenderer {
     }
 
     private func buildTubeGlow() {
-        let width = min(self.bounds.width - 2, 14)
-        let tube = CALayer()
-        tube.frame = CGRect(x: self.bounds.midX - width / 2, y: self.bounds.minY + 0.5, width: width, height: self.bounds.height - 1)
-        tube.cornerRadius = width / 2
-        tube.backgroundColor = DynamicIslandEqualizerPalette.ember()
-        tube.shadowColor = DynamicIslandEqualizerPalette.ember()
-        tube.shadowRadius = 2.5
-        tube.shadowOffset = .zero
-        tube.shadowOpacity = 0.8
-        let filamentWidth: CGFloat = 0.9
-        let spacing = (width - 3.2 - 7 * filamentWidth) / 6
-        let originX = tube.frame.minX + 1.6 + filamentWidth / 2
-        self.tubeLayer = tube
-        self.filaments = (0 ..< AudioSpectrumLevels.bandCount).map { band in
-            let filament = CALayer()
-            filament.backgroundColor = DynamicIslandEqualizerPalette.cream()
-            filament.cornerRadius = filamentWidth / 2
-            filament.anchorPoint = CGPoint(x: 0.5, y: 1)
-            filament.bounds.size.width = filamentWidth
-            filament.position = CGPoint(x: originX + CGFloat(band) * (filamentWidth + spacing), y: tube.frame.maxY - 1.8)
-            return filament
-        }
-        self.layers = [tube] + self.filaments
+        let glow = DynamicIslandTubeGlow(bounds: self.bounds, count: self.style.bandCount)
+        self.tubeLayer = glow.tube
+        self.filaments = glow.filaments
+        self.filamentHeight = glow.filamentHeight
+        self.layers = [glow.tube] + glow.filaments
     }
 
     private func renderTubeGlow(_ levels: AudioSpectrumLevels) {
-        let values = (0 ..< AudioSpectrumLevels.bandCount).map { self.clamped(levels[$0]) }
+        let values = self.values(levels)
         let peak = values.max() ?? 0
         self.tubeLayer?.opacity = Float(0.25 + 0.55 * peak)
-        let innerHeight = max(1, self.bounds.height - 5.3)
         for (band, filament) in self.filaments.enumerated() {
             let level = values[band]
-            filament.bounds.size.height = max(0.8, innerHeight * level)
+            filament.bounds.size.height = self.filamentHeight * level
             filament.opacity = Float(0.35 + 0.65 * level)
         }
     }
@@ -318,7 +292,7 @@ extension DynamicIslandLiveEqualizerRenderer {
         let steps = 36
         for step in 0 ... steps {
             let fraction = CGFloat(step) / CGFloat(steps)
-            let band = min(AudioSpectrumLevels.bandCount - 1, Int(fraction * CGFloat(AudioSpectrumLevels.bandCount)))
+            let band = min(self.style.bandCount - 1, Int(fraction * CGFloat(self.style.bandCount)))
             let level = self.clamped(levels[band])
             let amplitude = self.bounds.height * 0.42 * level
             let value = sin(fraction * 2 * .pi * cycles) * 0.65 + sin(fraction * 2 * .pi * secondaryCycles) * 0.35
@@ -342,6 +316,10 @@ extension DynamicIslandLiveEqualizerRenderer {
         layer.lineCap = .round
         layer.lineJoin = .round
         return layer
+    }
+
+    private func values(_ levels: AudioSpectrumLevels) -> [CGFloat] {
+        (0 ..< self.style.bandCount).map { self.clamped(levels[$0]) }
     }
 
     private func clamped(_ value: Float) -> CGFloat {

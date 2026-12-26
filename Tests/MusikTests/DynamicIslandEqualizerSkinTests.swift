@@ -19,7 +19,7 @@ struct DynamicIslandEqualizerSkinTests {
 
     @Test("Each band's keyframes stay within the drawable range and loop back to where they started")
     func keyframesLoop() {
-        for band in 0 ..< AudioSpectrumLevels.bandCount {
+        for band in 0 ..< DynamicIslandEqualizerStyle.barCounts.upperBound {
             let frames = DynamicIslandEqualizerLevels.keyframes(band: band)
             #expect(frames.count == DynamicIslandEqualizerLevels.frameCount + 1)
             #expect(frames.first == frames.last)
@@ -31,19 +31,30 @@ struct DynamicIslandEqualizerSkinTests {
     func keyframesMove() {
         let band = DynamicIslandEqualizerLevels.keyframes(band: 0)
         #expect(Set(band).count > 4)
-        #expect(band != DynamicIslandEqualizerLevels.keyframes(band: 1))
+        let bands = (0 ..< DynamicIslandEqualizerStyle.barCounts.upperBound).map { DynamicIslandEqualizerLevels.keyframes(band: $0) }
+        #expect(Set(bands).count == bands.count)
     }
 
-    @Test("Fallback animations use seven bands for every band-based skin")
-    func fallbackBands() {
+    @Test("The Spectrum style spreads its rainbow once across any number of bars", arguments: [10, 30])
+    func spectrumColors(count: Int) {
+        let colors = DynamicIslandEqualizerPalette.spectrum(count: count)
+        #expect(colors.count == count)
+        #expect(colors.first == DynamicIslandEqualizerPalette.red)
+        #expect(colors.last == DynamicIslandEqualizerPalette.violet)
+        #expect(Set(colors).count == count)
+    }
+
+    @Test("Fallback animations use the chosen bar count for every style made of bars", arguments: [10, 30])
+    func fallbackBands(count: Int) {
         let builder = DynamicIslandEqualizerLayers(
-            bounds: CGRect(x: 0, y: 0, width: 16, height: 12),
+            bounds: CGRect(x: 0, y: 0, width: DynamicIslandEqualizerStyle(barCount: count).width, height: 12),
             accent: CGColor(red: 1, green: 0.2, blue: 0.4, alpha: 1),
             animated: false
         )
         for skin in [DynamicIslandEqualizerSkin.classicBars, .spectrum, .mirror, .dots] {
-            #expect(builder.make(skin).count == AudioSpectrumLevels.bandCount)
+            #expect(builder.make(DynamicIslandEqualizerStyle(skin: skin, barCount: count)).count == count)
         }
-        #expect(builder.make(.ledSegments).count == AudioSpectrumLevels.bandCount * 4)
+        #expect(builder.make(DynamicIslandEqualizerStyle(skin: .ledSegments, barCount: count)).count == count * 4)
+        #expect(builder.make(DynamicIslandEqualizerStyle(skin: .tubeGlow, barCount: count)).count == count + 1)
     }
 }

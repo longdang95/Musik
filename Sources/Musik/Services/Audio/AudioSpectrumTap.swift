@@ -3,7 +3,7 @@ import Foundation
 import os
 
 struct AudioSpectrumState: Equatable, Sendable {
-    var levels = AudioSpectrumLevels.silent
+    var levels: AudioSpectrumLevels
     var hasObservedAudio = false
     var publishCount: UInt64 = 0
 }
@@ -17,11 +17,12 @@ protocol AudioSpectrumCapturing: AnyObject {
 final class AudioSpectrumTap: AudioSpectrumCapturing {
     private final class Renderer {
         let analyzer: AudioSpectrumAnalyzer
-        let state = OSAllocatedUnfairLock(initialState: AudioSpectrumState())
+        let state: OSAllocatedUnfairLock<AudioSpectrumState>
         private var observedAudio = false
 
         init(analyzer: AudioSpectrumAnalyzer) {
             self.analyzer = analyzer
+            self.state = OSAllocatedUnfairLock(initialState: AudioSpectrumState(levels: analyzer.levels))
         }
 
         var snapshot: AudioSpectrumState {
@@ -67,10 +68,17 @@ final class AudioSpectrumTap: AudioSpectrumCapturing {
         let renderer: Renderer
     }
 
+    private let source: ProcessTap.Source
+    private let bandCount: Int
     private var running: Running?
 
+    init(source: ProcessTap.Source, bandCount: Int) {
+        self.source = source
+        self.bandCount = bandCount
+    }
+
     var snapshot: AudioSpectrumState {
-        self.running?.renderer.snapshot ?? AudioSpectrumState()
+        self.running?.renderer.snapshot ?? AudioSpectrumState(levels: .silent(count: self.bandCount))
     }
 
     deinit {
@@ -79,7 +87,7 @@ final class AudioSpectrumTap: AudioSpectrumCapturing {
 
     func start() throws(EqualizerAudioEngine.StartFailure) {
         guard self.running == nil else { return }
-        let tap = try ProcessTap.create(purpose: .visualizer)
+        let tap = try ProcessTap.create(purpose: .visualizer, source: self.source)
         do {
             self.running = try self.startIOProc(tap)
         } catch {
@@ -100,7 +108,7 @@ final class AudioSpectrumTap: AudioSpectrumCapturing {
         guard let rate = ProcessTap.read(tap.aggregateID, kAudioDevicePropertyNominalSampleRate, Float64(0)), rate > 0 else {
             throw .invalidTapFormat
         }
-        let renderer = Renderer(analyzer: AudioSpectrumAnalyzer(sampleRate: Float(rate)))
+        let renderer = Renderer(analyzer: AudioSpectrumAnalyzer(sampleRate: Float(rate), bandCount: self.bandCount))
         var procID: AudioDeviceIOProcID?
         let status = AudioDeviceCreateIOProcIDWithBlock(&procID, tap.aggregateID, nil) { _, input, _, output, _ in
             Self.silence(output)

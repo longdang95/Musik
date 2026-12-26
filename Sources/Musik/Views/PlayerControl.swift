@@ -21,9 +21,10 @@ struct PlayerControl {
 @MainActor
 extension PlayerControl {
     static func playPause(_ player: PlayerService) -> PlayerControl {
-        PlayerControl(
-            symbol: player.isPlaying ? "pause.fill" : "play.fill",
-            label: player.isPlaying ? String(localized: "Pause") : String(localized: "Play")
+        let willPause = player.binding.wantsPlayback
+        return PlayerControl(
+            symbol: willPause ? "pause.fill" : "play.fill",
+            label: willPause ? String(localized: "Pause") : String(localized: "Play")
         ) {
             HapticService.playback()
             Task { await player.playPause() }
@@ -193,12 +194,12 @@ extension PlayerControl {
     static func airPlay(_ player: PlayerService, anchor: AirPlayPickerAnchor) -> PlayerControl {
         PlayerControl(
             symbol: "airplayaudio",
-            label: player.isAirPlayConnected ? String(localized: "AirPlay Connected") : String(localized: "AirPlay"),
-            isActive: player.isAirPlayConnected,
+            label: player.isAirPlaying ? String(localized: "AirPlay Connected") : String(localized: "AirPlay"),
+            isActive: player.isAirPlaying,
             isEnabled: player.currentTrack != nil
         ) {
             HapticService.toggle()
-            player.showAirPlayPicker(at: anchor.screenPoint)
+            player.showAirPlayPicker(from: anchor.view)
         }
     }
 

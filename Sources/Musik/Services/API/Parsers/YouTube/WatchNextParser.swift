@@ -10,6 +10,8 @@ enum WatchNextParser {
         return WatchNextData(
             videoTitle: YouTubeItemParser.text(primary["title"]),
             viewCountText: YouTubeItemParser.text(primary["viewCount"]["videoViewCountRenderer"]["viewCount"]),
+            likeCountText: primary["videoActions"].first("likeButtonViewModel")?.first("defaultButtonViewModel")?["buttonViewModel"]["title"].string,
+            commentCountText: self.commentCount(json["engagementPanels"]),
             publishedText: YouTubeItemParser.text(primary["relativeDateText"]),
             channel: self.channel(secondary["owner"]["videoOwnerRenderer"]),
             related: YouTubeFeedParser.collect(results["secondaryResults"]).page.items,
@@ -20,6 +22,12 @@ enum WatchNextParser {
                 .first { $0["sectionIdentifier"].string == "comment-item-section" }
                 .flatMap { $0.all("continuationCommand").lazy.compactMap { $0["token"].string }.first }
         )
+    }
+
+    private static func commentCount(_ panels: JSON) -> String? {
+        panels.array.lazy.map { $0["engagementPanelSectionListRenderer"] }
+            .first { $0["panelIdentifier"].string == "engagement-panel-comments-section" }
+            .flatMap { YouTubeItemParser.text($0["header"]["engagementPanelTitleHeaderRenderer"]["contextualInfo"]) }
     }
 
     static func chapters(_ json: JSON) -> [YouTubeChapter] {

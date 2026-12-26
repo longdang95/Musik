@@ -15,13 +15,17 @@ struct DynamicIslandView: View {
     @State private var hasOpened = false
 
     var body: some View {
-        let compactWidth = self.layout.compactWidth(fitting: self.captions, font: self.settings.dynamicIslandAppearance.captionFont)
-        let size = self.isExpanded ? self.layout.expandedSize : CGSize(width: compactWidth, height: self.layout.compactSize.height)
+        let appearance = self.settings.dynamicIslandAppearance
+        let compactWidth = self.layout.compactWidth(
+            fitting: self.captions, font: appearance.captionFont, indicatorWidth: appearance.equalizerStyle.width
+        )
+        let openSize = self.layout.openSize(compactWidth: compactWidth)
+        let size = self.isExpanded ? openSize : CGSize(width: compactWidth, height: self.layout.compactSize.height)
         ZStack(alignment: .topLeading) {
             if self.isExpanded {
                 DynamicIslandPlayer(showMainWindow: self.showMainWindow)
                     .padding(.top, self.layout.notchSize.height)
-                    .frame(width: self.layout.expandedSize.width, height: self.layout.expandedSize.height)
+                    .frame(width: openSize.width, height: openSize.height)
                     .transition(self.contentTransition)
             } else {
                 DynamicIslandPill(layout: self.layout, width: compactWidth) { self.setExpanded(true) }
@@ -31,7 +35,7 @@ struct DynamicIslandView: View {
             self.artwork
         }
         .frame(width: size.width, height: size.height)
-        .background(self.settings.dynamicIslandAppearance.background.color)
+        .background(appearance.background.color)
         .clipShape(self.shape)
         .overlay { self.shape.strokeBorder(.white.opacity(self.layout.hasNotch ? 0 : 0.14), lineWidth: 0.5) }
         .shadow(color: .black.opacity(self.isExpanded ? 0.4 : 0), radius: 12, y: 5)
@@ -173,7 +177,8 @@ private struct DynamicIslandPill: View {
     @State private var settings = SettingsManager.shared
 
     var body: some View {
-        let captionWidth = self.width - 2 * DynamicIslandLayout.captionInset
+        let style = self.settings.dynamicIslandAppearance.equalizerStyle
+        let captionWidth = self.width - DynamicIslandLayout.captionInset - DynamicIslandLayout.trailingInset(indicatorWidth: style.width)
         Button(action: self.expand) {
             ZStack(alignment: .leading) {
                 if !self.layout.hasNotch {
@@ -183,8 +188,8 @@ private struct DynamicIslandPill: View {
                         .padding(.leading, DynamicIslandLayout.captionInset)
                 }
                 DynamicIslandEqualizer(
-                    skin: self.settings.dynamicIslandAppearance.equalizerSkin,
-                    isPlaying: self.playerService.isPlaying,
+                    style: style,
+                    isPlaying: self.playerService.isPlayingOrBuffering,
                     size: DynamicIslandLayout.indicatorSize
                 )
                 .padding(.trailing, DynamicIslandLayout.indicatorInset)
@@ -249,8 +254,10 @@ private struct DynamicIslandPlayer: View {
 
     let showMainWindow: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AuthService.self) private var authService
     @Environment(PlayerService.self) private var playerService
+    @Environment(SongCountsService.self) private var songCountsService
     @State private var settings = SettingsManager.shared
 
     var body: some View {
@@ -272,21 +279,41 @@ private struct DynamicIslandPlayer: View {
         .padding([.top, .horizontal], Self.inset)
         .frame(maxHeight: .infinity, alignment: .top)
         .environment(\.playerControlStyle, .flat)
+        .task(id: self.playerService.currentTrack?.videoId) {
+            if let videoId = self.playerService.currentTrack?.videoId {
+                await self.songCountsService.load(videoId)
+            }
+        }
     }
 
     private var track: some View {
         let track = self.playerService.currentTrack
         let artist = track?.artistsDisplay ?? ""
         let appearance = self.settings.dynamicIslandAppearance
+        let counts = self.songCountsService.counts(for: track?.videoId)
         return Button(action: self.showMainWindow) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(track?.title ?? String(localized: "Not Playing"))
                     .font(appearance.font(size: 14, weight: .semibold))
                     .foregroundStyle(appearance.textColor.color.opacity(0.96))
-                Text(artist.isEmpty ? String(localized: "Musik") : artist)
-                    .font(appearance.font(size: 12))
-                    .foregroundStyle(appearance.textColor.color.opacity(0.62))
+                HStack(spacing: 6) {
+                    Text(artist.isEmpty ? String(localized: "Musik") : artist)
+                    if let bitrate = self.playerService.bitrateLabel {
+                        Text(verbatim: "·")
+                        Text(verbatim: bitrate)
+                            .monospacedDigit()
+                            .fixedSize()
+                    }
+                }
+                .font(appearance.font(size: 12))
+                .foregroundStyle(appearance.textColor.color.opacity(0.62))
+                if let counts {
+                    DynamicIslandCounts(counts: counts)
+                        .font(appearance.font(size: 10.5))
+                        .foregroundStyle(appearance.textColor.color.opacity(0.62))
+                }
             }
+            .animation(self.reduceMotion ? nil : AppAnimation.smooth, value: counts)
             .lineLimit(1)
             .padding(.leading, DynamicIslandArtwork.side + 12)
             .frame(maxWidth: .infinity, minHeight: DynamicIslandArtwork.side, alignment: .leading)

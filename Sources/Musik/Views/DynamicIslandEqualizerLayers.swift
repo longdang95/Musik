@@ -11,17 +11,18 @@ struct DynamicIslandEqualizerLayers {
     let accent: CGColor
     let animated: Bool
 
-    func make(_ skin: DynamicIslandEqualizerSkin) -> [CALayer] {
-        switch skin {
-        case .classicBars: self.bars(count: AudioSpectrumLevels.bandCount, width: 1.4, colors: [self.accent], mirrored: false)
-        case .spectrum: self.bars(count: AudioSpectrumLevels.bandCount, width: 1.4, colors: DynamicIslandEqualizerPalette.spectrum, mirrored: false)
-        case .mirror: self.bars(count: AudioSpectrumLevels.bandCount, width: 1.4, colors: [self.accent], mirrored: true)
+    func make(_ style: DynamicIslandEqualizerStyle) -> [CALayer] {
+        let count = style.bandCount
+        return switch style.skin {
+        case .classicBars: self.bars(count: count, colors: [self.accent], mirrored: false)
+        case .spectrum: self.bars(count: count, colors: DynamicIslandEqualizerPalette.spectrum(count: count), mirrored: false)
+        case .mirror: self.bars(count: count, colors: [self.accent], mirrored: true)
         case .wave: [self.wave()]
-        case .dots: self.dots()
+        case .dots: self.dots(count: count)
         case .pulseRing: self.pulseRing()
-        case .ledSegments: self.ledSegments()
+        case .ledSegments: self.ledSegments(count: count)
         case .vuNeedle: self.vuNeedle()
-        case .tubeGlow: self.tubeGlow()
+        case .tubeGlow: self.tubeGlow(count: count)
         case .oscilloscope: self.oscilloscope()
         }
     }
@@ -73,15 +74,15 @@ struct DynamicIslandEqualizerLayers {
         2 * .pi * cycles * CGFloat(frame) / CGFloat(DynamicIslandEqualizerLevels.frameCount)
     }
 
-    private func bars(count: Int, width: CGFloat, colors: [CGColor], mirrored: Bool) -> [CALayer] {
-        let spacing = (self.bounds.width - CGFloat(count) * width) / CGFloat(count - 1)
+    private func bars(count: Int, colors: [CGColor], mirrored: Bool) -> [CALayer] {
+        let width = DynamicIslandEqualizerStyle.barWidth
         return (0 ..< count).map { band in
             let bar = CALayer()
             bar.backgroundColor = colors[band % colors.count]
             bar.cornerRadius = width / 2
             bar.anchorPoint = CGPoint(x: 0.5, y: mirrored ? 0.5 : 1)
             bar.bounds.size.width = width
-            bar.position = CGPoint(x: CGFloat(band) * (width + spacing) + width / 2, y: mirrored ? self.bounds.midY : self.bounds.maxY)
+            bar.position = CGPoint(x: self.bounds.barMinX(band, of: count) + width / 2, y: mirrored ? self.bounds.midY : self.bounds.maxY)
             self.run(bar, "bounds.size.height", self.levels(band).map { self.bounds.height * $0 })
             return bar
         }
@@ -99,17 +100,15 @@ struct DynamicIslandEqualizerLayers {
         return layer
     }
 
-    private func dots() -> [CALayer] {
-        let diameter: CGFloat = 1.4
-        let count = CGFloat(AudioSpectrumLevels.bandCount)
-        let spacing = (self.bounds.width - count * diameter) / (count - 1)
+    private func dots(count: Int) -> [CALayer] {
+        let diameter = DynamicIslandEqualizerStyle.barWidth
         let travel = self.bounds.height - diameter
-        return (0 ..< AudioSpectrumLevels.bandCount).map { band in
+        return (0 ..< count).map { band in
             let dot = CALayer()
             dot.backgroundColor = self.accent
             dot.cornerRadius = diameter / 2
             dot.bounds.size = CGSize(width: diameter, height: diameter)
-            dot.position.x = CGFloat(band) * (diameter + spacing) + diameter / 2
+            dot.position.x = self.bounds.barMinX(band, of: count) + diameter / 2
             let floor = CGFloat(DynamicIslandEqualizerLevels.floor)
             self.run(dot, "position.y", self.levels(band).map { self.bounds.maxY - diameter / 2 - ($0 - floor) / (1 - floor) * travel })
             return dot

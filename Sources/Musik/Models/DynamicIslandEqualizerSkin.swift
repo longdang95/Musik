@@ -22,6 +22,13 @@ enum DynamicIslandEqualizerSkin: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    var hasBars: Bool {
+        switch self {
+        case .classicBars, .spectrum, .mirror, .dots, .ledSegments, .tubeGlow: true
+        case .wave, .pulseRing, .vuNeedle, .oscilloscope: false
+        }
+    }
+
     var isVintage: Bool {
         switch self {
         case .ledSegments, .vuNeedle, .tubeGlow, .oscilloscope: true

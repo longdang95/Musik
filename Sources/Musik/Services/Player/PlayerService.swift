@@ -11,6 +11,7 @@ final class PlayerService {
 
     static var shared: PlayerService?
 
+    var nativeAudio: NativeMusicPlayback?
     var state: PlaybackState = .idle
     @ObservationIgnored var currentTrackStorage: Song?
     var currentEpisode: ArtistEpisode?
@@ -116,8 +117,7 @@ final class PlayerService {
     }
 
     var queueEntryIDOwningCurrentPlayback: UUID? {
-        guard let id = self.playingEntryID, self.playbackQueue.entry(id: id)?.song.videoId == self.currentTrack?.videoId
-        else { return nil }
+        guard let id = self.playingEntryID, self.playbackQueue.entry(id: id)?.song.videoId == self.currentTrack?.videoId else { return nil }
         return id
     }
 
@@ -134,10 +134,8 @@ final class PlayerService {
     }
 
     var isPendingRestoredLoadDeferred: Bool {
-        if case .deferred = self.binding {
-            return true
-        }
-        return false
+        guard case .deferred = self.binding else { return false }
+        return true
     }
 
     var hasNoLoadedMusicPlayback: Bool {
@@ -145,7 +143,7 @@ final class PlayerService {
     }
 
     var shouldHostPlaybackInMiniPlayer: Bool {
-        self.isMiniPlayerVisible && !self.isMiniPlayerMiniaturized && !self.showVideo
+        self.nativeAudio == nil && self.isMiniPlayerVisible && !self.isMiniPlayerMiniaturized && !self.showVideo
     }
 
     var isApplyingSmartShuffle: Bool {
@@ -176,10 +174,6 @@ final class PlayerService {
         self.transport.setVolume(value)
     }
 
-    func showAirPlayPicker(at screenPoint: CGPoint? = nil) {
-        self.webPlayer.showAirPlayPicker(at: screenPoint)
-    }
-
     func cycleShuffleMode() {
         self.queueEditor.cycleShuffleMode()
     }
@@ -193,9 +187,11 @@ final class PlayerService {
     }
 
     @discardableResult
-    func beginMusicPlaybackIntent() -> MusicPlaybackIntent {
-        self.currentMusicPlaybackIntent = MusicPlaybackIntent()
-        self.musicPlaybackIntentIssuedAt = self.remoteCommandIssuedAt ?? Date().timeIntervalSince1970 * 1000
+    func beginMusicPlaybackIntent(preservingNativeEnd: Bool = false, issuedAt: Double? = nil) -> MusicPlaybackIntent {
+        if !preservingNativeEnd || self.nativeAudio?.pendingEnd != self.currentMusicPlaybackIntent {
+            self.currentMusicPlaybackIntent = MusicPlaybackIntent()
+        }
+        self.musicPlaybackIntentIssuedAt = issuedAt ?? self.remoteCommandIssuedAt ?? Date().timeIntervalSince1970 * 1000
         self.reservationID = nil
         return self.currentMusicPlaybackIntent
     }
@@ -236,7 +232,7 @@ final class PlayerService {
         self.playbackStateObservationSequence += 1
     }
 
-    func updatePlaybackState(isPlaying: Bool, progress: Double, duration: Double, observedVideoId: String?) {
+    func updatePlaybackState(isPlaying: Bool, progress: Double, duration: Double, observedVideoId: String?, isBuffering: Bool = false) {
         guard let observedVideoId, !observedVideoId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         self.recordPlaybackStateObservation(videoId: observedVideoId)
         guard observedVideoId == self.currentTrack?.videoId else { return }
@@ -247,6 +243,7 @@ final class PlayerService {
         }
         self.state = switch (isPlaying, self.state) {
         case (true, _): .playing
+        case (false, _) where isBuffering: .buffering
         case (false, .loading), (false, .ended): self.state
         case (false, _): .paused
         }
@@ -259,9 +256,7 @@ final class PlayerService {
 
     private func loadMockStateIfNeeded() {
         guard UITestConfig.isUITestMode else { return }
-        let track = UITestConfig.environmentValue(for: UITestConfig.mockCurrentTrackKey)
-            .flatMap { $0.data(using: .utf8) }
-            .flatMap { try? JSON(data: $0) }
+        let track = UITestConfig.environmentValue(for: UITestConfig.mockCurrentTrackKey).flatMap { try? JSON(data: Data($0.utf8)) }
         if let track, let id = track["id"].string, let title = track["title"].string, let videoId = track["videoId"].string {
             self.currentTrack = Song(
                 id: id, title: title, artists: [Artist(id: "mock-artist", name: track["artist"].string ?? "Unknown Artist")],
@@ -269,8 +264,9 @@ final class PlayerService {
             )
             self.currentTrackHasVideo = track["hasVideo"].bool ?? false
         }
-        if let isPlaying = UITestConfig.environmentValue(for: UITestConfig.mockIsPlayingKey) {
+        if let isPlaying = UITestConfig.environmentValue(for: UITestConfig.mockIsPlayingKey), let videoId = self.currentTrack?.videoId {
             self.state = isPlaying == "true" ? .playing : .paused
+            self.binding = .loaded(MusicWebLoad(videoId: videoId, startAt: 0, wantsPlayback: self.isPlaying))
         }
         if let hasVideo = UITestConfig.environmentValue(for: UITestConfig.mockHasVideoKey) {
             self.currentTrackHasVideo = hasVideo == "true"
@@ -283,19 +279,27 @@ extension PlayerService: PlayerServiceProtocol {
         await self.transport.play(videoId: videoId)
     }
 
+    func expireQueuedMusicCommands() {
+        self.musicPlaybackIntentIssuedAt = Date().timeIntervalSince1970 * 1000
+    }
+
     func playPause() async {
+        self.expireQueuedMusicCommands()
         await self.transport.playPause()
     }
 
     func pause() async {
+        self.expireQueuedMusicCommands()
         self.transport.pause()
     }
 
     func resume() async {
+        self.expireQueuedMusicCommands()
         self.transport.resume()
     }
 
     func next() async {
+        self.webSync.pendingAirPlayPicker = nil
         await self.transport.next()
     }
 
@@ -328,12 +332,8 @@ extension PlayerService: PlayerServiceProtocol {
     }
 
     func reserveMusicPlaybackIntent() -> MusicPlaybackReservation {
-        let reservation = MusicPlaybackReservation(
-            intent: self.currentMusicPlaybackIntent,
-            queueMutation: self.queueContext,
-            queueEntryID: self.queueEntryIDOwningCurrentPlayback,
-            videoID: self.currentTrack?.videoId
-        )
+        let reservation = MusicPlaybackReservation(intent: self.currentMusicPlaybackIntent, queueMutation: self.queueContext,
+                                                   queueEntryID: self.queueEntryIDOwningCurrentPlayback, videoID: self.currentTrack?.videoId)
         self.reservationID = reservation.id
         return reservation
     }
