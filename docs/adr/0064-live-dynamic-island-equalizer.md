@@ -92,3 +92,9 @@ protected media, so the spectrum has to come from Core Audio, as the equalizer d
   update run for as long as the view is visible. This live path is an audio-driven exception to the
   Core Animation-only rule in [ADR-0040](0040-core-animation-for-repeating-animations.md); the
   fallback remains Core Animation.
+
+## Later changes
+
+- The capture's start, retry and timeout logic moved from the view to `AudioSpectrumMonitor`, and
+  orphan cleanup now spares devices in use, so the Winamp visualizer can run alongside the island
+  ([ADR-0068](0068-winamp-visualizer.md)).

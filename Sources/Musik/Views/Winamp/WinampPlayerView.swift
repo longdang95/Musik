@@ -15,6 +15,7 @@ struct WinampPlayerView: View {
         let player = self.winamp.player
         ZStack(alignment: .topLeading) {
             WinampImage(image: self.skin.draw(self.winamp.sprites, size: WinampSkin.playerSize))
+            self.visualizer
             WinampTitleView(winamp: self.winamp, skin: self.skin, scale: self.layout.scale)
             ForEach(self.winamp.controls, content: self.accessibilityElement)
             self.airPlayAnchor
@@ -37,6 +38,17 @@ struct WinampPlayerView: View {
             .frame(width: button.width * scale, height: button.height * scale)
             .offset(x: button.minX * scale, y: button.minY * scale)
             .accessibilityHidden(true)
+    }
+
+    private var visualizer: some View {
+        let frame = WinampVisualizer.frame
+        let scale = self.layout.scale
+        return WinampVisualizer(
+            colors: self.skin.visualizerColors, mode: self.winamp.visualizerMode, isPlaying: self.winamp.isVisualizerActive
+        )
+        .frame(width: frame.width * scale, height: frame.height * scale)
+        .offset(x: frame.minX * scale, y: frame.minY * scale)
+        .accessibilityHidden(true)
     }
 
     private func accessibilityElement(_ item: WinampControl) -> some View {

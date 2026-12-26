@@ -32,7 +32,10 @@ struct SettingsLoader {
     }
 
     func winampSettings() -> WinampSettings {
-        WinampSettings(layout: WinampLayout(isDoubleSize: self.value(.winampDoubleSize, WinampLayout().isDoubleSize)))
+        WinampSettings(
+            layout: WinampLayout(isDoubleSize: self.value(.winampDoubleSize, WinampLayout().isDoubleSize)),
+            visualizerMode: self.raw(.winampVisualizerMode, WinampSettings().visualizerMode)
+        )
     }
 
     func source() -> AppSource {

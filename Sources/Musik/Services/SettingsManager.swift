@@ -18,7 +18,7 @@ final class SettingsManager {
         case dynamicIslandEqualizerBarCount
         case deepColorMatchEnabled, matchesHomeBackground, animatesBackground, backgroundStyle, progressiveBlurEnabled
         case useLegacyMacOS15UI, transitionStyle, crossfadeSeconds
-        case collapsedSidebarSections, theme
+        case collapsedSidebarSections, theme, winampVisualizerMode
 
         var name: String {
             self == .useLegacyMacOS15UI ? "settings.debug.\(rawValue)" : "settings.\(rawValue)"
@@ -48,6 +48,7 @@ final class SettingsManager {
         didSet {
             guard self.winamp != oldValue else { return }
             self.save(self.winamp.layout.isDoubleSize, .winampDoubleSize)
+            self.save(self.winamp.visualizerMode.rawValue, .winampVisualizerMode)
         }
     }
 

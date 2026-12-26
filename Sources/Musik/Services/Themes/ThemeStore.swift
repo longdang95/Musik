@@ -27,6 +27,11 @@ final class ThemeStore {
         set { self.settings.winamp.layout = newValue }
     }
 
+    var winampVisualizerMode: WinampVisualizerMode {
+        get { self.settings.winamp.visualizerMode }
+        set { self.settings.winamp.visualizerMode = newValue }
+    }
+
     var activeSkin: WinampSkin? {
         self.skin(for: self.selected)
     }

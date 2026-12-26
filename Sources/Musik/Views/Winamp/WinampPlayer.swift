@@ -48,6 +48,7 @@ final class WinampPlayer {
 
     var controls: [WinampControl] {
         [self.menuButton] + self.titleBarControls + self.displayControls + self.transportControls + self.modeControls
+            + [self.visualizerControl]
     }
 
     var sprites: [WinampSprite] {
