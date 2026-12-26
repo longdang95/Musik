@@ -128,7 +128,7 @@ struct PlaybackWindows: ViewModifier {
     }
 
     private func showEqualizer() {
-        self.settings.settingsTab = .equalizer
+        self.model.settingsTab = .equalizer
         NSApplication.shared.activate(ignoringOtherApps: true)
         self.openSettings()
     }

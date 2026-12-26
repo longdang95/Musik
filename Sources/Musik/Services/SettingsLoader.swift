@@ -31,6 +31,15 @@ struct SettingsLoader {
         )
     }
 
+    func smartShuffle() -> SmartShuffle.Config {
+        SmartShuffle.Config(
+            isEnabled: self.value(.smartShuffleEnabled, true),
+            suggestEveryN: self.value(.smartShuffleSuggestEveryN, 3),
+            burst: self.value(.smartShuffleBurst, 1),
+            suggestionsAhead: self.value(.smartShuffleSuggestionsAhead, 20)
+        ).clamped
+    }
+
     func winampSettings() -> WinampSettings {
         WinampSettings(
             layout: WinampLayout(

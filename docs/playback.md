@@ -582,10 +582,10 @@ rather than paginating. Leaving smart mode strips not-yet-played suggestions.
 
 | Setting (`SettingsManager`) | Range / default | Purpose |
 |------------------------------|-----------------|---------|
-| `smartShuffleEnabled` | `Bool`, `true` | Whether the player-bar control can cycle into smart |
-| `smartShuffleSuggestEveryN` | `1...6`, `3` | Insert a suggestion slot every N originals |
-| `smartShuffleBurst` | `1...5`, `1` | Suggestions inserted per slot |
-| `smartShuffleSuggestionsAhead` | `5...100`, `20` | How many suggestions to keep queued ahead |
+| `smartShuffle.isEnabled` | `Bool`, `true` | Whether the player-bar control can cycle into smart |
+| `smartShuffle.suggestEveryN` | `1...6`, `3` | Insert a suggestion slot every N originals |
+| `smartShuffle.burst` | `1...5`, `1` | Suggestions inserted per slot |
+| `smartShuffle.suggestionsAhead` | `5...100`, `20` | How many suggestions to keep queued ahead |
 
 ### Suggestions are ephemeral
 
