@@ -386,6 +386,12 @@ Posts local notifications when the current track changes:
 
 Publishes `isConnected` from an `NWPathMonitor` path update handler.
 
+### ThemeStore
+
+**File**: `Sources/Musik/Services/Themes/ThemeStore.swift`
+
+Owns the themes, the selection and the classic Winamp skins behind them. `selected` resolves `SettingsManager.themeID` and falls back to Default, `activeSkin` is `nil` under Default, and `skin(for:)` reads and keeps a skin. See [ADR-0066](adr/0066-themes-and-winamp-skins.md).
+
 ### SettingsManager
 
 **File**: `Sources/Musik/Services/SettingsManager.swift`

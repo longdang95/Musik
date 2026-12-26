@@ -7,6 +7,7 @@ struct SettingsView: View {
     var body: some View {
         TabView {
             self.tab("General", "gearshape") { GeneralSettingsView(updaterService: self.updaterService) }
+            self.tab("Themes", "paintpalette") { ThemesSettingsView() }
             if self.settings.appExperience.includesMusic {
                 self.tab("Music", "music.note") { MusicSettingsView() }
             }
@@ -22,7 +23,7 @@ struct SettingsView: View {
             }
             self.tab("Extensions", "puzzlepiece.extension") { ExtensionsSettingsView() }
         }
-        .frame(width: 520, height: 520)
+        .frame(width: 600, height: 520)
     }
 
     private func tab(_ title: String.LocalizationValue, _ icon: String, @ViewBuilder content: () -> some View) -> some View {

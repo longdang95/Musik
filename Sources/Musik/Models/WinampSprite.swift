@@ -1,0 +1,56 @@
+import CoreGraphics
+
+struct WinampSprite: Hashable {
+    let sheet: WinampSkin.Sheet
+    let source: CGRect
+    let position: CGPoint
+
+    init(_ sheet: WinampSkin.Sheet, _ source: (x: Int, y: Int), _ size: (width: Int, height: Int), at position: (x: Int, y: Int)) {
+        self.sheet = sheet
+        self.source = CGRect(x: source.x, y: source.y, width: size.width, height: size.height)
+        self.position = CGPoint(x: position.x, y: position.y)
+    }
+}
+
+extension WinampSprite {
+    static let window = WinampSprite(.main, (0, 0), (275, 116), at: (0, 0))
+    static let titleBar = WinampSprite(.titleBar, (27, 0), (275, 14), at: (0, 0))
+    static let clutterBar = WinampSprite(.titleBar, (304, 0), (8, 43), at: (10, 22))
+    static let stopped = WinampSprite(.playState, (18, 0), (9, 9), at: (26, 28))
+    static let mono = WinampSprite(.channels, (29, 12), (27, 12), at: (212, 41))
+    static let stereo = WinampSprite(.channels, (0, 12), (29, 12), at: (239, 41))
+    static let volumeTrack = WinampSprite(.volume, (0, 405), (68, 13), at: (107, 57))
+    static let volumeThumb = WinampSprite(.volume, (15, 422), (14, 11), at: (158, 58))
+    static let balanceTrack = WinampSprite(.balance, (9, 0), (38, 13), at: (177, 57))
+    static let balanceThumb = WinampSprite(.balance, (15, 422), (14, 11), at: (189, 58))
+    static let equalizer = WinampSprite(.shuffleRepeat, (0, 61), (23, 12), at: (219, 58))
+    static let playlist = WinampSprite(.shuffleRepeat, (23, 61), (23, 12), at: (242, 58))
+    static let positionTrack = WinampSprite(.position, (0, 0), (248, 10), at: (16, 72))
+    static let positionThumb = WinampSprite(.position, (248, 0), (29, 10), at: (16, 72))
+    static let previous = WinampSprite(.transport, (0, 0), (23, 18), at: (16, 88))
+    static let play = WinampSprite(.transport, (23, 0), (23, 18), at: (39, 88))
+    static let pause = WinampSprite(.transport, (46, 0), (23, 18), at: (62, 88))
+    static let stop = WinampSprite(.transport, (69, 0), (23, 18), at: (85, 88))
+    static let next = WinampSprite(.transport, (92, 0), (22, 18), at: (108, 88))
+    static let eject = WinampSprite(.transport, (114, 0), (22, 16), at: (136, 89))
+    static let shuffle = WinampSprite(.shuffleRepeat, (28, 0), (47, 15), at: (164, 89))
+    static let `repeat` = WinampSprite(.shuffleRepeat, (0, 0), (28, 15), at: (210, 89))
+
+    static let idlePlayer: [WinampSprite] = [
+        .window, .titleBar, .clutterBar, .stopped, .mono, .stereo,
+        .volumeTrack, .volumeThumb, .balanceTrack, .balanceThumb, .equalizer, .playlist,
+        .positionTrack, .positionThumb, .previous, .play, .pause, .stop, .next, .eject, .shuffle, .repeat,
+    ]
+}
+
+extension WinampSkin {
+    func drawIdlePlayer() -> CGImage? {
+        let context = CGContext.skinCanvas(size: Self.playerSize)
+        for sprite in WinampSprite.idlePlayer {
+            guard let image = self.image(sprite) else { continue }
+            let bottom = Self.playerSize.height - sprite.position.y - CGFloat(image.height)
+            context?.draw(image, in: CGRect(x: sprite.position.x, y: bottom, width: CGFloat(image.width), height: CGFloat(image.height)))
+        }
+        return context?.makeImage()
+    }
+}
