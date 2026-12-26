@@ -158,7 +158,7 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
     }
 
     private func content(for player: PlayerService) -> MiniPlayerContent {
-        self.themes.activeSkin == nil ? .standard(player.miniPlayerPanel) : .winamp(WinampLayout())
+        MiniPlayerContent(player: player, themes: self.themes)
     }
 
     private static func applyStyle(of content: MiniPlayerContent, to window: NSWindow) {

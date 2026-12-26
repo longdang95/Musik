@@ -9,8 +9,8 @@ struct MiniPlayerWindow: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if let skin = self.themes.activeSkin {
-                WinampPlayerView(skin: skin, layout: WinampLayout(), player: self.playerService, actions: self.winampActions)
+            if let skin = self.themes.activeSkin, case let .winamp(layout) = MiniPlayerContent(player: self.playerService, themes: self.themes) {
+                WinampPlayerView(skin: skin, layout: layout, player: self.playerService, actions: self.winampActions)
             } else {
                 StandardMiniPlayer(client: self.client)
             }

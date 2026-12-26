@@ -4,6 +4,11 @@ enum MiniPlayerContent: Equatable {
     case standard(PlayerPresentation.MiniPlayerPanel)
     case winamp(WinampLayout)
 
+    @MainActor
+    init(player: PlayerService, themes: ThemeStore) {
+        self = themes.activeSkin == nil ? .standard(player.miniPlayerPanel) : .winamp(WinampLayout())
+    }
+
     var size: NSSize {
         switch self {
         case .standard(.compact): NSSize(width: 320, height: 184)
