@@ -14,6 +14,10 @@ struct WinampSlider {
         return self.isVertical ? self.thumb.moved(y: distance) : self.thumb.moved(x: distance)
     }
 
+    func position(of point: CGPoint) -> CGFloat {
+        self.isVertical ? point.y : point.x
+    }
+
     func grip(at position: CGFloat) -> CGFloat? {
         let offset = position - self.start - self.travel * self.value
         return (0 ..< self.length).contains(offset) ? offset : nil

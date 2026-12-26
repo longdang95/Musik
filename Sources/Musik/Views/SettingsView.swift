@@ -5,11 +5,12 @@ enum SettingsTab {
 }
 
 struct SettingsView: View {
+    @Bindable var model: MainWindowModel
     @Environment(UpdaterService.self) private var updaterService
     @State private var settings = SettingsManager.shared
 
     var body: some View {
-        TabView(selection: self.$settings.settingsTab) {
+        TabView(selection: self.$model.settingsTab) {
             self.tab(.general, "General", "gearshape") { GeneralSettingsView(updaterService: self.updaterService) }
             self.tab(.themes, "Themes", "paintpalette") { ThemesSettingsView() }
             if self.settings.appExperience.includesMusic {
@@ -30,7 +31,7 @@ struct SettingsView: View {
         .frame(width: 600, height: 520)
     }
 
-    private func tab(_ tab: SettingsTab, _ title: String.LocalizationValue, _ icon: String, @ViewBuilder content: () -> some View) -> some View {
-        content().tabItem { Label(String(localized: title), systemImage: icon) }.tag(tab)
+    private func tab(_ tab: SettingsTab, _ title: String.LocalizationValue, _ icon: String, @ViewBuilder content: () -> some View) -> some TabContent<SettingsTab> {
+        Tab(String(localized: title), systemImage: icon, value: tab, content: content)
     }
 }

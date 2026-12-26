@@ -3,24 +3,24 @@ import Observation
 
 @MainActor
 @Observable
-final class WinampPlaylist {
-    private struct Hold {
-        let id: WinampControl.ID
-        let grip: CGFloat?
-    }
-
+final class WinampPlaylist: WinampPointerModel {
     static let listFrame = CGRect(x: 12, y: 23, width: 243, height: WinampLayout.playlistHeight - 64)
 
-    @ObservationIgnored let player: PlayerService
-    @ObservationIgnored private let themes: ThemeStore
-    @ObservationIgnored private var hold: Hold?
-    private var pressedControl: WinampControl.ID?
+    let hold = WinampHold()
+    @ObservationIgnored private let winamp: WinampPlayer
     private var selection: QueueEntry.ID?
     private var position: CGFloat = 0
 
-    init(player: PlayerService, themes: ThemeStore) {
-        self.player = player
-        self.themes = themes
+    init(_ winamp: WinampPlayer) {
+        self.winamp = winamp
+    }
+
+    var player: PlayerService {
+        self.winamp.player
+    }
+
+    var menu: [WinampMenuItem] {
+        self.winamp.menu
     }
 
     var isEmpty: Bool {
@@ -47,7 +47,7 @@ final class WinampPlaylist {
     }
 
     var sprites: [WinampSprite] {
-        WinampSprite.playlistFrame + self.controls.flatMap { $0.sprites(isPressed: $0.id == self.pressedControl) }
+        WinampSprite.playlistFrame + self.hold.sprites(of: self.controls)
     }
 
     func scroll(by distance: CGFloat) {
@@ -67,41 +67,15 @@ final class WinampPlaylist {
     }
 
     @discardableResult
-    func press(at point: CGPoint, clickCount: Int = 1) -> WinampPlayer.Press {
-        if let control = self.controls.last(where: { $0.frame.contains(point) }) {
-            guard control.control.isEnabled else { return .nothing }
-            let grip = control.slider?.grip(at: point.y)
-            self.hold = Hold(id: control.id, grip: grip)
-            self.pressedControl = control.id
-            if grip == nil {
-                control.slider?.move(to: point.y, grip: nil)
-            }
-            return .control
+    func press(at point: CGPoint, clickCount: Int = 1) -> WinampPress {
+        if let press = self.pressControl(at: point) {
+            return press
         }
         if Self.listFrame.contains(point) {
             self.clickRow(at: point.y, clickCount: clickCount)
             return .control
         }
         return point.y < WinampSprite.playlistTitle.frame.maxY ? .windowDrag : .nothing
-    }
-
-    func drag(to point: CGPoint) {
-        guard let hold, let held = self.controls.first(where: { $0.id == hold.id }) else { return }
-        guard let slider = held.slider else {
-            self.pressedControl = held.frame.contains(point) ? hold.id : nil
-            return
-        }
-        if held.control.isEnabled {
-            slider.move(to: point.y, grip: hold.grip)
-        }
-    }
-
-    func release(at point: CGPoint) {
-        self.drag(to: point)
-        let released = self.pressedControl
-        self.hold = nil
-        self.pressedControl = nil
-        self.controls.first { $0.id == released }?.control.action()
     }
 
     private var maximumOffset: CGFloat {
@@ -132,7 +106,7 @@ final class WinampPlaylist {
 
     private var closeControl: WinampControl {
         let pressed = WinampSprite.playlistClosePressed
-        let control = PlayerControl(symbol: "xmark", label: String(localized: "Hide Queue")) { [themes] in
+        let control = PlayerControl(symbol: "xmark", label: String(localized: "Hide Queue")) { [themes = self.winamp.themes] in
             themes.winampLayout.isPlaylistOpen = false
         }
         return WinampControl(id: AccessibilityID.MiniPlayer.queueCloseButton, frame: pressed.frame, pressedSprite: pressed, control: control)

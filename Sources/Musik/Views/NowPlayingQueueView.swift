@@ -36,7 +36,7 @@ struct NowPlayingQueueView: View {
                         .foregroundStyle(.skin(\.primary, else: .white.opacity(0.85)))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 5)
-                        .background(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: .white.opacity(0.12)), in: .capsule)
+                        .background(.skinSurface(else: .white.opacity(0.12)), in: .capsule)
                         .contentShape(.capsule)
                 }
                 .buttonStyle(.plain)
@@ -237,7 +237,7 @@ struct NowPlayingQueueRow: View {
 
     private var background: AnyShapeStyle {
         if self.position == .current {
-            return AnyShapeStyle(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: .white.opacity(0.14)))
+            return AnyShapeStyle(.skinSurface(else: .white.opacity(0.14)))
         }
         return self.isHovering ? AnyShapeStyle(.skin(\.surface, opacity: 0.4, else: .white.opacity(0.08))) : AnyShapeStyle(.clear)
     }

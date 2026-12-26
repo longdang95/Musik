@@ -1,30 +1,22 @@
 import SwiftUI
 
 struct WinampPlayerView: View {
+    let winamp: WinampPlayer
     let skin: WinampSkin
     let layout: WinampLayout
-    @State private var winamp: WinampPlayer
-
-    init(skin: WinampSkin, layout: WinampLayout, player: PlayerService, actions: WinampPlayer.Actions, themes: ThemeStore) {
-        self.skin = skin
-        self.layout = layout
-        self._winamp = State(initialValue: WinampPlayer(player: player, actions: actions, themes: themes))
-    }
 
     var body: some View {
-        let player = self.winamp.player
         ZStack(alignment: .topLeading) {
-            WinampImage(image: self.skin.draw(self.winamp.sprites, size: WinampSkin.playerSize))
+            WinampPlayerFrame(winamp: self.winamp, skin: self.skin)
             self.visualizer
             WinampTitleView(winamp: self.winamp, skin: self.skin, scale: self.layout.scale)
-            ForEach(self.winamp.controls) { WinampControlElement(item: $0, scale: self.layout.scale) }
+            ForEach(self.winamp.controlsBeforePosition) { WinampControlElement(item: $0, scale: self.layout.scale) }
+            WinampProgressView(winamp: self.winamp, skin: self.skin, scale: self.layout.scale)
+            ForEach(self.winamp.controlsAfterPosition) { WinampControlElement(item: $0, scale: self.layout.scale) }
             self.airPlayAnchor
             WinampPointerArea(winamp: self.winamp, scale: self.layout.scale)
         }
         .frame(width: self.layout.playerSize.width, height: self.layout.playerSize.height)
-        .seekScrubbing(
-            self.$winamp.scrub, progress: player.progress, identity: player.currentTrack?.videoId ?? "", canSeek: SeekScrub.canSeek(player)
-        )
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Mini Player"))
@@ -49,6 +41,15 @@ struct WinampPlayerView: View {
         .frame(width: frame.width * scale, height: frame.height * scale)
         .offset(x: frame.minX * scale, y: frame.minY * scale)
         .accessibilityHidden(true)
+    }
+}
+
+private struct WinampPlayerFrame: View {
+    let winamp: WinampPlayer
+    let skin: WinampSkin
+
+    var body: some View {
+        WinampImage(image: self.skin.draw(self.winamp.frameSprites, in: CGRect(origin: .zero, size: WinampSkin.playerSize)))
     }
 }
 

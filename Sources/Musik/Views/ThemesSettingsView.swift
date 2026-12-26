@@ -27,6 +27,7 @@ struct ThemesSettingsView: View {
         }
         .formStyle(.grouped)
         .localizedNavigationTitle("Themes")
+        .task { await self.store.loadPreviews() }
         .confirmationDialog(self.removalTitle, isPresented: self.isPresent(self.$removal), presenting: self.removal) { theme in
             Button(String(localized: "Remove Skin"), role: .destructive) { self.remove(theme) }
             Button(String(localized: "Cancel"), role: .cancel) { self.removal = nil }
@@ -87,8 +88,9 @@ struct ThemesSettingsView: View {
 
     private func choice(_ theme: Theme) -> some View {
         let isSelected = self.store.selected == theme
-        let detail = theme.credit.map { String(localized: "By \($0)") } ?? self.detail(of: theme)
-        return Button { self.store.selected = theme } label: {
+        let detail = self.detail(of: theme)
+        let select = { _ = Task { await self.store.select(theme) } }
+        return Button(action: select) {
             HStack(spacing: 16) {
                 self.preview(of: theme)
                     .frame(width: WinampSkin.playerSize.width, height: WinampSkin.playerSize.height)
@@ -109,21 +111,30 @@ struct ThemesSettingsView: View {
         .accessibilityLabel(theme.name)
         .accessibilityValue(detail)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { self.store.selected = theme }
+        .accessibilityAction(.default, select)
+        .disabled(!self.store.isUsable(theme))
         .accessibilityIdentifier("theme.\(theme.id)")
     }
 
     private func detail(of theme: Theme) -> String {
-        theme == .standard ? String(localized: "The original Musicc look") : String(localized: "Added by you")
+        if case let .unusable(reason) = self.store.previews[theme.id] {
+            return reason
+        }
+        if let credit = theme.credit {
+            return String(localized: "By \(credit)")
+        }
+        return theme == .standard ? String(localized: "The original Musicc look") : String(localized: "Added by you")
     }
 
     @ViewBuilder private func preview(of theme: Theme) -> some View {
         if theme == .standard {
             DefaultThemePreview()
-        } else if let image = self.store.skin(for: theme)?.preview {
-            Image(decorative: image, scale: 1).interpolation(.none)
         } else {
-            Image(systemName: "photo").foregroundStyle(.tertiary)
+            switch self.store.previews[theme.id] {
+            case nil: ProgressView().controlSize(.small)
+            case let .ready(image?): Image(decorative: image, scale: 1).interpolation(.none)
+            case .ready, .unusable: Image(systemName: "photo").foregroundStyle(.tertiary)
+            }
         }
     }
 }

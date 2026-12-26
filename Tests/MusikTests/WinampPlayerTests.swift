@@ -18,7 +18,7 @@ struct WinampPlayerTests {
     func pauseAndPlay() async {
         let harness = await self.playing("a")
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
 
         self.click(winamp, Self.pause)
         #expect(await eventually { harness.web.calls.contains(.pause) })
@@ -33,7 +33,7 @@ struct WinampPlayerTests {
     func playKeepsPlaying() async {
         let harness = await self.playing("a")
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
 
         self.click(winamp, Self.play)
         #expect(await eventually { harness.web.calls.contains(.play) })
@@ -49,7 +49,7 @@ struct WinampPlayerTests {
     func nextAndPrevious() async {
         let harness = await self.playing("a", "b")
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
 
         self.click(winamp, Self.next)
         #expect(await eventually { harness.player.currentTrack?.videoId == "b" })
@@ -64,7 +64,7 @@ struct WinampPlayerTests {
     func pressedImage() async {
         let harness = await self.playing("a")
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
         let released = CGRect(x: 46, y: 0, width: 23, height: 18)
         let pressed = CGRect(x: 46, y: 18, width: 23, height: 18)
 
@@ -89,7 +89,7 @@ struct WinampPlayerTests {
     func releaseOutside(point: CGPoint) async {
         let harness = await self.playing("a", "b")
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
 
         winamp.press(at: Self.pause)
         winamp.drag(to: point)
@@ -106,7 +106,7 @@ struct WinampPlayerTests {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         var actions: [String] = []
-        let winamp = self.winamp(harness) { actions.append($0) }
+        let winamp = harness.makeWinamp { actions.append($0) }
 
         #expect(winamp.press(at: Self.titleBar) == .windowDrag)
         winamp.release(at: Self.titleBar)
@@ -124,7 +124,7 @@ struct WinampPlayerTests {
     func playState() async {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
         #expect(self.playStateColumn(winamp) == 18)
 
         await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
@@ -145,7 +145,7 @@ struct WinampPlayerTests {
     func idle() async {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
 
         for point in [Self.previous, Self.play, Self.pause, Self.next] {
             self.click(winamp, point)
@@ -160,11 +160,29 @@ struct WinampPlayerTests {
     func labels() {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let labels = self.winamp(harness).controls.map(\.control.label)
+        let labels = harness.makeWinamp().controls.map(\.control.label)
         #expect(labels == [
             "Player Menu", "Minimize", "Close", "Double Size", "Volume", "Equalizer", "Queue", "Playback position",
             "Previous track", "Play", "Pause", "Stop", "Next track", "Search", "Shuffle", "Repeat", "Visualizer",
         ])
+    }
+
+    @Test("VoiceOver says what the Pause button will do")
+    func pauseLabel() async {
+        let harness = PlayerHarness()
+        defer { harness.tearDown() }
+        let winamp = harness.makeWinamp()
+        #expect(self.pauseLabel(winamp) == "Pause")
+
+        await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
+        harness.confirm()
+        #expect(self.pauseLabel(winamp) == "Pause")
+        await harness.player.pause()
+        #expect(self.pauseLabel(winamp) == "Resume")
+    }
+
+    private func pauseLabel(_ winamp: WinampPlayer) -> String? {
+        winamp.controls.first { $0.id == AccessibilityID.MiniPlayer.pauseButton }?.control.label
     }
 
     private func playing(_ ids: String...) async -> PlayerHarness {
@@ -173,16 +191,6 @@ struct WinampPlayerTests {
         harness.confirm()
         harness.web.reset()
         return harness
-    }
-
-    private func winamp(_ harness: PlayerHarness, perform: @escaping (String) -> Void = { _ = $0 }) -> WinampPlayer {
-        let links = WinampPlayer.AppLinks(
-            showSearch: { perform("search") }, showEqualizer: { perform("equalizer") }, showLyrics: { perform("lyrics") }
-        )
-        return WinampPlayer(
-            player: harness.player,
-            actions: .init(minimize: { perform("minimize") }, close: { perform("close") }, app: links)
-        )
     }
 
     private func click(_ winamp: WinampPlayer, _ point: CGPoint) {

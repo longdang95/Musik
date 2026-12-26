@@ -191,7 +191,7 @@ private struct SuggestionChip: View {
                 .font(.caption)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: .quaternary))
+                .background(.skinSurface(else: .quaternary))
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)

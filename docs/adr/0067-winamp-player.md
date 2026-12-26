@@ -25,11 +25,12 @@ clock running throughout. A borderless window can't become key, close or minimiz
 `MiniPlayerHostWindow` restores these.
 
 **Theme changes keep the top left corner**, then move the window just far enough to fit the screen
-that holds most of it. Other size changes keep their top edge and are not moved.
+that holds most of it. Double size and the playlist keep the top edge, and move the window sideways
+only if it would leave the screen. Switching keep on top never moves it.
 
 **A model at skin coordinates.** `WinampPlayer` takes presses, drags and releases in original skin
 pixels and calls `PlayerService`. It reads playback state on demand and stores only which control is
-held and, while the position slider is in use, the same `SeekScrub` value the other players use. Controls are values made of a frame, optional images and a `PlayerControl`, so the Winamp
+held (`WinampHold`) and, while the position slider is in use, the same `SeekScrub` value the other players use. Controls are values made of a frame, optional images and a `PlayerControl`, so the Winamp
 player shares labels and actions with the other players. A button acts on release, and only if the
 pointer is still over it.
 
@@ -41,7 +42,7 @@ thumb without moving it doesn't seek. Balance is drawn centered and has no contr
 isn't used. During an ad or a live stream, Stop only pauses.
 
 **Eject and EQ leave the player.** Eject opens search in the main window. EQ opens Settings on the
-Equalizer tab; `SettingsManager.settingsTab` holds the selected tab and isn't saved. Both, and the
+Equalizer tab; `MainWindowModel.settingsTab` holds the selected tab and isn't saved. Both, and the
 menu's Lyrics, come from `PlaybackWindows` as `WinampPlayer.AppLinks`, because only a view in the
 main scene can open them.
 
@@ -51,7 +52,8 @@ VoiceOver gets one element per control from SwiftUI. Sliders are represented by 
 because an adjustable element kept reporting its first value in a test on macOS 15.5.
 
 **One menu for what the skin has no buttons for.** Like, Dislike, Lyrics, AirPlay and Theme are
-values on the model, shown as a native menu by a right-click or the top-left button. AirPlay opens
+values on the model, shown as a native menu by a right-click on the player or playlist, or by the
+top-left button. AirPlay opens
 the same picker as the other players, anchored to that button. Lyrics open in the main window, which
 switches to the Music Experience first.
 
@@ -60,7 +62,8 @@ window, so both move and scale together. `WinampLayout` holds whether it is open
 edge stays fixed, so near the bottom of the screen the playlist can open partly off it.
 
 **The playlist has its own model and pointer view.** `WinampPlaylist` stores only the scroll position,
-the selected entry and the held control. The rest is read from the queue, so changes made elsewhere
+the selected entry and the held control. It shares pressing, dragging and releasing with the player
+through `WinampPointerModel`, and its menu comes from the player. The rest is read from the queue, so changes made elsewhere
 show at once. Rows, selection and playback use queue entry IDs, because a song can be queued twice. The
 second click of a double-click plays only the entry that the first click selected, because the list can
 move between the two. The list goes to the playing song when it opens, and when the song changes and is
@@ -73,6 +76,10 @@ separate pieces of text, so a right-to-left name can't move the other two.
 **One image, scaled by a whole number.** The sprites are drawn into a 275×116 image, shown at
 twice that size or at its original size with nearest-neighbor scaling. The skin's D button switches
 between them. `WinampLayout` holds the choice and is saved as part of `SettingsManager.winamp`.
+
+**Playback ticks redraw two small regions.** `WinampProgressView` draws the time and the position slider
+over the player's image and is the only view here that reads progress. The rest of the player redraws
+only when a control or the song changes.
 
 **Titles never mix fonts.** `WinampSkin.lettering(_:color:)` picks the skin's font only if it can draw
 every character, and otherwise the system font in the font image's most common color. Curly quotes and
@@ -91,7 +98,9 @@ SwiftUI would misplace the title and the VoiceOver elements in Arabic.
 
 ## Consequences
 
-- Play always plays, and Pause toggles, as in Winamp.
+- Play always plays, and Pause toggles, as in Winamp. While a song is paused, VoiceOver reads the Pause
+  button as Resume.
+- The stereo light is on while a song is loaded, whatever its real channel count, and mono is never lit.
 - Elapsed time fills all four digit cells, with blank digits when nothing is loaded, because some
   skins have "00:00" painted in the background. From 100 minutes a fifth digit appears in the place
   of Winamp's minus sign.

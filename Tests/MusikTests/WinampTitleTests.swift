@@ -8,11 +8,9 @@ import Testing
 struct WinampTitleTests {
     @Test("The title names the artist and song, and follows changes to them")
     func title() async {
-        let noAction: () -> Void = { _ = () }
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let links = WinampPlayer.AppLinks(showSearch: noAction, showEqualizer: noAction, showLyrics: noAction)
-        let winamp = WinampPlayer(player: harness.player, actions: .init(minimize: noAction, close: noAction, app: links))
+        let winamp = harness.makeWinamp()
         #expect(winamp.title.text == "Not Playing")
         #expect(winamp.title.label == "Not Playing")
 
@@ -29,8 +27,8 @@ struct WinampTitleTests {
     @Test("The skin's font is used when it can draw every character", arguments: [
         "Daft Punk - One More Time", "Röyksopp - Ångström", "AC/DC [Live] (1991) #1 & more…", "Don’t Stop – “Now”", "What?! *$5.00*",
     ])
-    func supportedTitles(text: String) throws {
-        for skin in try self.builtInSkins() {
+    func supportedTitles(text: String) async throws {
+        for skin in try await self.builtInSkins() {
             #expect(self.usesSkinFont(skin.lettering(text)))
         }
     }
@@ -38,15 +36,15 @@ struct WinampTitleTests {
     @Test("One character the skin's font lacks puts the whole title in the system font", arguments: [
         "YOASOBI - アイドル", "아이유 - Blueming", "فيروز - نسم علينا الهوى", "Кино - Группа крови", "Beyoncé - Halo", "Dvořák", "Love ♥", "🎵 Music",
     ])
-    func unsupportedTitles(text: String) throws {
-        for skin in try self.builtInSkins() {
+    func unsupportedTitles(text: String) async throws {
+        for skin in try await self.builtInSkins() {
             #expect(!self.usesSkinFont(skin.lettering(text)))
         }
     }
 
     @Test("A skin whose font image is cut short or has empty letters uses the system font for them")
-    func incompleteFontImages() throws {
-        let skins = try self.builtInSkins()
+    func incompleteFontImages() async throws {
+        let skins = try await self.builtInSkins()
         let classic = try #require(skins.last)
         let empty = try self.skin(textImage: SkinFixture.bitmap(width: 155, height: 74, color: SkinColor(0x204281)), fallback: classic)
         #expect(!self.usesSkinFont(empty.lettering("Halo")))
@@ -55,11 +53,16 @@ struct WinampTitleTests {
         #expect(!self.usesSkinFont(short.lettering("Halo")))
     }
 
-    private func builtInSkins() throws -> [WinampSkin] {
+    private func builtInSkins() async throws -> [WinampSkin] {
         let isolated = try IsolatedSettings()
         defer { isolated.tearDown() }
         let store = ThemeStore(settings: isolated.make())
-        let skins = store.themes.compactMap(store.skin)
+        var skins: [WinampSkin] = []
+        for theme in store.themes {
+            if let skin = await store.skin(for: theme) {
+                skins.append(skin)
+            }
+        }
         try #require(skins.count == 3)
         return skins
     }

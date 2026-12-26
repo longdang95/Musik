@@ -161,16 +161,12 @@ struct WinampPlaylistTests {
     }
 
     @Test("PL opens and closes the playlist, and so does the playlist's own close button")
-    func openAndClose() throws {
-        let isolated = try IsolatedSettings()
-        defer { isolated.tearDown() }
+    func openAndClose() {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let themes = ThemeStore(settings: isolated.make())
-        var otherActions = 0
-        let other = { otherActions += 1 }
-        let links = WinampPlayer.AppLinks(showSearch: other, showEqualizer: other, showLyrics: other)
-        let winamp = WinampPlayer(player: harness.player, actions: .init(minimize: other, close: other, app: links), themes: themes)
+        let themes = harness.makeThemes()
+        var otherActions: [String] = []
+        let winamp = harness.makeWinamp(themes: themes) { otherActions.append($0) }
         let lit = CGRect(x: 23, y: 73, width: 23, height: 12)
         #expect(!winamp.sprites.contains { $0.source == lit })
 
@@ -179,7 +175,7 @@ struct WinampPlaylistTests {
         #expect(themes.winampLayout.isPlaylistOpen)
         #expect(winamp.sprites.contains { $0.source == lit })
 
-        let playlist = WinampPlaylist(player: harness.player, themes: themes)
+        let playlist = WinampPlaylist(winamp)
         #expect(playlist.press(at: Self.titleBar) == .windowDrag)
         playlist.release(at: Self.titleBar)
         playlist.press(at: Self.close)
@@ -188,7 +184,7 @@ struct WinampPlaylistTests {
         playlist.press(at: Self.close)
         playlist.release(at: Self.close)
         #expect(!themes.winampLayout.isPlaylistOpen)
-        #expect(otherActions == 0)
+        #expect(otherActions.isEmpty)
     }
 
     @Test("VoiceOver can read the controls and scroll by pages")
@@ -213,7 +209,7 @@ struct WinampPlaylistTests {
     }
 
     private func playlist(_ harness: PlayerHarness) -> WinampPlaylist {
-        WinampPlaylist(player: harness.player, themes: .shared)
+        WinampPlaylist(harness.makeWinamp())
     }
 
     private func click(_ playlist: WinampPlaylist, row: Int, clickCount: Int = 1) {

@@ -5,10 +5,10 @@ struct WinampPlaylistView: View {
     let layout: WinampLayout
     @State private var playlist: WinampPlaylist
 
-    init(skin: WinampSkin, layout: WinampLayout, player: PlayerService, themes: ThemeStore) {
+    init(winamp: WinampPlayer, skin: WinampSkin, layout: WinampLayout) {
         self.skin = skin
         self.layout = layout
-        self._playlist = State(initialValue: WinampPlaylist(player: player, themes: themes))
+        self._playlist = State(initialValue: WinampPlaylist(winamp))
     }
 
     var body: some View {
@@ -35,7 +35,7 @@ private struct WinampPlaylistFrame: View {
 
     var body: some View {
         let size = CGSize(width: WinampSkin.playerSize.width, height: WinampLayout.playlistHeight)
-        WinampImage(image: self.skin.draw(self.playlist.sprites, size: size))
+        WinampImage(image: self.skin.draw(self.playlist.sprites, in: CGRect(origin: .zero, size: size)))
     }
 }
 

@@ -18,7 +18,8 @@ struct SkinLibrary {
     func themes() -> [Theme] {
         let titles = self.titles()
         let files = (try? FileManager.default.contentsOfDirectory(at: self.directory, includingPropertiesForKeys: nil)) ?? []
-        return files.map { $0.deletingPathExtension().lastPathComponent }
+        return files.filter { $0.pathExtension == "wsz" }
+            .map { $0.deletingPathExtension().lastPathComponent }
             .filter { $0.hasPrefix(Theme.addedPrefix) }
             .map { self.theme(id: $0, title: titles[$0] ?? $0) }
             .sorted { ($0.name, $0.id) < ($1.name, $1.id) }

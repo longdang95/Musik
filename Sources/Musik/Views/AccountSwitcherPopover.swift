@@ -124,7 +124,7 @@ struct AccountSwitcherPopover: View {
     private var guestRowBackground: some View {
         if self.authService.isGuestModeEnabled {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: Color.accentColor.opacity(self.isGuestModeHovering ? 0.12 : 0.08)))
+                .fill(.skinSurface(else: Color.accentColor.opacity(self.isGuestModeHovering ? 0.12 : 0.08)))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(.skin(\.accent, opacity: 0.4, else: Color.accentColor.opacity(0.18)), lineWidth: 0.5)

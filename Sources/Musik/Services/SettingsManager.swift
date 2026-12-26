@@ -25,10 +25,6 @@ final class SettingsManager {
         }
     }
 
-    static let smartShuffleSuggestEveryNRange = 1 ... 6
-    static let smartShuffleBurstRange = 1 ... 5
-    static let smartShuffleSuggestionsAheadRange = 5 ... 100
-
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let applyLocalization: (String?) -> Void
 
@@ -52,8 +48,6 @@ final class SettingsManager {
             self.save(self.winamp.visualizerMode.rawValue, .winampVisualizerMode)
         }
     }
-
-    var settingsTab = SettingsTab.general
 
     var appExperience: AppExperience {
         didSet {
@@ -94,16 +88,17 @@ final class SettingsManager {
         }
     }
 
-    var smartShuffleSuggestEveryN: Int {
-        didSet { self.saveClamped(\.smartShuffleSuggestEveryN, Self.smartShuffleSuggestEveryNRange, .smartShuffleSuggestEveryN) }
-    }
-
-    var smartShuffleBurst: Int {
-        didSet { self.saveClamped(\.smartShuffleBurst, Self.smartShuffleBurstRange, .smartShuffleBurst) }
-    }
-
-    var smartShuffleSuggestionsAhead: Int {
-        didSet { self.saveClamped(\.smartShuffleSuggestionsAhead, Self.smartShuffleSuggestionsAheadRange, .smartShuffleSuggestionsAhead) }
+    var smartShuffle: SmartShuffle.Config {
+        didSet {
+            guard self.smartShuffle == self.smartShuffle.clamped else {
+                self.smartShuffle = self.smartShuffle.clamped
+                return
+            }
+            self.save(self.smartShuffle.isEnabled, .smartShuffleEnabled)
+            self.save(self.smartShuffle.suggestEveryN, .smartShuffleSuggestEveryN)
+            self.save(self.smartShuffle.burst, .smartShuffleBurst)
+            self.save(self.smartShuffle.suggestionsAhead, .smartShuffleSuggestionsAhead)
+        }
     }
 
     var hiddenPlayerBarControls: Set<PlayerBarControl> {
@@ -186,10 +181,6 @@ final class SettingsManager {
         didSet { self.save(self.showDynamicIsland, .showDynamicIsland) }
     }
 
-    var smartShuffleEnabled: Bool {
-        didSet { self.save(self.smartShuffleEnabled, .smartShuffleEnabled) }
-    }
-
     var popOutVideoOnNavigateAway: Bool {
         didSet { self.save(self.popOutVideoOnNavigateAway, .popOutVideoOnNavigateAway) }
     }
@@ -268,10 +259,7 @@ final class SettingsManager {
         self.keepMiniPlayerOnTop = load.value(.keepMiniPlayerOnTop, false)
         self.keepYouTubeVideoOnTop = load.value(.keepYouTubeVideoOnTop, false)
         self.showDynamicIsland = load.value(.showDynamicIsland, true)
-        self.smartShuffleEnabled = load.value(.smartShuffleEnabled, true)
-        self.smartShuffleSuggestEveryN = load.clamped(.smartShuffleSuggestEveryN, 3, Self.smartShuffleSuggestEveryNRange)
-        self.smartShuffleBurst = load.clamped(.smartShuffleBurst, 1, Self.smartShuffleBurstRange)
-        self.smartShuffleSuggestionsAhead = load.clamped(.smartShuffleSuggestionsAhead, 20, Self.smartShuffleSuggestionsAheadRange)
+        self.smartShuffle = load.smartShuffle()
         self.popOutVideoOnNavigateAway = load.value(.popOutVideoOnNavigateAway, true)
         self.autoAdvanceShorts = load.value(.autoAdvanceShorts, true)
         self.showYouTubeControlsOnVideo = load.value(.showYouTubeControlsOnVideo, false)
@@ -285,6 +273,15 @@ final class SettingsManager {
         self.matchesHomeBackground = load.value(.matchesHomeBackground, false)
         self.progressiveBlurEnabled = load.value(.progressiveBlurEnabled, false)
         self.useLegacyMacOS15UI = load.debugFlag(.useLegacyMacOS15UI)
+    }
+
+    var lastFMEnabled: Bool {
+        get { self.isServiceEnabled("Last.fm") }
+        set { self.setServiceEnabled("Last.fm", newValue) }
+    }
+
+    var launchNavigationItem: NavigationItem {
+        self.defaultLaunchPage.navigationItem
     }
 
     func isServiceEnabled(_ serviceName: String) -> Bool {
@@ -305,16 +302,5 @@ final class SettingsManager {
             self[keyPath: keyPath] = clamped
         }
         self.save(clamped, key)
-    }
-}
-
-extension SettingsManager {
-    var lastFMEnabled: Bool {
-        get { self.isServiceEnabled("Last.fm") }
-        set { self.setServiceEnabled("Last.fm", newValue) }
-    }
-
-    var launchNavigationItem: NavigationItem {
-        self.defaultLaunchPage.navigationItem
     }
 }

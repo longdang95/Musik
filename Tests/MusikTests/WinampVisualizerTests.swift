@@ -278,7 +278,7 @@ struct WinampVisualizerControlTests {
     func followsPlayback() async {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let winamp = WinampPlayer(player: harness.player, actions: Self.windowActions)
+        let winamp = WinampPlayer(player: harness.player, actions: Self.windowActions, themes: harness.makeThemes())
         #expect(!winamp.isVisualizerActive)
         await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
         harness.confirm()

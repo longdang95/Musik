@@ -2,7 +2,7 @@ import CoreGraphics
 
 extension WinampPlayer {
     var displayControls: [WinampControl] {
-        [self.doubleSizeControl, self.volumeControl, self.equalizerControl, self.playlistControl, self.positionControl]
+        [self.doubleSizeControl, self.volumeControl, self.equalizerControl, self.playlistControl]
     }
 
     var modeControls: [WinampControl] {
@@ -67,7 +67,7 @@ extension WinampPlayer {
         )
     }
 
-    var timeSprites: [WinampSprite] {
+    var digitSprites: [WinampSprite] {
         guard self.player.currentTrack != nil else {
             return Self.digitColumns.map { .digit(nil, x: $0) }
         }

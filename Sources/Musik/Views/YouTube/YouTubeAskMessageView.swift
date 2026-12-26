@@ -12,7 +12,7 @@ struct YouTubeAskMessageView: View {
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
-                .background(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: Color.accentColor.opacity(0.12)), in: .rect(cornerRadius: 10))
+                .background(.skinSurface(else: Color.accentColor.opacity(0.12)), in: .rect(cornerRadius: 10))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .accessibilityLabel(
                     String(

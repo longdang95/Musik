@@ -57,7 +57,7 @@ struct ThemeWindowColorTests {
     }
 
     @Test("A skin pauses the appearance settings without changing them, and Default restores them", arguments: AppAppearance.allCases)
-    func restoresSettings(appearance: AppAppearance) throws {
+    func restoresSettings(appearance: AppAppearance) async throws {
         let isolated = try IsolatedSettings()
         defer { isolated.tearDown() }
         isolated.set(appearance.rawValue, .appearance)
@@ -67,7 +67,7 @@ struct ThemeWindowColorTests {
         let settings = isolated.make()
         let store = ThemeStore(settings: settings)
 
-        store.selected = try #require(store.themes.first { $0.id == Theme.winampClassicID })
+        try await store.select(#require(store.themes.first { $0.id == Theme.winampClassicID }))
         #expect(store.controllingTheme?.name == "Winamp Classic")
         #expect(store.colorsWindow)
         #expect(!store.matchesArtwork)
@@ -78,18 +78,18 @@ struct ThemeWindowColorTests {
             #expect(current.backgroundStyle == .live)
         }
 
-        store.selected = .standard
+        await store.select(.standard)
         #expect(store.matchesArtwork)
         #expect(store.windowTheme == nil)
         #expect(store.windowScheme == nil)
     }
 
     @Test("Winamp Classic colors the window from its playlist and takes a spectrum color as accent")
-    func winampClassic() throws {
+    func winampClassic() async throws {
         let isolated = try IsolatedSettings()
         defer { isolated.tearDown() }
         let store = ThemeStore(settings: isolated.make())
-        store.selected = try #require(store.themes.first { $0.id == Theme.winampClassicID })
+        try await store.select(#require(store.themes.first { $0.id == Theme.winampClassicID }))
         let theme = try #require(store.windowTheme)
 
         #expect(store.windowScheme == .dark)
@@ -101,8 +101,8 @@ struct ThemeWindowColorTests {
     }
 
     @Test("A colorful current track is the accent, lightened only as far as contrast needs")
-    func currentTrackAccent() throws {
-        try self.withBundledSkin("winamp5-classified") { store in
+    func currentTrackAccent() async throws {
+        try await self.withBundledSkin("winamp5-classified") { store in
             let theme = try #require(store.windowTheme)
             let current = OKLabColor(red: 0xBB / 255, green: 0xD2 / 255, blue: 1)
             #expect(Self.hex(theme.base) == "1C3D7D")
@@ -113,23 +113,23 @@ struct ThemeWindowColorTests {
     }
 
     @Test("Text and accent stay readable in every bundled skin", arguments: Self.bundledIDs)
-    func bundledContrast(id: String) throws {
-        try self.withBundledSkin(id, Self.expectReadable)
+    func bundledContrast(id: String) async throws {
+        try await self.withBundledSkin(id, Self.expectReadable)
     }
 
     @Test("Text and accent stay readable when a skin's own colors are not", arguments: SkinColorsCase.hardToRead)
-    func contrast(skin: SkinColorsCase) throws {
-        try self.withStore(skin, Self.expectReadable)
+    func contrast(skin: SkinColorsCase) async throws {
+        try await self.withStore(skin, Self.expectReadable)
     }
 
     @Test("The brightness of the skin's background picks light or dark, whatever the user's setting", arguments: AppAppearance.allCases)
-    func scheme(appearance: AppAppearance) throws {
+    func scheme(appearance: AppAppearance) async throws {
         for id in Self.bundledIDs {
-            try self.withBundledSkin(id, appearance: appearance) { store in
+            try await self.withBundledSkin(id, appearance: appearance) { store in
                 #expect(store.windowScheme == .dark)
             }
         }
-        try self.withStore(SkinColorsCase.hardToRead[0], appearance: appearance) { store in
+        try await self.withStore(SkinColorsCase.hardToRead[0], appearance: appearance) { store in
             let window = try #require(store.windowTheme)
             let player = try #require(store.playerTheme)
             #expect(store.windowScheme == .light)
@@ -154,16 +154,16 @@ struct ThemeWindowColorTests {
         }
     }
 
-    private func withBundledSkin(_ id: String, appearance: AppAppearance = .system, _ body: (ThemeStore) throws -> Void) throws {
+    private func withBundledSkin(_ id: String, appearance: AppAppearance = .system, _ body: (ThemeStore) throws -> Void) async throws {
         let isolated = try IsolatedSettings()
         defer { isolated.tearDown() }
         isolated.set(appearance.rawValue, .appearance)
         let store = ThemeStore(settings: isolated.make())
-        store.selected = try #require(store.themes.first { $0.id == id })
+        try await store.select(#require(store.themes.first { $0.id == id }))
         try body(store)
     }
 
-    private func withStore(_ skin: SkinColorsCase, appearance: AppAppearance = .system, _ body: (ThemeStore) throws -> Void) throws {
+    private func withStore(_ skin: SkinColorsCase, appearance: AppAppearance = .system, _ body: (ThemeStore) throws -> Void) async throws {
         let url = try SkinFixture.write(skin.files)
         defer { try? FileManager.default.removeItem(at: url) }
         let isolated = try IsolatedSettings()
@@ -171,7 +171,7 @@ struct ThemeWindowColorTests {
         isolated.set(appearance.rawValue, .appearance)
         let theme = Theme(id: "test", title: skin.name, credit: nil, skinURL: url)
         let store = ThemeStore(settings: isolated.make(), skins: Theme.builtInSkins + [theme])
-        store.selected = theme
+        await store.select(theme)
         try body(store)
     }
 

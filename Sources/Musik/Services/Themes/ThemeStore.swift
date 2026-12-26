@@ -1,25 +1,38 @@
+import CoreGraphics
 import Foundation
 import Observation
 
 @MainActor
 @Observable
 final class ThemeStore {
+    enum Preview {
+        case ready(CGImage?)
+        case unusable(reason: String)
+    }
+
     static let shared = ThemeStore(settings: .shared, library: .standard)
 
     private(set) var themes: [Theme]
+    private(set) var active: ActiveSkin?
+    private(set) var previews: [Theme.ID: Preview] = [:]
     @ObservationIgnored let settings: SettingsManager
     @ObservationIgnored private let library: SkinLibrary
-    @ObservationIgnored private var skins: [Theme.ID: Result<WinampSkin, any Error>] = [:]
+    @ObservationIgnored private var classicSkin: WinampSkin?
+    @ObservationIgnored private var requestedID: Theme.ID?
 
     init(settings: SettingsManager, skins: [Theme] = Theme.builtInSkins, library: SkinLibrary = .temporary) {
         self.settings = settings
         self.library = library
         self.themes = [.standard] + skins + library.themes()
+        self.activateSavedTheme()
     }
 
     var selected: Theme {
-        get { self.themes.first { $0.id == self.settings.themeID && self.skin(for: $0) != nil } ?? .standard }
-        set { self.settings.themeID = newValue.id }
+        self.active?.theme ?? .standard
+    }
+
+    var activeSkin: WinampSkin? {
+        self.active?.skin
     }
 
     var winampLayout: WinampLayout {
@@ -32,32 +45,46 @@ final class ThemeStore {
         set { self.settings.winamp.visualizerMode = newValue }
     }
 
-    var activeSkin: WinampSkin? {
-        self.skin(for: self.selected)
+    func isUsable(_ theme: Theme) -> Bool {
+        if case .unusable = self.previews[theme.id] { false } else { true }
     }
 
-    func skin(for theme: Theme) -> WinampSkin? {
-        guard let url = theme.skinURL else { return nil }
-        if let known = self.skins[theme.id] {
-            return try? known.get()
+    func select(_ theme: Theme) async {
+        self.requestedID = theme.id
+        let skin = await self.skin(for: theme)
+        guard self.requestedID == theme.id, self.themes.contains(theme), skin != nil || theme == .standard else { return }
+        self.active = skin.map { ActiveSkin(theme: theme, skin: $0) }
+        self.settings.themeID = theme.id
+    }
+
+    func skin(for theme: Theme) async -> WinampSkin? {
+        guard theme.skinURL != nil else { return nil }
+        if let active, active.theme == theme {
+            return active.skin
         }
-        let result = Result { try WinampSkin(archive: SkinArchive(contentsOf: url), fallback: self.fallback(for: theme)) }
-        if case let .failure(error) = result {
-            DiagnosticsLogger.app.error("Skin \(theme.id, privacy: .public) can't be used: \(String(describing: error), privacy: .public)")
+        if theme.id == Theme.winampClassicID, let classicSkin {
+            return classicSkin
         }
-        self.skins[theme.id] = result
-        return try? result.get()
+        let fallback = await self.fallback(for: theme)
+        let result = await Task.detached(priority: .userInitiated) { Result { try WinampSkin(theme, fallback: fallback) } }.value
+        return self.themes.contains(theme) ? self.record(result, of: theme) : nil
+    }
+
+    func loadPreviews() async {
+        for theme in self.themes where self.previews[theme.id] == nil && !Task.isCancelled {
+            _ = await self.skin(for: theme)
+        }
     }
 
     @discardableResult
     func add(_ url: URL) async throws -> Theme {
-        let (data, archive) = try await Task.detached {
+        let fallback = await self.fallback(for: nil)
+        let (data, skin) = try await Task.detached(priority: .userInitiated) {
             let data = try SkinArchive.read(url)
-            return try (data, SkinArchive(data: data))
+            return try (data, WinampSkin(archive: SkinArchive(data: data), fallback: fallback))
         }.value
-        let skin = try WinampSkin(archive: archive, fallback: self.fallback(for: nil))
         let theme = try self.library.add(data, title: url.deletingPathExtension().lastPathComponent)
-        self.skins[theme.id] = .success(skin)
+        self.previews[theme.id] = .ready(skin.preview)
         self.reloadAddedThemes()
         return theme
     }
@@ -66,9 +93,10 @@ final class ThemeStore {
         guard theme.isAdded else { return }
         try self.library.remove(theme)
         if self.settings.themeID == theme.id {
-            self.selected = .standard
+            self.active = nil
+            self.settings.themeID = Theme.standard.id
         }
-        self.skins[theme.id] = nil
+        self.previews[theme.id] = nil
         self.reloadAddedThemes()
     }
 
@@ -76,8 +104,43 @@ final class ThemeStore {
         self.themes = self.themes.filter { !$0.isAdded } + self.library.themes()
     }
 
-    private func fallback(for theme: Theme?) -> WinampSkin? {
-        guard theme?.id != Theme.winampClassicID else { return nil }
-        return self.themes.first { $0.id == Theme.winampClassicID }.flatMap(self.skin(for:))
+    private func activateSavedTheme() {
+        guard let theme = self.themes.first(where: { $0.id == self.settings.themeID }), theme.skinURL != nil else { return }
+        if theme.id != Theme.winampClassicID, let classic = self.classicTheme {
+            _ = self.record(Result { try WinampSkin(classic, fallback: nil) }, of: classic)
+        }
+        let skin = self.record(Result { try WinampSkin(theme, fallback: self.classicSkin) }, of: theme)
+        self.active = skin.map { ActiveSkin(theme: theme, skin: $0) }
+    }
+
+    private var classicTheme: Theme? {
+        self.themes.first { $0.id == Theme.winampClassicID }
+    }
+
+    private func fallback(for theme: Theme?) async -> WinampSkin? {
+        guard theme?.id != Theme.winampClassicID, let classic = self.classicTheme else { return nil }
+        return await self.skin(for: classic)
+    }
+
+    private func record(_ result: Result<WinampSkin, any Error>, of theme: Theme) -> WinampSkin? {
+        switch result {
+        case let .success(skin):
+            self.previews[theme.id] = .ready(skin.preview)
+            if theme.id == Theme.winampClassicID {
+                self.classicSkin = skin
+            }
+            return skin
+        case let .failure(error):
+            DiagnosticsLogger.app.error("Skin \(theme.id, privacy: .public) can't be used: \(String(describing: error), privacy: .public)")
+            self.previews[theme.id] = .unusable(reason: error.localizedDescription)
+            return nil
+        }
+    }
+}
+
+private extension WinampSkin {
+    init(_ theme: Theme, fallback: WinampSkin?) throws {
+        guard let url = theme.skinURL else { throw SkinError.unreadableArchive }
+        try self.init(archive: SkinArchive(contentsOf: url), fallback: fallback)
     }
 }

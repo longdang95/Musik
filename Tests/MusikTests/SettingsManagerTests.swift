@@ -234,10 +234,10 @@ struct SettingsManagerTests {
         defer { isolated.tearDown() }
         isolated.set(99, .smartShuffleSuggestEveryN)
         let manager = isolated.make()
-        #expect(manager.smartShuffleSuggestEveryN == 6)
+        #expect(manager.smartShuffle.suggestEveryN == 6)
 
-        manager.smartShuffleSuggestionsAhead = 1
-        #expect(manager.smartShuffleSuggestionsAhead == 5)
+        manager.smartShuffle.suggestionsAhead = 1
+        #expect(manager.smartShuffle.suggestionsAhead == 5)
         #expect(isolated.stored(.smartShuffleSuggestionsAhead) as? Int == 5)
     }
 

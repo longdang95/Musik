@@ -32,7 +32,7 @@ struct MusikApp: App {
         .handlesExternalEvents(matching: ["*"])
 
         Settings {
-            SettingsView()
+            SettingsView(model: self.model)
                 .id(self.settings.contentLanguage)
                 .environment(\.locale, self.settings.contentLanguage.locale)
                 .inject(self.services)

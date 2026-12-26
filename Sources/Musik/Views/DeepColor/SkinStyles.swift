@@ -21,6 +21,10 @@ extension ShapeStyle where Self == SkinStyle {
         SkinStyle(color: color, opacity: opacity, fallback: AnyShapeStyle(fallback))
     }
 
+    static func skinSurface(else fallback: some ShapeStyle) -> SkinStyle {
+        .skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: fallback)
+    }
+
     static var skinPrimary: SkinStyle {
         .skin(\.primary, else: .primary)
     }
