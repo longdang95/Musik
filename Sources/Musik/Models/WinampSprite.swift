@@ -2,7 +2,7 @@ import CoreGraphics
 
 struct WinampSprite: Hashable {
     let sheet: WinampSkin.Sheet
-    let source: CGRect
+    private(set) var source: CGRect
     let position: CGPoint
 
     init(_ sheet: WinampSkin.Sheet, _ source: (x: Int, y: Int), _ size: (width: Int, height: Int), at position: (x: Int, y: Int)) {
@@ -10,12 +10,26 @@ struct WinampSprite: Hashable {
         self.source = CGRect(x: source.x, y: source.y, width: size.width, height: size.height)
         self.position = CGPoint(x: position.x, y: position.y)
     }
+
+    var frame: CGRect {
+        CGRect(origin: self.position, size: self.source.size)
+    }
+
+    func movingSource(x: Int = 0, y: Int = 0) -> WinampSprite {
+        var sprite = self
+        sprite.source = self.source.offsetBy(dx: CGFloat(x), dy: CGFloat(y))
+        return sprite
+    }
 }
 
 extension WinampSprite {
     static let window = WinampSprite(.main, (0, 0), (275, 116), at: (0, 0))
     static let titleBar = WinampSprite(.titleBar, (27, 0), (275, 14), at: (0, 0))
+    static let minimize = WinampSprite(.titleBar, (9, 0), (9, 9), at: (244, 3))
+    static let close = WinampSprite(.titleBar, (18, 0), (9, 9), at: (264, 3))
     static let clutterBar = WinampSprite(.titleBar, (304, 0), (8, 43), at: (10, 22))
+    static let playing = WinampSprite(.playState, (0, 0), (9, 9), at: (26, 28))
+    static let paused = WinampSprite(.playState, (9, 0), (9, 9), at: (26, 28))
     static let stopped = WinampSprite(.playState, (18, 0), (9, 9), at: (26, 28))
     static let mono = WinampSprite(.channels, (29, 12), (27, 12), at: (212, 41))
     static let stereo = WinampSprite(.channels, (0, 12), (29, 12), at: (239, 41))
@@ -44,11 +58,11 @@ extension WinampSprite {
 }
 
 extension WinampSkin {
-    func drawIdlePlayer() -> CGImage? {
-        let context = CGContext.skinCanvas(size: Self.playerSize)
-        for sprite in WinampSprite.idlePlayer {
+    func draw(_ sprites: [WinampSprite], size: CGSize) -> CGImage? {
+        let context = CGContext.skinCanvas(size: size)
+        for sprite in sprites {
             guard let image = self.image(sprite) else { continue }
-            let bottom = Self.playerSize.height - sprite.position.y - CGFloat(image.height)
+            let bottom = size.height - sprite.position.y - CGFloat(image.height)
             context?.draw(image, in: CGRect(x: sprite.position.x, y: bottom, width: CGFloat(image.width), height: CGFloat(image.height)))
         }
         return context?.makeImage()

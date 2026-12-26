@@ -1,6 +1,32 @@
 import SwiftUI
 
 struct MiniPlayerWindow: View {
+    let client: any YTMusicClientProtocol
+    let themes: ThemeStore
+    let winampActions: WinampPlayer.Actions
+
+    @Environment(PlayerService.self) private var playerService
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if let skin = self.themes.activeSkin, case let .winamp(layout) = MiniPlayerContent(player: self.playerService, themes: self.themes) {
+                WinampPlayerView(skin: skin, layout: layout, player: self.playerService, actions: self.winampActions)
+            } else {
+                StandardMiniPlayer(client: self.client)
+            }
+        }
+        .background(alignment: .bottomTrailing) {
+            if self.playerService.shouldHostPlaybackInMiniPlayer {
+                PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId, isExpanded: false)
+                    .frame(width: 1, height: 1)
+                    .opacity(0)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+private struct StandardMiniPlayer: View {
     private static let headerTopInset: CGFloat = 45
 
     let client: any YTMusicClientProtocol
@@ -18,14 +44,6 @@ struct MiniPlayerWindow: View {
             self.panelBody
             self.hoverChrome
         }
-        .background(alignment: .bottomTrailing) {
-            if self.playerService.shouldHostPlaybackInMiniPlayer {
-                PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId, isExpanded: false)
-                    .frame(width: 1, height: 1)
-                    .opacity(0)
-                    .allowsHitTesting(false)
-            }
-        }
         .deepColorScope(.nowPlaying)
         .environment(\.usesLegacyMacOS15UI, self.settings.useLegacyMacOS15UI)
         .contentShape(.rect)
@@ -40,7 +58,7 @@ struct MiniPlayerWindow: View {
 
     private var panelBody: some View {
         let panel = self.panel
-        let size = MiniPlayerWindowController.size(for: panel)
+        let size = MiniPlayerContent.standard(panel).size
         return Color.clear
             .overlay(alignment: .top) {
                 self.panelContent(for: panel)
@@ -58,7 +76,7 @@ struct MiniPlayerWindow: View {
         case .lyrics:
             VStack(spacing: 0) {
                 self.header
-                    .frame(height: MiniPlayerWindowController.size(for: .compact).height)
+                    .frame(height: MiniPlayerContent.standard(.compact).size.height)
                 Group {
                     switch self.detailPane {
                     case .queue:

@@ -62,6 +62,82 @@ struct MiniPlayerWindowControllerTests {
         #expect(playerService.shouldHostPlaybackInMiniPlayer)
     }
 
+    @Test("Changing theme resizes the open mini player in place without closing it")
+    func themeChangeKeepsMiniPlayerOpen() throws {
+        try self.withThemes { themes in
+            let playerService = PlayerService()
+            playerService.presentation.openMiniPlayer(mode: .switchFromMainWindow)
+            let window = Self.makeWindow()
+            let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: playerService, themes: themes)
+            defer { controller.close() }
+            let screen = try #require(NSScreen.main?.visibleFrame)
+            let origin = NSPoint(x: screen.minX + 40, y: screen.minY + 300)
+            window.setFrame(NSRect(origin: origin, size: NSSize(width: 320, height: 184)), display: false)
+            let top = window.frame.maxY
+
+            themes.selected = try #require(themes.themes.last)
+            controller.themeDidChange()
+            #expect(window.frame == NSRect(x: origin.x, y: top - 232, width: 550, height: 232))
+            #expect(window.contentMinSize == window.contentMaxSize)
+            #expect(playerService.shouldHostPlaybackInMiniPlayer)
+            #expect(playerService.shouldRestoreMainWindowWhenMiniPlayerCloses)
+
+            playerService.miniPlayerPanel = .expanded
+            controller.syncWindowState(animated: false)
+            #expect(window.frame.size == NSSize(width: 550, height: 232))
+
+            themes.selected = .standard
+            controller.themeDidChange()
+            #expect(window.frame == NSRect(x: origin.x, y: top - 320, width: 320, height: 320))
+            #expect(playerService.isMiniPlayerVisible)
+            #expect(playerService.shouldHostPlaybackInMiniPlayer)
+        }
+    }
+
+    @Test("Changing theme at the edge of the screen keeps the whole player on it")
+    func themeChangeStaysOnScreen() throws {
+        try self.withThemes { themes in
+            let playerService = PlayerService()
+            playerService.presentation.openMiniPlayer()
+            let window = Self.makeWindow()
+            let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: playerService, themes: themes)
+            defer { controller.close() }
+            let screen = try #require(NSScreen.main?.visibleFrame)
+            window.setFrame(NSRect(x: screen.maxX - 320, y: screen.minY, width: 320, height: 184), display: false)
+
+            themes.selected = try #require(themes.themes.last)
+            controller.themeDidChange()
+
+            #expect(window.frame == NSRect(x: screen.maxX - 550, y: screen.minY, width: 550, height: 232))
+        }
+    }
+
+    @Test("Keep on top applies to the Winamp player")
+    func winampPlayerStaysOnTop() throws {
+        let original = SettingsManager.shared.keepMiniPlayerOnTop
+        defer { SettingsManager.shared.keepMiniPlayerOnTop = original }
+        try self.withThemes { themes in
+            let playerService = PlayerService()
+            let window = Self.makeWindow()
+            let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: playerService, themes: themes)
+            defer { controller.close() }
+            themes.selected = try #require(themes.themes.last)
+
+            SettingsManager.shared.keepMiniPlayerOnTop = true
+            controller.syncWindowState(animated: false)
+            #expect(window.level == .floating)
+            SettingsManager.shared.keepMiniPlayerOnTop = false
+            controller.syncWindowState(animated: false)
+            #expect(window.level == .normal)
+        }
+    }
+
+    private func withThemes(_ body: (ThemeStore) throws -> Void) throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        try body(ThemeStore(settings: isolated.make()))
+    }
+
     private static func makeWindow() -> NSWindow {
         let window = MiniPlayerTestWindow(
             contentRect: NSRect(x: 0, y: 0, width: 320, height: 184),
