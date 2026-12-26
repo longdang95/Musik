@@ -18,7 +18,7 @@ The look a user chooses in Settings → Themes. **Default** is the stock look. E
 
 ## Skin
 
-A classic Winamp 2 skin file (`.wsz`) that gives a theme its images and colors. **Winamp Classic** is the bundled skin that supplies any image another skin lacks. Dynamic Island equalizer skins are unrelated.
+A classic Winamp 2 skin file (`.wsz`) that gives a theme its images and colors. **Winamp Classic** is the bundled skin that supplies any image another skin lacks. An **added skin** is one the user brought in; only those can be removed. Dynamic Island equalizer skins are unrelated.
 
 ## Playback Arbiter
 

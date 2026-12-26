@@ -9,13 +9,6 @@ struct SkinColorsCase: CustomTestStringConvertible {
         "222,165,24", "214,181,33", "189,222,41", "148,222,33", "41,206,16", "50,190,16", "57,181,16", "49,156,8",
         "41,148,0", "24,132,8", "255,255,255", "214,214,222", "181,189,189", "160,170,175", "148,156,165", "150,150,150",
     ]
-    static let blueSpectrum = ["39,73,135", "0,34,99"] + Array(repeating: ["255,255,255", "39,73,135"], count: 7).joined() + Array(repeating: "255,255,255", count: 8)
-
-    static let builtIn = [
-        SkinColorsCase(name: "Winamp Classic", text: "00FF00", current: "FFFFFF", background: "000000", selected: "0000C6"),
-        SkinColorsCase(name: "Winamp3 Classified", text: "C4FFC4", current: "FFFFFF", background: "000000", selected: "6B6B6F"),
-        SkinColorsCase(name: "Winamp5 Classified", text: "FFFFFF", current: "BBD2FF", background: "1C3D7D", selected: "6788C9", spectrum: blueSpectrum),
-    ]
     static let hardToRead = [
         SkinColorsCase(name: "Black on white", text: "000000", current: "0000FF", background: "FFFFFF", selected: "000080"),
         SkinColorsCase(name: "Middle gray", text: "808080", current: "808080", background: "808080", selected: "808080"),
@@ -28,7 +21,6 @@ struct SkinColorsCase: CustomTestStringConvertible {
     let current: String
     let background: String
     let selected: String
-    var spectrum = Self.classicSpectrum
 
     var testDescription: String {
         self.name
@@ -39,7 +31,7 @@ struct SkinColorsCase: CustomTestStringConvertible {
         return [
             ("main.bmp", SkinFixture.bitmap(width: 275, height: 116, color: SkinColor(red: 1, green: 2, blue: 3))),
             ("pledit.txt", Data(playlist.utf8)),
-            ("viscolor.txt", Data(self.spectrum.joined(separator: "\n").utf8)),
+            ("viscolor.txt", Data(Self.classicSpectrum.joined(separator: "\n").utf8)),
         ]
     }
 }
@@ -47,6 +39,8 @@ struct SkinColorsCase: CustomTestStringConvertible {
 @Suite("Theme window colors", .serialized, .tags(.service))
 @MainActor
 struct ThemeWindowColorTests {
+    nonisolated static let bundledIDs = ["winamp5-classified", "winamp3-classified", Theme.winampClassicID]
+
     @Test("Default leaves the window to the user's own settings", arguments: [true, false])
     func defaultTheme(colorMatch: Bool) throws {
         let isolated = try IsolatedSettings()
@@ -108,7 +102,7 @@ struct ThemeWindowColorTests {
 
     @Test("A colorful current track is the accent, lightened only as far as contrast needs")
     func currentTrackAccent() throws {
-        try self.withStore(SkinColorsCase.builtIn[2]) { store in
+        try self.withBundledSkin("winamp5-classified") { store in
             let theme = try #require(store.windowTheme)
             let current = OKLabColor(red: 0xBB / 255, green: 0xD2 / 255, blue: 1)
             #expect(Self.hex(theme.base) == "1C3D7D")
@@ -118,33 +112,55 @@ struct ThemeWindowColorTests {
         }
     }
 
-    @Test("Text and accent stay readable on the background and on selected rows", arguments: SkinColorsCase.builtIn + SkinColorsCase.hardToRead)
+    @Test("Text and accent stay readable in every bundled skin", arguments: Self.bundledIDs)
+    func bundledContrast(id: String) throws {
+        try self.withBundledSkin(id, Self.expectReadable)
+    }
+
+    @Test("Text and accent stay readable when a skin's own colors are not", arguments: SkinColorsCase.hardToRead)
     func contrast(skin: SkinColorsCase) throws {
-        try self.withStore(skin) { store in
-            for theme in try [#require(store.windowTheme), #require(store.playerTheme)] {
-                let selection = Self.selection(theme)
-                #expect(selection.lightness != theme.base.lightness)
-                for background in [theme.base, selection] {
-                    #expect(theme.primary.contrast(with: background) >= 6)
-                    #expect(theme.secondary.contrast(with: background) >= 4.5)
-                    #expect(theme.tertiary.contrast(with: background) >= 4.5)
-                    #expect(theme.accent.contrast(with: background) >= 4.5)
-                }
-                #expect(theme.onAccent.contrast(with: theme.accent) >= 4.5)
-            }
-        }
+        try self.withStore(skin, Self.expectReadable)
     }
 
     @Test("The brightness of the skin's background picks light or dark, whatever the user's setting", arguments: AppAppearance.allCases)
     func scheme(appearance: AppAppearance) throws {
-        for skin in SkinColorsCase.builtIn {
-            try self.withStore(skin, appearance: appearance) { #expect($0.windowScheme == .dark) }
+        for id in Self.bundledIDs {
+            try self.withBundledSkin(id, appearance: appearance) { store in
+                #expect(store.windowScheme == .dark)
+            }
         }
         try self.withStore(SkinColorsCase.hardToRead[0], appearance: appearance) { store in
+            let window = try #require(store.windowTheme)
+            let player = try #require(store.playerTheme)
             #expect(store.windowScheme == .light)
-            #expect(try Self.hex(#require(store.windowTheme).base) == "FFFFFF")
-            #expect(try #require(store.playerTheme).base.luminance < 0.18)
+            #expect(Self.hex(window.base) == "FFFFFF")
+            #expect(player.base.luminance < 0.18)
         }
+    }
+
+    private static func expectReadable(_ store: ThemeStore) throws {
+        let window = try #require(store.windowTheme)
+        let player = try #require(store.playerTheme)
+        for theme in [window, player] {
+            let selection = Self.selection(theme)
+            #expect(selection.lightness != theme.base.lightness)
+            for background in [theme.base, selection] {
+                #expect(theme.primary.contrast(with: background) >= 6)
+                #expect(theme.secondary.contrast(with: background) >= 4.5)
+                #expect(theme.tertiary.contrast(with: background) >= 4.5)
+                #expect(theme.accent.contrast(with: background) >= 4.5)
+            }
+            #expect(theme.onAccent.contrast(with: theme.accent) >= 4.5)
+        }
+    }
+
+    private func withBundledSkin(_ id: String, appearance: AppAppearance = .system, _ body: (ThemeStore) throws -> Void) throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        isolated.set(appearance.rawValue, .appearance)
+        let store = ThemeStore(settings: isolated.make())
+        store.selected = try #require(store.themes.first { $0.id == id })
+        try body(store)
     }
 
     private func withStore(_ skin: SkinColorsCase, appearance: AppAppearance = .system, _ body: (ThemeStore) throws -> Void) throws {
