@@ -20,7 +20,7 @@ struct AddedSkinTests {
             #expect(added.name == "My Skin")
             #expect(added.isAdded)
             #expect(store.selected == .standard)
-            store.selected = added
+            await store.select(added)
 
             let relaunched = environment.makeStore()
             #expect(relaunched.selected.name == "My Skin")
@@ -39,7 +39,10 @@ struct AddedSkinTests {
                 try await store.add(environment.file("Same.wsz", SkinFixture.archive([("main.bmp", main)])))
             }
             let added = environment.makeStore().themes.filter(\.isAdded)
-            let colors = try added.map { try SkinFixture.color(in: store.skin(for: $0)?.sheet(.main), x: 10, y: 10) }
+            var colors: [SkinColor] = []
+            for theme in added {
+                try await colors.append(SkinFixture.color(in: store.skin(for: theme)?.sheet(.main), x: 10, y: 10))
+            }
             #expect(added.map(\.name) == ["Same", "Same"])
             #expect(Set(colors) == [Self.red, blue])
         }
@@ -50,7 +53,7 @@ struct AddedSkinTests {
         try await self.withEnvironment { environment in
             let store = environment.makeStore()
             let added = try await store.add(environment.file("Skin.wsz", SkinFixture.archive([("main.bmp", Self.mainWindow)])))
-            store.selected = added
+            await store.select(added)
             try store.remove(added)
 
             #expect(store.selected == .standard)
@@ -68,7 +71,7 @@ struct AddedSkinTests {
             let archive = SkinFixture.archive([("main.bmp", Self.mainWindow)])
             let kept = try await store.add(environment.file("Kept.wsz", archive))
             let removed = try await store.add(environment.file("Removed.wsz", archive))
-            store.selected = kept
+            await store.select(kept)
             try store.remove(removed)
             #expect(store.selected == kept)
             #expect(environment.makeStore().selected == kept)
@@ -82,20 +85,43 @@ struct AddedSkinTests {
         try await self.withEnvironment { environment in
             let store = environment.makeStore()
             let skin = try await store.skin(for: store.add(environment.file("Old.wsz", archive)))
-            let classic = store.themes.first { $0.id == Theme.winampClassicID }.flatMap(store.skin(for:))
+            let classic = try await store.skin(for: #require(store.themes.first { $0.id == Theme.winampClassicID }))
             #expect(try SkinFixture.color(in: skin?.sheet(.balance), x: 20, y: 5) == Self.red)
             #expect(try SkinFixture.color(in: skin?.sheet(.transport), x: 33, y: 9) == SkinColor(hex: "97A8B9"))
             #expect(skin?.sheet(.text) === classic?.sheet(.text))
         }
     }
 
+    @Test("Other files in the skin folder aren't listed")
+    func strayFiles() async throws {
+        try await self.withEnvironment { environment in
+            let added = try await environment.makeStore().add(environment.file("Skin.wsz", SkinFixture.archive([Self.main])))
+            try Data("x".utf8).write(to: environment.library.directory.appending(path: "added-notes.txt"))
+            #expect(environment.makeStore().themes.filter(\.isAdded) == [added])
+        }
+    }
+
+    @Test("A stored skin that was damaged later can't be chosen but can be removed")
+    func damagedLater() async throws {
+        try await self.withEnvironment { environment in
+            let added = try await environment.makeStore().add(environment.file("Skin.wsz", SkinFixture.archive([Self.main])))
+            try Data("damaged".utf8).write(to: #require(added.skinURL))
+            let store = environment.makeStore()
+            await store.loadPreviews()
+            #expect(!store.isUsable(added))
+            try store.remove(added)
+            #expect(store.themes.filter(\.isAdded).isEmpty)
+            #expect(try environment.storedSkins().isEmpty)
+        }
+    }
+
     @Test("Built-in themes can't be removed")
-    func builtInThemesStay() throws {
-        try self.withEnvironment { environment in
+    func builtInThemesStay() async throws {
+        try await self.withEnvironment { environment in
             let store = environment.makeStore()
             let themes = store.themes
             for theme in themes {
-                store.selected = theme
+                await store.select(theme)
                 #expect(!theme.isAdded)
                 try store.remove(theme)
                 #expect(store.selected == theme)
@@ -116,7 +142,7 @@ struct AddedSkinTests {
         try await self.withEnvironment { environment in
             let store = environment.makeStore()
             let added = try await store.add(environment.file("Skin.wsz", archive))
-            #expect(try SkinFixture.color(in: store.skin(for: added)?.sheet(.main), x: 10, y: 10) == Self.red)
+            #expect(try await SkinFixture.color(in: store.skin(for: added)?.sheet(.main), x: 10, y: 10) == Self.red)
         }
     }
 
@@ -243,7 +269,7 @@ struct AddedSkinTests {
         try await self.withEnvironment { environment in
             let store = environment.makeStore()
             let themes = store.themes
-            store.selected = try #require(themes.last)
+            try await store.select(#require(themes.last))
             let file = try environment.file(name, contents)
             await #expect(throws: error) { try await store.add(file) }
             #expect(store.themes == themes)
@@ -256,12 +282,6 @@ struct AddedSkinTests {
         let environment = try Environment()
         defer { environment.tearDown() }
         try await body(environment)
-    }
-
-    private func withEnvironment(_ body: (Environment) throws -> Void) throws {
-        let environment = try Environment()
-        defer { environment.tearDown() }
-        try body(environment)
     }
 }
 

@@ -53,6 +53,7 @@ extension WinampPlayer {
 
     var transportControls: [WinampControl] {
         let player = self.player
+        let resumes = player.currentTrack != nil && !player.binding.wantsPlayback
         return [
             WinampControl(id: AccessibilityID.MiniPlayer.previousButton, sprite: .previous, pressedOffset: 18, control: .previous(player)),
             WinampControl(
@@ -64,7 +65,7 @@ extension WinampPlayer {
             ),
             WinampControl(
                 id: AccessibilityID.MiniPlayer.pauseButton, sprite: .pause, pressedOffset: 18,
-                control: PlayerControl(symbol: "pause.fill", label: String(localized: "Pause")) {
+                control: PlayerControl(symbol: "pause.fill", label: resumes ? String(localized: "Resume") : String(localized: "Pause")) {
                     HapticService.playback()
                     Task { await player.playPause() }
                 }

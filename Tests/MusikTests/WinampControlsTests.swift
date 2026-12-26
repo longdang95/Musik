@@ -1,4 +1,5 @@
 import CoreGraphics
+import Observation
 import Testing
 @testable import Musik
 
@@ -18,7 +19,7 @@ struct WinampControlsTests {
     func seek() async {
         let harness = await self.playing("a")
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
 
         #expect(winamp.press(at: Self.position(140)) == .control)
         winamp.drag(to: CGPoint(x: 85.25, y: 10))
@@ -38,7 +39,7 @@ struct WinampControlsTests {
         let harness = await self.playing("a")
         defer { harness.tearDown() }
         harness.confirm(progress: 100)
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
 
         winamp.press(at: Self.position(130.5))
         winamp.release(at: Self.position(130.5))
@@ -53,7 +54,7 @@ struct WinampControlsTests {
     func seekUnavailable() async {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
         #expect(winamp.press(at: Self.position(140)) == .nothing)
         #expect(self.sprite(winamp, .position, width: 29) == nil)
 
@@ -70,7 +71,7 @@ struct WinampControlsTests {
         defer { harness.tearDown() }
         defer { harness.player.setVolumeImmediately(1) }
         harness.player.setVolumeImmediately(1)
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
 
         winamp.press(at: CGPoint(x: 139.5, y: 63))
         #expect(harness.player.volume == 0.5)
@@ -92,7 +93,7 @@ struct WinampControlsTests {
     func balance() {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
         #expect(winamp.press(at: Self.balance) == .nothing)
         winamp.drag(to: CGPoint(x: 178, y: 63))
         #expect(self.sprite(winamp, .balance, width: 14)?.position.x == 189)
@@ -103,7 +104,7 @@ struct WinampControlsTests {
         let harness = await self.playing("a", "b")
         defer { harness.tearDown() }
         harness.confirm(progress: 40)
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
 
         self.click(winamp, Self.stop)
         #expect(await eventually { harness.web.calls == [.pause, .seek(0)] })
@@ -124,16 +125,58 @@ struct WinampControlsTests {
         defer { harness.tearDown() }
         harness.confirm(isAd: true)
 
-        self.click(self.winamp(harness), Self.stop)
+        self.click(harness.makeWinamp(), Self.stop)
         #expect(await eventually { harness.web.calls.contains(.pause) })
         #expect(await !eventually(timeout: .milliseconds(50)) { harness.web.calls.contains(.seek(0)) })
+    }
+
+    @Test("Stop on a live stream only pauses")
+    func stopLiveStream() async {
+        let harness = PlayerHarness()
+        defer { harness.tearDown() }
+        await harness.player.playEpisode(ArtistEpisode(videoId: "a", title: "Live", isLive: true))
+        harness.confirm(progress: 40)
+        harness.web.reset()
+
+        self.click(harness.makeWinamp(), Self.stop)
+        #expect(await eventually { harness.web.calls.contains(.pause) })
+        #expect(await !eventually(timeout: .milliseconds(50)) { harness.web.calls.contains(.seek(0)) })
+    }
+
+    @Test("Playback ticks change only the time and position, not the rest of the player")
+    func playbackTicks() async {
+        let harness = await self.playing("a")
+        defer { harness.tearDown() }
+        harness.confirm(progress: 10)
+        let winamp = harness.makeWinamp()
+        await confirmation(expectedCount: 0) { redrawn in
+            withObservationTracking {
+                _ = (winamp.frameSprites, winamp.controlsBeforePosition, winamp.controlsAfterPosition)
+            } onChange: {
+                redrawn()
+            }
+            harness.confirm(progress: 11)
+        }
+        #expect(self.digits(winamp) == [0, 0, 1, 1])
+    }
+
+    @Test("The stereo light is on while a song is loaded")
+    func stereoLight() async {
+        let harness = PlayerHarness()
+        defer { harness.tearDown() }
+        let winamp = harness.makeWinamp()
+        #expect(self.sprite(winamp, .channels, width: 29)?.source.minY == 12)
+
+        await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
+        #expect(self.sprite(winamp, .channels, width: 29)?.source.minY == 0)
+        #expect(self.sprite(winamp, .channels, width: 27)?.source.minY == 12)
     }
 
     @Test("Shuffle and repeat match the player, including changes made elsewhere")
     func modes() async {
         let harness = await self.playing("a", "b")
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
         #expect(self.modeRows(winamp) == [0, 0])
 
         self.click(winamp, Self.shuffle)
@@ -157,20 +200,18 @@ struct WinampControlsTests {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         var opened: [String] = []
-        let winamp = self.winamp(harness) { opened.append($0) }
+        let winamp = harness.makeWinamp { opened.append($0) }
         self.click(winamp, Self.eject)
         self.click(winamp, Self.equalizer)
         #expect(opened == ["search", "equalizer"])
     }
 
     @Test("D switches between double and original size and stays lit at double size")
-    func doubleSize() throws {
-        let isolated = try IsolatedSettings()
-        defer { isolated.tearDown() }
+    func doubleSize() {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let themes = ThemeStore(settings: isolated.make())
-        let winamp = self.winamp(harness, themes: themes)
+        let themes = harness.makeThemes()
+        let winamp = harness.makeWinamp(themes: themes)
         let lit = CGRect(x: 328, y: 69, width: 8, height: 8)
         #expect(winamp.sprites.contains { $0.source == lit })
 
@@ -186,7 +227,7 @@ struct WinampControlsTests {
     func time() async {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
         #expect(self.digits(winamp) == [10, 10, 10, 10])
 
         await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
@@ -207,7 +248,7 @@ struct WinampControlsTests {
         defer { harness.player.setVolumeImmediately(1) }
         harness.player.setVolumeImmediately(0.5)
         harness.web.reset()
-        let winamp = self.winamp(harness)
+        let winamp = harness.makeWinamp()
         #expect(winamp.volumeControl.control.value == "50%")
         #expect(winamp.positionControl.control.value == "1:23")
 
@@ -227,15 +268,6 @@ struct WinampControlsTests {
         harness.confirm()
         harness.web.reset()
         return harness
-    }
-
-    private func winamp(_ harness: PlayerHarness, themes: ThemeStore = .shared, open: @escaping (String) -> Void = { _ = $0 }) -> WinampPlayer {
-        let links = WinampPlayer.AppLinks(showSearch: { open("search") }, showEqualizer: { open("equalizer") }, showLyrics: { open("lyrics") })
-        return WinampPlayer(
-            player: harness.player,
-            actions: .init(minimize: { open("minimize") }, close: { open("close") }, app: links),
-            themes: themes
-        )
     }
 
     private func click(_ winamp: WinampPlayer, _ point: CGPoint) {

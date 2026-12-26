@@ -40,7 +40,9 @@ extension WinampPlayer {
         let themes = self.themes
         let selected = themes.selected.id
         return themes.themes.map { theme in
-            WinampMenuItem(title: theme.name, isOn: theme.id == selected) { themes.selected = theme }
+            WinampMenuItem(title: theme.name, isOn: theme.id == selected, isEnabled: themes.isUsable(theme)) {
+                Task { await themes.select(theme) }
+            }
         }
     }
 }

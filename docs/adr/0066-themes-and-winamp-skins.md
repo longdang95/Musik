@@ -13,15 +13,24 @@ completeness, and people will be able to add their own.
 
 ## Decision
 
-**One theme store.** `ThemeStore` owns the list of themes, the selection and the skins read from
-disk. Views ask it for `selected`, `activeSkin` or `skin(for:)` and hold no skin logic. A `Theme` is
+**One theme store.** `ThemeStore` owns the list of themes, the selection and the active skin. Views ask
+it for `selected`, `activeSkin` or `previews` and change the theme with `select(_:)`. A `Theme` is
 only a description (ID, name, credit, file). Default is the theme without a file, so its active skin
 is `nil`.
 
-**The setting is the only copy of the selection.** `SettingsManager.themeID` stores the ID, and
-`ThemeStore.selected` resolves it on every read. An ID that is unknown, malformed or belongs to a
-skin that can't be read resolves to Default without overwriting the saved value. A theme never
-changes other appearance settings.
+**The selection is saved as an ID.** `SettingsManager.themeID` stores it. An ID that is unknown,
+malformed or belongs to a skin that can't be read shows Default without overwriting the saved value. A
+theme never changes other appearance settings.
+
+**Skins load off the main actor, except at launch.** `select(_:)` reads the skin in the background and
+keeps the current look until it is ready. The last of several quick choices wins, and the ID is saved
+only once the skin can be used. The saved skin is read synchronously when the store is created.
+Otherwise the app would show Default for a moment at launch and resize the mini player twice.
+
+**Only skins in use stay in memory.** The store keeps the active skin with its window colors, and
+Winamp Classic once something needs it as a fallback. Every other theme has at most its preview image,
+or the reason it can't be used. Such a theme is disabled in Settings and the Winamp menu, and an added
+one can still be removed.
 
 **Skins are read in memory.** `SkinArchive` reads the ZIP directory itself and inflates single files
 with the system Compression framework. An added skin is stored as the original archive. Nothing is unpacked to disk, so a path in an archive never
@@ -88,7 +97,9 @@ on it. Only then is a text color lightened or darkened. Winamp5 Classified needs
 which is set in the SwiftUI environment and as the `NSWindow`'s own appearance, so toolbars, materials and
 popovers follow. The app's appearance and the saved settings are untouched, which keeps Settings, sheets
 and the Dynamic Island as they were and lets Default restore the earlier look. Sheets inherit their
-appearance from the app instead of the window. The full-screen player is always dark, so a light skin gets
+appearance from the app instead of the window, but alerts and confirmation dialogs take the window's.
+They therefore follow the skin's scheme. AppKit announces a dialog before it is attached and sets it up
+afterwards, so changing its appearance from there made it flash in a test. The full-screen player is always dark, so a light skin gets
 a darkened version of its colors there.
 
 **`skin…` styles cover what Color Match leaves alone.** Some surfaces keep stock colors under Color Match,
@@ -100,11 +111,12 @@ views should prefer the `artwork…` styles.
 
 - Live and progress badges on videos, error icons and destructive actions keep their red and orange.
 - The floating video windows keep their stock look.
-
+- Toolbar buttons keep the system's look. They follow the skin's light or dark scheme but not its colors.
 - Skins ship in the `Skins` folder of the package resource bundle and are found through
   `PackageResourceLookup`, like the localizations. `Scripts/verify-release-app.sh` fails if the
   packaged app lacks any of the three bundled files.
-- Skins are read on first use and kept for the session.
+- Choosing a theme again reads its file again, except for Winamp Classic.
 - A skin with one bad entry is refused even if the player would never use that entry.
 - Permission and origin of bundled skins are recorded in `THIRD_PARTY_NOTICES.md`.
-- `SettingsManager`'s loading code moved to `SettingsLoader` to stay within the file size limit.
+- `SettingsLoader` reads saved values and applies their defaults and limits. Settings that belong
+  together, such as `WinampSettings` and `SmartShuffle.Config`, are one value in `SettingsManager`.

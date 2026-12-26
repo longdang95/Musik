@@ -71,12 +71,12 @@ extension WinampSprite {
 }
 
 extension WinampSkin {
-    func draw(_ sprites: [WinampSprite], size: CGSize) -> CGImage? {
-        let context = CGContext.skinCanvas(size: size)
+    func draw(_ sprites: [WinampSprite], in frame: CGRect) -> CGImage? {
+        let context = CGContext.skinCanvas(size: frame.size)
         for sprite in sprites {
             guard let image = self.image(sprite) else { continue }
-            let bottom = size.height - sprite.position.y - CGFloat(image.height)
-            context?.draw(image, in: CGRect(x: sprite.position.x, y: bottom, width: CGFloat(image.width), height: CGFloat(image.height)))
+            let bottom = frame.maxY - sprite.position.y - CGFloat(image.height)
+            context?.draw(image, in: CGRect(x: sprite.position.x - frame.minX, y: bottom, width: CGFloat(image.width), height: CGFloat(image.height)))
         }
         return context?.makeImage()
     }

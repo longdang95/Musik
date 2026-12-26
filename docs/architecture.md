@@ -390,7 +390,7 @@ Publishes `isConnected` from an `NWPathMonitor` path update handler.
 
 **File**: `Sources/Musik/Services/Themes/ThemeStore.swift`
 
-Owns the themes, the selection and the classic Winamp skins behind them. `selected` resolves `SettingsManager.themeID` and falls back to Default, `activeSkin` is `nil` under Default, and `skin(for:)` reads and keeps a skin. `add(_:)` checks a `.wsz` file and copies it into `SkinLibrary`'s folder, and `remove(_:)` deletes an added skin. `ThemeStore+WindowColors.swift` derives the main window's colors from the active skin. See [ADR-0066](adr/0066-themes-and-winamp-skins.md).
+Owns the themes, the selection and the active classic Winamp skin. The skin saved in `SettingsManager.themeID` is read when the store is created, falling back to Default. `select(_:)` loads another one off the main actor and keeps the current look until it is ready. `activeSkin` is `nil` under Default, and `previews` holds each theme's small image or the reason it can't be used. `add(_:)` checks a `.wsz` file and copies it into `SkinLibrary`'s folder, and `remove(_:)` deletes an added skin. `ThemeStore+WindowColors.swift` derives the main window's colors from the active skin. See [ADR-0066](adr/0066-themes-and-winamp-skins.md).
 
 ### WinampPlayer
 
@@ -411,7 +411,8 @@ Manages user preferences persisted via `UserDefaults`:
 | `appSource` | `AppSource` | `.music` | Active source toggle (`.music` for YouTube Music, `.video` for regular YouTube) |
 | `hapticFeedbackEnabled` | `Bool` | `true` | Force Touch feedback |
 | `rememberPlaybackSettings` | `Bool` | `false` | Persist shuffle/repeat state |
-| `winamp` | `WinampSettings` | double size | Size of the Winamp player |
+| `themeID` | `Theme.ID` | `default` | Selected theme |
+| `winamp` | `WinampSettings` | double size, playlist closed, spectrum | Size, playlist and visualizer of the Winamp player |
 | `syncedLyricsEnabled` | `Bool` | `true` | Enable synced lyrics provider lookup before plain lyrics fallback |
 | `popOutVideoOnNavigateAway` | `Bool` | `true` | Pop a playing YouTube video into the floating window when navigating away; when off, playback stops |
 | `autoAdvanceShorts` | `Bool` | `true` | Move the Shorts pager to the next short when the playing one ends |
@@ -977,7 +978,7 @@ PlayerBarMusicTimeline(scrub: $scrub, segments: segments)
 PlayerBarProgressLane(scrub: $scrub, progress: playerService.progress, duration: playerService.duration, ...)
 ```
 
-- `PlayerBarMusicTimeline`, `PlayerBarMixTracksMenu`, `SeekSlider`, and `YouTubePlayerBarTimelineLane` are the only player views that read progress. Don't add progress reads to `PlayerBar`, `MiniPlayerWindow`, `DynamicIslandView`, `FullScreenPlayerView`, or `YouTubePlayerBar`.
+- `PlayerBarMusicTimeline`, `PlayerBarMixTracksMenu`, `SeekSlider`, `WinampProgressView`, and `YouTubePlayerBarTimelineLane` are the only player views that read progress. Don't add progress reads to `PlayerBar`, `MiniPlayerWindow`, `DynamicIslandView`, `FullScreenPlayerView`, `WinampPlayerView`, or `YouTubePlayerBar`.
 - Compute values that don't depend on progress, such as mix segments, in the parent and pass them in.
 - `SeekScrub` is a value-type state (`idle`, `scrubbing`, `settling`). Per-tick reconciliation assigns it back only when it changes (`seekScrubbing(_:progress:identity:canSeek:)`), so a steady tick never invalidates the views that own it.
 

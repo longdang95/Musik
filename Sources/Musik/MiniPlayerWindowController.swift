@@ -16,7 +16,7 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         self.themes = themes
     }
 
-    static func makeTestInstance(window: NSWindow, playerService: PlayerService, themes: ThemeStore = .shared) -> MiniPlayerWindowController {
+    static func makeTestInstance(window: NSWindow, playerService: PlayerService, themes: ThemeStore) -> MiniPlayerWindowController {
         let controller = MiniPlayerWindowController(themes: themes)
         controller.attach(window, playerService: playerService)
         return controller
@@ -85,16 +85,10 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
 
     func syncWindowState(animated: Bool = true, keepingOnScreen: Bool = false) {
         guard let window, let content = self.playerService.map(self.content) else { return }
-        window.level = SettingsManager.shared.keepMiniPlayerOnTop ? .floating : .normal
-        var frame = self.animationTargetFrame ?? window.frame
+        window.level = self.themes.settings.keepMiniPlayerOnTop ? .floating : .normal
+        let current = self.animationTargetFrame ?? window.frame
         Self.applyStyle(of: content, to: window)
-        let screen = keepingOnScreen ? Self.screenArea(under: frame) : nil
-        frame.origin.y += frame.height - content.size.height
-        frame.size = content.size
-        if let screen {
-            frame.origin.x = max(min(frame.minX, screen.maxX - frame.width), screen.minX)
-            frame.origin.y = min(max(frame.minY, screen.minY), screen.maxY - frame.height)
-        }
+        let frame = Self.frame(for: content, replacing: current, keepingOnScreen: keepingOnScreen)
         guard animated else {
             self.animationTargetFrame = nil
             Self.setFrameImmediately(frame, on: window)
@@ -180,6 +174,18 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         window.contentMaxSize = limits.max
         window.minSize = limits.min
         window.maxSize = limits.max
+    }
+
+    private static func frame(for content: MiniPlayerContent, replacing current: NSRect, keepingOnScreen: Bool) -> NSRect {
+        var frame = NSRect(origin: NSPoint(x: current.minX, y: current.maxY - content.size.height), size: content.size)
+        guard let screen = self.screenArea(under: current) else { return frame }
+        if keepingOnScreen || content.isWinamp && content.size != current.size {
+            frame.origin.x = max(min(frame.minX, screen.maxX - frame.width), screen.minX)
+        }
+        if keepingOnScreen {
+            frame.origin.y = min(max(frame.minY, screen.minY), screen.maxY - frame.height)
+        }
+        return frame
     }
 
     private static func screenArea(under frame: NSRect) -> NSRect? {

@@ -1,27 +1,41 @@
 import SwiftUI
 
+struct ActiveSkin {
+    let theme: Theme
+    let skin: WinampSkin
+    let windowTheme: DeepColorTheme
+    let playerTheme: DeepColorTheme
+
+    init(theme: Theme, skin: WinampSkin) {
+        self.theme = theme
+        self.skin = skin
+        self.windowTheme = DeepColorTheme(skin: skin, colorScheme: skin.colorScheme)
+        self.playerTheme = DeepColorTheme(skin: skin, colorScheme: .dark)
+    }
+}
+
 extension ThemeStore {
     var controllingTheme: Theme? {
-        self.activeSkin == nil ? nil : self.selected
+        self.active?.theme
     }
 
     var matchesArtwork: Bool {
-        self.activeSkin == nil && self.settings.deepColorMatchEnabled
+        self.active == nil && self.settings.deepColorMatchEnabled
     }
 
     var colorsWindow: Bool {
-        self.activeSkin != nil || self.settings.deepColorMatchEnabled
+        self.active != nil || self.settings.deepColorMatchEnabled
     }
 
     var windowScheme: ColorScheme? {
-        self.activeSkin?.colorScheme
+        self.active?.skin.colorScheme
     }
 
     var windowTheme: DeepColorTheme? {
-        self.activeSkin.map { DeepColorTheme(skin: $0, colorScheme: $0.colorScheme) }
+        self.active?.windowTheme
     }
 
     var playerTheme: DeepColorTheme? {
-        self.activeSkin.map { DeepColorTheme(skin: $0, colorScheme: .dark) }
+        self.active?.playerTheme
     }
 }

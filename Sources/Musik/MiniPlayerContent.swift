@@ -9,6 +9,10 @@ enum MiniPlayerContent: Equatable {
         self = themes.activeSkin == nil ? .standard(player.miniPlayerPanel) : .winamp(themes.winampLayout)
     }
 
+    var isWinamp: Bool {
+        if case .winamp = self { true } else { false }
+    }
+
     var size: NSSize {
         switch self {
         case .standard(.compact): NSSize(width: 320, height: 184)
