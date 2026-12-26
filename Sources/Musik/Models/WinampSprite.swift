@@ -3,7 +3,7 @@ import CoreGraphics
 struct WinampSprite: Hashable {
     let sheet: WinampSkin.Sheet
     private(set) var source: CGRect
-    let position: CGPoint
+    private(set) var position: CGPoint
 
     init(_ sheet: WinampSkin.Sheet, _ source: (x: Int, y: Int), _ size: (width: Int, height: Int), at position: (x: Int, y: Int)) {
         self.sheet = sheet
@@ -20,6 +20,16 @@ struct WinampSprite: Hashable {
         sprite.source = self.source.offsetBy(dx: CGFloat(x), dy: CGFloat(y))
         return sprite
     }
+
+    func moved(x: CGFloat) -> WinampSprite {
+        var sprite = self
+        sprite.position.x += x
+        return sprite
+    }
+
+    static func digit(_ value: Int?, x: Int) -> WinampSprite {
+        WinampSprite(.digits, ((value ?? 10) * 9, 0), (9, 13), at: (x, 26))
+    }
 }
 
 extension WinampSprite {
@@ -28,13 +38,14 @@ extension WinampSprite {
     static let minimize = WinampSprite(.titleBar, (9, 0), (9, 9), at: (244, 3))
     static let close = WinampSprite(.titleBar, (18, 0), (9, 9), at: (264, 3))
     static let clutterBar = WinampSprite(.titleBar, (304, 0), (8, 43), at: (10, 22))
+    static let doubleSize = WinampSprite(.titleBar, (328, 69), (8, 8), at: (10, 47))
     static let playing = WinampSprite(.playState, (0, 0), (9, 9), at: (26, 28))
     static let paused = WinampSprite(.playState, (9, 0), (9, 9), at: (26, 28))
     static let stopped = WinampSprite(.playState, (18, 0), (9, 9), at: (26, 28))
     static let mono = WinampSprite(.channels, (29, 12), (27, 12), at: (212, 41))
     static let stereo = WinampSprite(.channels, (0, 12), (29, 12), at: (239, 41))
-    static let volumeTrack = WinampSprite(.volume, (0, 405), (68, 13), at: (107, 57))
-    static let volumeThumb = WinampSprite(.volume, (15, 422), (14, 11), at: (158, 58))
+    static let volumeTrack = WinampSprite(.volume, (0, 0), (68, 13), at: (107, 57))
+    static let volumeThumb = WinampSprite(.volume, (15, 422), (14, 11), at: (107, 58))
     static let balanceTrack = WinampSprite(.balance, (9, 0), (38, 13), at: (177, 57))
     static let balanceThumb = WinampSprite(.balance, (15, 422), (14, 11), at: (189, 58))
     static let equalizer = WinampSprite(.shuffleRepeat, (0, 61), (23, 12), at: (219, 58))
@@ -52,7 +63,7 @@ extension WinampSprite {
 
     static let idlePlayer: [WinampSprite] = [
         .window, .titleBar, .clutterBar, .stopped, .mono, .stereo,
-        .volumeTrack, .volumeThumb, .balanceTrack, .balanceThumb, .equalizer, .playlist,
+        .volumeTrack.movingSource(y: 405), .volumeThumb.moved(x: 51), .balanceTrack, .balanceThumb, .equalizer, .playlist,
         .positionTrack, .positionThumb, .previous, .play, .pause, .stop, .next, .eject, .shuffle, .repeat,
     ]
 }

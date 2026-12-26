@@ -5,19 +5,23 @@ struct WinampPlayerView: View {
     let layout: WinampLayout
     @State private var winamp: WinampPlayer
 
-    init(skin: WinampSkin, layout: WinampLayout, player: PlayerService, actions: WinampPlayer.Actions) {
+    init(skin: WinampSkin, layout: WinampLayout, player: PlayerService, themes: ThemeStore, actions: WinampPlayer.Actions) {
         self.skin = skin
         self.layout = layout
-        self._winamp = State(initialValue: WinampPlayer(player: player, actions: actions))
+        self._winamp = State(initialValue: WinampPlayer(player: player, themes: themes, actions: actions))
     }
 
     var body: some View {
+        let player = self.winamp.player
         ZStack(alignment: .topLeading) {
             WinampImage(image: self.skin.draw(self.winamp.sprites, size: WinampSkin.playerSize))
             ForEach(self.winamp.controls, content: self.accessibilityElement)
             WinampPointerArea(winamp: self.winamp, scale: self.layout.scale)
         }
-        .frame(width: self.layout.size.width, height: self.layout.size.height)
+        .frame(width: self.layout.playerSize.width, height: self.layout.playerSize.height)
+        .seekScrubbing(
+            self.$winamp.scrub, progress: player.progress, identity: player.currentTrack?.videoId ?? "", canSeek: SeekScrub.canSeek(player)
+        )
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Mini Player"))
         .accessibilityIdentifier(AccessibilityID.MiniPlayer.container)
@@ -25,16 +29,30 @@ struct WinampPlayerView: View {
 
     private func accessibilityElement(_ item: WinampControl) -> some View {
         let scale = self.layout.scale
-        return Color.clear
-            .frame(width: item.frame.width * scale, height: item.frame.height * scale)
-            .accessibilityElement()
+        return self.accessibilityRole(of: item)
             .accessibilityLabel(item.control.label)
             .accessibilityValue(item.control.value ?? "")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction(.default, item.control.action)
             .accessibilityIdentifier(item.id)
             .disabled(!item.control.isEnabled)
             .offset(x: item.frame.minX * scale, y: item.frame.minY * scale)
+    }
+
+    @ViewBuilder
+    private func accessibilityRole(of item: WinampControl) -> some View {
+        let area = Color.clear
+            .frame(width: item.frame.width * self.layout.scale, height: item.frame.height * self.layout.scale)
+        if let slider = item.slider {
+            area.accessibilityRepresentation {
+                Slider(value: .constant(slider.value)) { Text(item.control.label) }
+                    .accessibilityValue(item.control.value ?? "")
+                    .accessibilityAdjustableAction { item.adjust(by: $0 == .increment ? 0.05 : -0.05) }
+            }
+        } else {
+            area
+                .accessibilityElement()
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction(.default, item.control.action)
+        }
     }
 }
 

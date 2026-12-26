@@ -112,6 +112,33 @@ struct MiniPlayerWindowControllerTests {
         }
     }
 
+    @Test("The Winamp player switches size below a fixed top edge and remembers it")
+    func winampSizes() throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        let themes = ThemeStore(settings: isolated.make())
+        themes.selected = try #require(themes.themes.last)
+        let playerService = PlayerService()
+        let window = Self.makeWindow()
+        let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: playerService, themes: themes)
+        defer { controller.close() }
+        controller.syncWindowState(animated: false)
+        let double = window.frame
+        #expect(double.size == NSSize(width: 550, height: 232))
+
+        themes.winampLayout.isDoubleSize = false
+        controller.syncWindowState(animated: false)
+        #expect(window.frame == NSRect(x: double.minX, y: double.maxY - 116, width: 275, height: 116))
+        #expect(window.contentMinSize == window.contentMaxSize)
+
+        let relaunched = ThemeStore(settings: isolated.make())
+        #expect(MiniPlayerContent(player: playerService, themes: relaunched).size == NSSize(width: 275, height: 116))
+
+        themes.winampLayout.isDoubleSize = true
+        controller.syncWindowState(animated: false)
+        #expect(window.frame == double)
+    }
+
     @Test("Keep on top applies to the Winamp player")
     func winampPlayerStaysOnTop() throws {
         let original = SettingsManager.shared.keepMiniPlayerOnTop

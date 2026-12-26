@@ -161,7 +161,10 @@ struct WinampPlayerTests {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         let labels = self.winamp(harness).controls.map(\.control.label)
-        #expect(labels == ["Minimize", "Close", "Previous track", "Play", "Pause", "Next track"])
+        #expect(labels == [
+            "Minimize", "Close", "Double Size", "Volume", "Equalizer", "Playback position",
+            "Previous track", "Play", "Pause", "Stop", "Next track", "Search", "Shuffle", "Repeat",
+        ])
     }
 
     private func playing(_ ids: String...) async -> PlayerHarness {
@@ -173,7 +176,11 @@ struct WinampPlayerTests {
     }
 
     private func winamp(_ harness: PlayerHarness, perform: @escaping (String) -> Void = { _ = $0 }) -> WinampPlayer {
-        WinampPlayer(player: harness.player, actions: .init(minimize: { perform("minimize") }, close: { perform("close") }))
+        let links = WinampPlayer.AppLinks(search: { perform("search") }, equalizer: { perform("equalizer") })
+        return WinampPlayer(
+            player: harness.player, themes: .shared,
+            actions: .init(minimize: { perform("minimize") }, close: { perform("close") }, app: links)
+        )
     }
 
     private func click(_ winamp: WinampPlayer, _ point: CGPoint) {

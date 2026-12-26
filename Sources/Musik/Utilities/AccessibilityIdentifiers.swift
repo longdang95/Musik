@@ -41,6 +41,10 @@ enum AccessibilityID {
         static let playPauseButton = "miniPlayer.playPause"
         static let playButton = "miniPlayer.play"
         static let pauseButton = "miniPlayer.pause"
+        static let stopButton = "miniPlayer.stop"
+        static let searchButton = "miniPlayer.search"
+        static let equalizerButton = "miniPlayer.equalizer"
+        static let sizeButton = "miniPlayer.size"
         static let previousButton = "miniPlayer.previous"
         static let nextButton = "miniPlayer.next"
         static let likeButton = "miniPlayer.like"
@@ -56,6 +60,7 @@ enum AccessibilityID {
         static let airplayButton = "miniPlayer.airplay"
         static let volumeButton = "miniPlayer.volumeButton"
         static let seekSlider = "miniPlayer.seekSlider"
+        static let volumeSlider = "miniPlayer.volumeSlider"
         static let trackTitle = "miniPlayer.trackTitle"
         static let trackArtist = "miniPlayer.trackArtist"
     }

@@ -17,8 +17,7 @@ final class SettingsManager {
         case dynamicIslandBackground, dynamicIslandTextColor, dynamicIslandCaptionSize, dynamicIslandFontStyle, dynamicIslandEqualizerSkin
         case dynamicIslandEqualizerBarCount
         case deepColorMatchEnabled, matchesHomeBackground, animatesBackground, backgroundStyle, progressiveBlurEnabled
-        case useLegacyMacOS15UI, transitionStyle, crossfadeSeconds
-        case collapsedSidebarSections, theme
+        case useLegacyMacOS15UI, transitionStyle, crossfadeSeconds, collapsedSidebarSections, theme, winampDoubleSize
 
         var name: String {
             self == .useLegacyMacOS15UI ? "settings.debug.\(rawValue)" : "settings.\(rawValue)"
@@ -43,6 +42,12 @@ final class SettingsManager {
     var themeID: Theme.ID {
         didSet { self.save(self.themeID, .theme) }
     }
+
+    var winampLayout: WinampLayout {
+        didSet { self.save(self.winampLayout.isDoubleSize, .winampDoubleSize) }
+    }
+
+    var settingsTab = SettingsTab.general
 
     var appExperience: AppExperience {
         didSet {
@@ -233,10 +238,10 @@ final class SettingsManager {
     }
 
     private init(load: SettingsLoader, applyLocalization: @escaping (String?) -> Void) {
-        self.defaults = load.defaults
-        self.applyLocalization = applyLocalization
+        (self.defaults, self.applyLocalization) = (load.defaults, applyLocalization)
         self.appearance = load.raw(.appearance, .system)
         self.themeID = load.value(.theme, Theme.standard.id)
+        self.winampLayout = load.winampLayout()
         self.appExperience = load.raw(.appExperience, .both)
         self.appSource = load.source()
         self.contentLanguage = load.raw(.contentLanguage, .system)

@@ -1,0 +1,113 @@
+import CoreGraphics
+
+extension WinampPlayer {
+    var displayControls: [WinampControl] {
+        [self.doubleSizeControl, self.volumeControl, self.equalizerControl, self.positionControl]
+    }
+
+    var modeControls: [WinampControl] {
+        [
+            self.modeControl(id: AccessibilityID.MiniPlayer.shuffleButton, sprite: .shuffle, control: .shuffle(self.player, cyclesSmartShuffle: false)),
+            self.modeControl(id: AccessibilityID.MiniPlayer.repeatButton, sprite: .repeat, control: .repeatMode(self.player)),
+        ]
+    }
+
+    var positionControl: WinampControl {
+        let player = self.player
+        let slider = WinampSlider(
+            track: .positionTrack, thumb: .positionThumb, travel: 219,
+            value: self.scrub.fraction(progress: player.progress, duration: player.duration)
+        ) { self.scrub = .scrubbing(to: $0) }
+        let control = PlayerControl(
+            symbol: "slider.horizontal.3", label: String(localized: "Playback position"),
+            value: self.elapsed.playbackClock, isEnabled: SeekScrub.canSeek(player)
+        ) {
+            guard let target = self.scrub.commit(duration: player.duration) else { return }
+            Task { await player.seek(to: target) }
+        }
+        return WinampControl(id: AccessibilityID.MiniPlayer.seekSlider, slider: slider, pressedOffset: 30, control: control)
+    }
+
+    var volumeControl: WinampControl {
+        let player = self.player
+        let frame = Int((player.volume * 27).rounded())
+        let slider = WinampSlider(
+            track: .volumeTrack.movingSource(y: frame * 15), thumb: .volumeThumb, travel: 51,
+            value: player.volume, change: player.setVolumeImmediately
+        )
+        let control = PlayerControl(
+            symbol: PlayerControl.volumeSymbol(player.volume), label: String(localized: "Volume"),
+            value: "\(Int((player.volume * 100).rounded()))%"
+        ) {
+            if [0, 1].contains(player.volume) {
+                HapticService.sliderBoundary()
+            }
+        }
+        return WinampControl(id: AccessibilityID.MiniPlayer.volumeSlider, slider: slider, pressedOffset: -15, control: control)
+    }
+
+    var stopControl: WinampControl {
+        let player = self.player
+        let control = PlayerControl(symbol: "stop.fill", label: String(localized: "Stop"), isEnabled: player.currentTrack != nil) {
+            HapticService.playback()
+            self.scrub = .idle
+            Task {
+                await player.pause()
+                guard !player.isCurrentItemLive, !player.isShowingAd else { return }
+                await player.seek(to: 0)
+            }
+        }
+        return WinampControl(id: AccessibilityID.MiniPlayer.stopButton, sprite: .stop, pressedOffset: 18, control: control)
+    }
+
+    var ejectControl: WinampControl {
+        WinampControl(
+            id: AccessibilityID.MiniPlayer.searchButton, sprite: .eject, pressedOffset: 16,
+            control: PlayerControl(symbol: "eject.fill", label: String(localized: "Search"), action: self.actions.app.search)
+        )
+    }
+
+    var timeSprites: [WinampSprite] {
+        guard self.player.currentTrack != nil else {
+            return Self.digitColumns.map { .digit(nil, x: $0) }
+        }
+        let seconds = Int(min(self.elapsed.isFinite ? max(self.elapsed, 0) : 0, 59999))
+        let minutes = seconds / 60
+        let digits = [minutes / 10 % 10, minutes % 10, seconds % 60 / 10, seconds % 10]
+        let hundreds: [WinampSprite] = minutes < 100 ? [] : [.digit(minutes / 100, x: 36)]
+        return hundreds + zip(digits, Self.digitColumns).map { .digit($0, x: $1) }
+    }
+
+    private static let digitColumns = [48, 60, 78, 90]
+
+    private var elapsed: Double {
+        self.scrub.time(progress: self.player.progress, duration: self.player.duration)
+    }
+
+    private var doubleSizeControl: WinampControl {
+        let isOn = self.themes.winampLayout.isDoubleSize
+        let control = PlayerControl(
+            symbol: "plus.magnifyingglass", label: String(localized: "Double Size"),
+            value: isOn ? String(localized: "On") : String(localized: "Off"), isActive: isOn
+        ) {
+            HapticService.toggle()
+            self.themes.winampLayout.isDoubleSize.toggle()
+        }
+        return WinampControl(
+            id: AccessibilityID.MiniPlayer.sizeButton, frame: WinampSprite.doubleSize.frame,
+            sprite: isOn ? .doubleSize : nil, pressedSprite: .doubleSize, control: control
+        )
+    }
+
+    private var equalizerControl: WinampControl {
+        let sprite = WinampSprite.equalizer
+        return WinampControl(
+            id: AccessibilityID.MiniPlayer.equalizerButton, frame: sprite.frame, sprite: sprite, pressedSprite: sprite.movingSource(x: 46),
+            control: PlayerControl(symbol: "slider.vertical.3", label: String(localized: "Equalizer"), action: self.actions.app.equalizer)
+        )
+    }
+
+    private func modeControl(id: String, sprite: WinampSprite, control: PlayerControl) -> WinampControl {
+        WinampControl(id: id, sprite: sprite.movingSource(y: control.isActive ? 30 : 0), pressedOffset: 15, control: control)
+    }
+}

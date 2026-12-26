@@ -5,6 +5,7 @@ struct WinampControl: Identifiable {
     let frame: CGRect
     var sprite: WinampSprite?
     var pressedSprite: WinampSprite?
+    var slider: WinampSlider?
     let control: PlayerControl
 
     init(id: String, frame: CGRect, sprite: WinampSprite? = nil, pressedSprite: WinampSprite? = nil, control: PlayerControl) {
@@ -17,6 +18,22 @@ struct WinampControl: Identifiable {
 
     init(id: String, sprite: WinampSprite, pressedOffset: Int, control: PlayerControl) {
         self.init(id: id, frame: sprite.frame, sprite: sprite, pressedSprite: sprite.movingSource(y: pressedOffset), control: control)
+    }
+
+    init(id: String, slider: WinampSlider, pressedOffset: Int, control: PlayerControl) {
+        let thumb = control.isEnabled ? slider.thumbAtValue : nil
+        self.init(id: id, frame: slider.track.frame, sprite: thumb, pressedSprite: thumb?.movingSource(x: pressedOffset), control: control)
+        self.slider = slider
+    }
+
+    func sprites(isPressed: Bool) -> [WinampSprite] {
+        [self.slider?.track, isPressed ? self.pressedSprite ?? self.sprite : self.sprite].compactMap(\.self)
+    }
+
+    func adjust(by delta: Double) {
+        guard self.control.isEnabled, let slider else { return }
+        slider.adjust(by: delta)
+        self.control.action()
     }
 }
 
@@ -52,7 +69,9 @@ extension WinampPlayer {
                     Task { await player.playPause() }
                 }
             ),
+            self.stopControl,
             WinampControl(id: AccessibilityID.MiniPlayer.nextButton, sprite: .next, pressedOffset: 18, control: .next(player)),
+            self.ejectControl,
         ]
     }
 }

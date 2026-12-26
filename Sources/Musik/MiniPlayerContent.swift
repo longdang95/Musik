@@ -6,7 +6,7 @@ enum MiniPlayerContent: Equatable {
 
     @MainActor
     init(player: PlayerService, themes: ThemeStore) {
-        self = themes.activeSkin == nil ? .standard(player.miniPlayerPanel) : .winamp(WinampLayout())
+        self = themes.activeSkin == nil ? .standard(player.miniPlayerPanel) : .winamp(themes.winampLayout)
     }
 
     var size: NSSize {
