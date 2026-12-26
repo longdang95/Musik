@@ -1,12 +1,12 @@
 name: Feature Request
-description: Suggest a new feature or enhancement for Musik
+description: Suggest a new feature or enhancement for Musicc
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for suggesting a feature! Please describe what you'd like to see in Musik.
+        Thanks for suggesting a feature! Please describe what you'd like to see in Musicc.
 
   - type: checkboxes
     id: existing-issue

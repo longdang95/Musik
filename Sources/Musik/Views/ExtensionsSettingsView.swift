@@ -38,10 +38,10 @@ struct ExtensionsSettingsView: View {
             } header: {
                 Text(String(localized: "On the App Store"))
             } footer: {
-                Text(String(localized: "Musik adds these automatically after you install them."))
+                Text(String(localized: "Musicc adds these automatically after you install them."))
             }
             Section(String(localized: "About Extensions")) {
-                Text(String(localized: "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Musik.")).foregroundStyle(.secondary)
+                Text(String(localized: "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Musicc.")).foregroundStyle(.secondary)
                 Label { Text("Only WebKit-compatible extensions (with a valid **manifest.json**) are supported.", bundle: AppLocalization.bundle) } icon: { Image(systemName: "info.circle") }
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -69,7 +69,7 @@ struct ExtensionsSettingsView: View {
         } message: { notice in
             switch notice {
             case let .error(message): Text(message)
-            case let .restart(subject): Text("\(subject) will take effect after restarting Musik.")
+            case let .restart(subject): Text("\(subject) will take effect after restarting Musicc.")
             }
         }
         .sheet(item: self.$optionsPage) { page in
@@ -142,7 +142,7 @@ struct ExtensionsSettingsView: View {
                     Button(String(localized: "Review Version \(pending.version)…")) { Task { await self.reviewUpdate(of: ext) } }
                         .buttonStyle(.link).font(.caption).foregroundStyle(.orange)
                 } else if self.manager.updatedThisSession.contains(ext.id) {
-                    Button(String(localized: "Updated. Restart Musik to apply."), action: self.restartApp).buttonStyle(.link).font(.caption)
+                    Button(String(localized: "Updated. Restart Musicc to apply."), action: self.restartApp).buttonStyle(.link).font(.caption)
                 }
             }
             Spacer()

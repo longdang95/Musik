@@ -93,11 +93,11 @@ private struct YouTubeFeedbackToast: View {
             HStack(spacing: 12) {
                 Image(systemName: self.dismissal.action.systemImage)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.skinSecondary)
 
                 Text(self.dismissal.action.confirmationText ?? self.dismissal.action.title)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.skinPrimary)
                     .lineLimit(2)
 
                 Spacer(minLength: 0)
@@ -112,7 +112,7 @@ private struct YouTubeFeedbackToast: View {
                 Button(action: self.dismiss) {
                     Image(systemName: "xmark")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.skinSecondary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Dismiss"))

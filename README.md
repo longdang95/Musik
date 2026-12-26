@@ -1,4 +1,4 @@
-<h1 align="center">Musik</h1>
+<h1 align="center">Musicc</h1>
 
 <p align="center">A native macOS client for YouTube Music and YouTube, built with Swift and SwiftUI.</p>
 
@@ -10,8 +10,8 @@
     <th>YouTube</th>
   </tr>
   <tr>
-    <td><img src="docs/screenshot-ytm.png" alt="Musik YouTube Music screenshot"></td>
-    <td><img src="docs/screenshot-yt.png" alt="Musik YouTube screenshot"></td>
+    <td><img src="docs/screenshot-ytm.png" alt="Musicc YouTube Music screenshot"></td>
+    <td><img src="docs/screenshot-yt.png" alt="Musicc YouTube screenshot"></td>
   </tr>
 </table>
 
@@ -52,7 +52,7 @@
 ### Automation & Extensibility
 
 - 🧩 **[Extensions](docs/extensions.md)** — Load WebKit Web Extensions, including [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) and [SponsorBlock](https://github.com/ajayyy/SponsorBlock)
-- 🌐 **[Open in Musik](docs/browser-extension.md)** — Chrome and Safari extension that sends YouTube and YouTube Music videos from the browser to Musik with a right-click or the toolbar button
+- 🌐 **[Open in Musicc](docs/browser-extension.md)** — Chrome and Safari extension that sends YouTube and YouTube Music videos from the browser to Musicc with a right-click or the toolbar button
 - 🔗 **[URL Scheme](docs/url-scheme.md)** — Open songs directly with `musik://play?v=VIDEO_ID`; app-targeted YouTube watch and `youtu.be` links play in YouTube mode
 - ⚡️ **[Shortcuts, Siri & Spotlight](docs/shortcuts.md)** — Native actions to play music, playlists, and albums, control playback, and rate songs; Siri phrases; Library playlists and albums in Spotlight
 - 🤖 **[AppleScript Support](docs/applescript.md)** — Automate playback with scripts, Raycast, Alfred, and Shortcuts
@@ -70,18 +70,18 @@
 1. Go to the [latest release](https://github.com/longdang95/Musik/releases/latest) page.
 2. Under **Assets**, click the file whose name ends in `.dmg` to download it.
 3. Open the downloaded `.dmg` file from your **Downloads** folder.
-4. In the window that appears, drag the **Musik** icon onto the **Applications** folder.
-5. Open **Musik** from your **Applications** folder.
+4. In the window that appears, drag the **Musicc** icon onto the **Applications** folder.
+5. Open **Musicc** from your **Applications** folder.
 
-### Opening Musik for the First Time
+### Opening Musicc for the First Time
 
-Musik isn't signed or notarized by Apple, so the first time you open it, macOS shows a warning that the app can't be verified. This is expected. Use **one** of the options below to allow it. You only need to do this once.
+Musicc isn't signed or notarized by Apple, so the first time you open it, macOS shows a warning that the app can't be verified. This is expected. Use **one** of the options below to allow it. You only need to do this once.
 
 **Option 1: System Settings (no Terminal needed)**
 
-1. Try to open Musik once, then close the warning by clicking **Done**.
+1. Try to open Musicc once, then close the warning by clicking **Done**.
 2. Open **System Settings** and go to **Privacy & Security**.
-3. Scroll down to the **Security** section and click **Open Anyway** next to Musik.
+3. Scroll down to the **Security** section and click **Open Anyway** next to Musicc.
 4. Click **Open Anyway** again in the pop-up, then enter your password or use Touch ID.
 
 **Option 2: Terminal**
@@ -90,10 +90,10 @@ Musik isn't signed or notarized by Apple, so the first time you open it, macOS s
 2. Copy the command below, paste it into the Terminal window, and press Return:
 
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Musik.app
+   xattr -dr com.apple.quarantine /Applications/Musicc.app
    ```
 
-3. Open Musik from your **Applications** folder as usual.
+3. Open Musicc from your **Applications** folder as usual.
 
 ## Contributing
 
@@ -103,4 +103,4 @@ We welcome AI-assisted contributions! You can submit traditional PRs or **prompt
 
 ## Disclaimer
 
-Musik is an unofficial application and not affiliated with YouTube or Google Inc. in any way. "YouTube", "YouTube Music" and the "YouTube Logo" are registered trademarks of Google Inc.
+Musicc is an unofficial application and not affiliated with YouTube or Google Inc. in any way. "YouTube", "YouTube Music" and the "YouTube Logo" are registered trademarks of Google Inc.

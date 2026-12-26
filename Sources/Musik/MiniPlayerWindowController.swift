@@ -10,16 +10,32 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
     private var hostingView: NSHostingView<AnyView>?
     private weak var playerService: PlayerService?
     private var animationTargetFrame: NSRect?
+    private let themes: ThemeStore
 
-    static func makeTestInstance(window: NSWindow, playerService: PlayerService) -> MiniPlayerWindowController {
-        let controller = MiniPlayerWindowController()
+    private init(themes: ThemeStore = .shared) {
+        self.themes = themes
+    }
+
+    static func makeTestInstance(window: NSWindow, playerService: PlayerService, themes: ThemeStore) -> MiniPlayerWindowController {
+        let controller = MiniPlayerWindowController(themes: themes)
         controller.attach(window, playerService: playerService)
         return controller
     }
 
-    func show(playerService: PlayerService, client: any YTMusicClientProtocol, syncedLyricsService: SyncedLyricsService, authService: AuthService) {
-        let content = AnyView(
-            MiniPlayerWindow(client: client)
+    func show(
+        playerService: PlayerService,
+        client: any YTMusicClientProtocol,
+        syncedLyricsService: SyncedLyricsService,
+        authService: AuthService,
+        links: WinampPlayer.AppLinks
+    ) {
+        let actions = WinampPlayer.Actions(
+            minimize: { [weak self] in self?.miniaturizeFromUserAction() },
+            close: { [weak self] in self?.closeFromUserAction() },
+            app: links
+        )
+        let rootView = AnyView(
+            MiniPlayerWindow(client: client, themes: self.themes, winampActions: actions)
                 .environment(playerService)
                 .environment(WebKitManager.shared)
                 .environment(authService)
@@ -28,17 +44,17 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
                 .environment(syncedLyricsService)
         )
         if let hostingView {
-            hostingView.rootView = content
+            hostingView.rootView = rootView
         } else {
-            let hostingView = NSHostingView(rootView: content)
+            let hostingView = NSHostingView(rootView: rootView)
             hostingView.sizingOptions = []
             hostingView.safeAreaRegions = []
             self.hostingView = hostingView
-            self.attach(Self.makeWindow(contentView: hostingView, panel: playerService.miniPlayerPanel), playerService: playerService)
+            self.attach(Self.makeWindow(contentView: hostingView, content: self.content(for: playerService)), playerService: playerService)
         }
         self.playerService = playerService
         playerService.isMiniPlayerMiniaturized = self.window?.isMiniaturized ?? false
-        self.syncWindowState(animated: false)
+        self.syncWindowState(animated: false, keepingOnScreen: self.themes.activeSkin != nil)
         self.window?.orderFront(nil)
     }
 
@@ -62,17 +78,17 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         self.window?.orderFrontRegardless()
     }
 
-    func syncWindowState(animated: Bool = true) {
-        guard let window, let panel = self.playerService?.miniPlayerPanel else { return }
-        window.level = SettingsManager.shared.keepMiniPlayerOnTop ? .floating : .normal
-        window.contentMinSize = Self.size(for: .compact)
-        window.contentMaxSize = Self.size(for: .lyrics)
-        window.minSize = window.contentMinSize
-        window.maxSize = window.contentMaxSize
-        var frame = self.animationTargetFrame ?? window.frame
-        let size = Self.size(for: panel)
-        frame.origin.y += frame.height - size.height
-        frame.size = size
+    func themeDidChange() {
+        guard let window, let content = self.playerService.map(self.content), content.size != window.frame.size else { return }
+        self.syncWindowState(animated: false, keepingOnScreen: true)
+    }
+
+    func syncWindowState(animated: Bool = true, keepingOnScreen: Bool = false) {
+        guard let window, let content = self.playerService.map(self.content) else { return }
+        window.level = self.themes.settings.keepMiniPlayerOnTop ? .floating : .normal
+        let current = self.animationTargetFrame ?? window.frame
+        Self.applyStyle(of: content, to: window)
+        let frame = Self.frame(for: content, replacing: current, keepingOnScreen: keepingOnScreen)
         guard animated else {
             self.animationTargetFrame = nil
             Self.setFrameImmediately(frame, on: window)
@@ -142,22 +158,52 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         self.playerService = nil
     }
 
-    static func size(for panel: PlayerPresentation.MiniPlayerPanel) -> NSSize {
-        switch panel {
-        case .compact: NSSize(width: 320, height: 184)
-        case .expanded: NSSize(width: 320, height: 320)
-        case .lyrics: NSSize(width: 320, height: 500)
-        }
+    private func content(for player: PlayerService) -> MiniPlayerContent {
+        MiniPlayerContent(player: player, themes: self.themes)
     }
 
-    private static func makeWindow(contentView: NSView, panel: PlayerPresentation.MiniPlayerPanel) -> NSWindow {
-        let window = NSWindow(
-            contentRect: NSRect(origin: .zero, size: Self.size(for: panel)),
-            styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+    private static func applyStyle(of content: MiniPlayerContent, to window: NSWindow) {
+        if window.styleMask != content.styleMask {
+            window.styleMask = content.styleMask
+            for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                window.standardWindowButton(button)?.isHidden = true
+            }
+        }
+        let limits = content.sizeLimits
+        window.contentMinSize = limits.min
+        window.contentMaxSize = limits.max
+        window.minSize = limits.min
+        window.maxSize = limits.max
+    }
+
+    private static func frame(for content: MiniPlayerContent, replacing current: NSRect, keepingOnScreen: Bool) -> NSRect {
+        var frame = NSRect(origin: NSPoint(x: current.minX, y: current.maxY - content.size.height), size: content.size)
+        guard let screen = self.screenArea(under: current) else { return frame }
+        if keepingOnScreen || content.isWinamp && content.size != current.size {
+            frame.origin.x = max(min(frame.minX, screen.maxX - frame.width), screen.minX)
+        }
+        if keepingOnScreen {
+            frame.origin.y = min(max(frame.minY, screen.minY), screen.maxY - frame.height)
+        }
+        return frame
+    }
+
+    private static func screenArea(under frame: NSRect) -> NSRect? {
+        func overlap(_ area: NSRect) -> CGFloat {
+            let shared = area.intersection(frame)
+            return shared.width * shared.height
+        }
+        return NSScreen.screens.map(\.visibleFrame).max { overlap($0) < overlap($1) }
+    }
+
+    private static func makeWindow(contentView: NSView, content: MiniPlayerContent) -> NSWindow {
+        let window = MiniPlayerHostWindow(
+            contentRect: NSRect(origin: .zero, size: content.size),
+            styleMask: MiniPlayerContent.standard(.compact).styleMask,
             backing: .buffered,
             defer: false
         )
-        let containerView = NSView(frame: NSRect(origin: .zero, size: Self.size(for: panel)))
+        let containerView = NSView(frame: NSRect(origin: .zero, size: content.size))
         contentView.frame = containerView.bounds
         contentView.autoresizingMask = [.width, .height]
         containerView.addSubview(contentView)

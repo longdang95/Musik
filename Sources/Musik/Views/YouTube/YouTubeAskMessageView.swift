@@ -8,11 +8,11 @@ struct YouTubeAskMessageView: View {
         case .user:
             Text(verbatim: self.message.text)
                 .font(.callout.weight(.medium))
-                .foregroundStyle(.primary)
+                .foregroundStyle(.skinPrimary)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
-                .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 10))
+                .background(.skinSurface(else: Color.accentColor.opacity(0.12)), in: .rect(cornerRadius: 10))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .accessibilityLabel(
                     String(
@@ -35,7 +35,7 @@ struct YouTubeAskMessageView: View {
                     .accessibilityHidden(true)
             }
         }
-        .foregroundStyle(.primary)
+        .foregroundStyle(.skinPrimary)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)

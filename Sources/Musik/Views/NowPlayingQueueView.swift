@@ -23,7 +23,7 @@ struct NowPlayingQueueView: View {
         HStack(alignment: .firstTextBaseline) {
             Text(String(localized: "Up Next"))
                 .font(.system(size: self.isCompact ? 13 : 20, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.skin(\.primary, else: .white))
 
             Spacer()
 
@@ -33,10 +33,10 @@ struct NowPlayingQueueView: View {
                 } label: {
                     Text(String(localized: "Clear"))
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(.skin(\.primary, else: .white.opacity(0.85)))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 5)
-                        .background(.white.opacity(0.12), in: .capsule)
+                        .background(.skinSurface(else: .white.opacity(0.12)), in: .capsule)
                         .contentShape(.capsule)
                 }
                 .buttonStyle(.plain)
@@ -49,11 +49,11 @@ struct NowPlayingQueueView: View {
         VStack(spacing: 8) {
             Text(String(localized: "No Queue"))
                 .font(.headline)
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(.skin(\.primary, else: .white.opacity(0.8)))
 
             Text(String(localized: "Play songs from a playlist or album to build your queue."))
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.skin(\.secondary, else: .white.opacity(0.5)))
                 .multilineTextAlignment(.center)
         }
         .padding(.horizontal, self.isCompact ? 16 : 0)
@@ -153,7 +153,7 @@ struct NowPlayingQueueRow: View {
                     Text(duration.playbackClock)
                         .font(.system(size: 12))
                         .monospacedDigit()
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.skin(\.tertiary, else: .white.opacity(0.45)))
                 }
             }
             .padding(.horizontal, self.isCompact ? 8 : 10)
@@ -191,7 +191,7 @@ struct NowPlayingQueueRow: View {
             HStack(spacing: 6) {
                 Text(self.entry.song.title)
                     .font(.system(size: self.isCompact ? 12 : 13, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.skin(\.primary, else: .white))
                 if self.entry.song.isExplicit {
                     ExplicitBadge()
                 }
@@ -204,7 +204,7 @@ struct NowPlayingQueueRow: View {
             }
             Text(self.artistName)
                 .font(.system(size: self.isCompact ? 11 : 12))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.skin(\.secondary, else: .white.opacity(0.6)))
         }
         .lineLimit(1)
     }
@@ -235,11 +235,11 @@ struct NowPlayingQueueRow: View {
         self.isCompact ? 4 : 5
     }
 
-    private var background: Color {
+    private var background: AnyShapeStyle {
         if self.position == .current {
-            return .white.opacity(0.14)
+            return AnyShapeStyle(.skinSurface(else: .white.opacity(0.14)))
         }
-        return self.isHovering ? .white.opacity(0.08) : .clear
+        return self.isHovering ? AnyShapeStyle(.skin(\.surface, opacity: 0.4, else: .white.opacity(0.08))) : AnyShapeStyle(.clear)
     }
 
     private var artistName: String {

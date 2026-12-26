@@ -1,6 +1,6 @@
 # Keyboard Shortcuts
 
-Musik provides keyboard control for playback and navigation while preserving standard macOS window shortcuts.
+Musicc provides keyboard control for playback and navigation while preserving standard macOS window shortcuts.
 
 ## Playback
 
@@ -16,7 +16,7 @@ Musik provides keyboard control for playback and navigation while preserving sta
 | `⇧⌘M`    | Switch to Mini Player               |
 | `Esc`    | Close the full screen Now Playing view |
 
-Mute is still available from the Playback menu and AppleScript, but Musik intentionally does not assign a default mute shortcut so the native macOS minimize shortcut (`⌘M`) continues to work.
+Mute is still available from the Playback menu and AppleScript, but Musicc intentionally does not assign a default mute shortcut so the native macOS minimize shortcut (`⌘M`) continues to work.
 
 `Space` also toggles playback while the sidebar or the queue panel has focus in the main window. It still types a space in text fields, and a focused button or card keeps `Space` for activation.
 
@@ -47,7 +47,7 @@ With macOS Keyboard navigation enabled, `Tab` moves between shelf cards and each
 song's Like/Unlike control. `⇧Tab` moves in reverse. `Return` or `Space` activates
 the focused card or toggles the focused Like/Unlike control.
 
-On a YouTube video, `F` or double-clicking the video toggles Musik's full screen
+On a YouTube video, `F` or double-clicking the video toggles Musicc's full screen
 player, the same as the player bar's full screen button.
 
 With **Show Controls on Video** on (Settings → YouTube), any key press outside a

@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct GeneralSettingsView: View {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(AuthService.self) private var authService
     @State private var settings = SettingsManager.shared
     @State private var cacheSize = String(localized: "Calculating...")
@@ -13,7 +12,7 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             self.accountSection
-            self.appearanceSection
+            AppearanceSettingsSection()
             self.behaviorSection
             Section(String(localized: "Language")) {
                 Self.picker(String(localized: "Content Language"), self.$settings.contentLanguage, SettingsManager.ContentLanguage.allCases, \.displayName)
@@ -44,7 +43,7 @@ struct GeneralSettingsView: View {
             Button(String(localized: "Retry")) { self.signOut() }
             Button(String(localized: "OK"), role: .cancel) { self.signOutFailurePresented = false }
         } message: {
-            Text("Musik could not remove saved sign-in data. Try signing out again before quitting.", comment: "Sign-out durable storage failure message")
+            Text("Musicc could not remove saved sign-in data. Try signing out again before quitting.", comment: "Sign-out durable storage failure message")
         }
         .frame(minWidth: 400, minHeight: 300)
         .localizedNavigationTitle("General")
@@ -60,38 +59,6 @@ struct GeneralSettingsView: View {
                 }
             }
         }
-    }
-
-    private var appearanceSection: some View {
-        Section(String(localized: "Appearance")) {
-            Self.picker(String(localized: "App Appearance"), self.$settings.appearance, AppAppearance.allCases, \.displayName)
-                .help(String(localized: "Choose light or dark mode for Musik, or match the macOS setting"))
-            Toggle(isOn: self.$settings.deepColorMatchEnabled) {
-                Text(String(localized: "Color Match"))
-                Text(String(localized: "Colors the window, text, and controls to match the current page or what’s playing"))
-            }
-            Toggle(isOn: self.$settings.matchesHomeBackground) {
-                Text(String(localized: "Home Background"))
-                Text(String(localized: "Colors the background of Home and other browsing pages to match what’s playing"))
-            }
-            Self.picker(String(localized: "Background Style"), self.$settings.backgroundStyle, ColorMatchStyle.allCases, \.displayName)
-                .help(String(localized: "Static keeps the background still. Animated moves it gently. Live follows video colors during playback."))
-            self.progressiveBlurToggle
-        }
-    }
-
-    private var progressiveBlurToggle: some View {
-        let availability = ProgressiveBlur.Availability.current(reduceTransparency: self.reduceTransparency)
-        let isAvailable = availability == .available
-        return Toggle(isOn: isAvailable ? self.$settings.progressiveBlurEnabled : .constant(false)) {
-            Text(String(localized: "Progressive Blur"))
-            switch availability {
-            case .available: Text(String(localized: "Gradually blurs content under the page title and behind the player"))
-            case .reducedTransparency: Text(String(localized: "Unavailable while Reduce Transparency is on in System Settings"))
-            case .unsupported: Text(String(localized: "Not supported by this version of macOS"))
-            }
-        }
-        .disabled(!isAvailable)
     }
 
     private var behaviorSection: some View {

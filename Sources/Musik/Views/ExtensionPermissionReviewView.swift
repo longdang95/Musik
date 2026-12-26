@@ -25,7 +25,7 @@ struct ExtensionPermissionReviewView: View {
         }
         rows += ExtensionPermissions.describedPermissions(in: requested).compactMap { ExtensionPermissions.accessDescription(for: $0) }
         if ExtensionPermissions.containsUndescribedPermission(requested) {
-            rows.append(ExtensionAccessDescription(symbol: "exclamationmark.triangle", title: String(localized: "Other access requested"), detail: String(localized: "Musik can’t explain this request. Check Technical details before turning it on.")))
+            rows.append(ExtensionAccessDescription(symbol: "exclamationmark.triangle", title: String(localized: "Other access requested"), detail: String(localized: "Musicc can’t explain this request. Check Technical details before turning it on.")))
         }
         if rows.isEmpty {
             rows.append(ExtensionAccessDescription(symbol: "doc", title: String(localized: "No extra access requested"), detail: String(localized: "No webpage or sign-in access has been requested.")))
@@ -128,7 +128,7 @@ struct ExtensionPermissionReviewView: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(String(localized: "Takes effect after restarting Musik.")).font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "Takes effect after restarting Musicc.")).font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 10) {
                 Spacer()
                 Button(String(localized: "Not Now"), action: self.cancel).buttonStyle(.bordered).keyboardShortcut(.cancelAction)

@@ -1,6 +1,6 @@
 # Testing Guide
 
-This document covers testing strategies, commands, and best practices for Musik.
+This document covers testing strategies, commands, and best practices for Musicc.
 
 > 🔁 **Default local loop lives in `AGENTS.md`** — Stay CLI-first for everyday verification: `swift build`, `swift test --skip MusikUITests --no-parallel`, then `swiftlint --strict && swiftformat .`. Use Xcode/`xcodebuild` only for UI/runtime debugging, scheme-specific investigation, or CI parity.
 

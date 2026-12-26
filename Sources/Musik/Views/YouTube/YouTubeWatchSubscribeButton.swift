@@ -4,6 +4,8 @@ struct YouTubeWatchSubscribeButton: View {
     let isSubscribed: Bool
     let toggle: () -> Void
 
+    @Environment(\.deepColorTheme) private var theme
+
     var body: some View {
         Button(action: self.toggle) {
             Text(
@@ -12,12 +14,12 @@ struct YouTubeWatchSubscribeButton: View {
                     : String(localized: "Subscribe")
             )
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(self.isSubscribed ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
+            .foregroundStyle(self.isSubscribed ? AnyShapeStyle(.skinPrimary) : AnyShapeStyle(.skin(\.onAccent, else: .white)))
             .padding(.horizontal, 16)
             .frame(height: 36)
             .compatGlass(
                 interactive: true,
-                tint: self.isSubscribed ? nil : PackageResourceLookup.brandAccent,
+                tint: self.isSubscribed ? nil : self.theme.skinAccent,
                 in: Capsule()
             )
             .contentShape(Capsule())

@@ -16,7 +16,7 @@ struct YouTubeAskConversationView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Try asking:")
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.skinTertiary)
 
                     YouTubeAskSuggestionsView(viewModel: self.viewModel, focusedControl: self.focusedControl)
                 }
@@ -44,7 +44,7 @@ struct YouTubeAskConversationView: View {
         if let error = self.viewModel.presentationError {
             Label(YouTubeAskAccessibilityCopy.errorText(for: error), systemImage: "exclamationmark.triangle")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.skinSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(AccessibilityID.YouTubeContent.askStatus)
                 .id(YouTubeAskPanelView.ScrollTarget.status)
@@ -54,7 +54,7 @@ struct YouTubeAskConversationView: View {
                     .controlSize(.small)
                 Text(self.activityText)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.skinSecondary)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(AccessibilityID.YouTubeContent.askStatus)

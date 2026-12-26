@@ -48,7 +48,7 @@ struct YouTubeAskInputRow: View {
                 self.viewModel.inputText = ""
             } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.skinSecondary)
             }
             .buttonStyle(.plain)
             .disabled(self.viewModel.isBusy)
@@ -62,7 +62,7 @@ struct YouTubeAskInputRow: View {
         } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.skinSecondary)
         }
         .buttonStyle(.plain)
         .focused(self.focusedControl, equals: .close)

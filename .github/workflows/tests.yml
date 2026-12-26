@@ -198,12 +198,12 @@ jobs:
         run: Scripts/build-app.sh debug
 
       - name: Verify packaged app
-        run: Scripts/verify-release-app.sh --bundle-id com.longdang95.Musik.debug .build/app/Musik.app
+        run: Scripts/verify-release-app.sh --bundle-id com.longdang95.Musik.debug .build/app/Musicc.app
 
       - name: Install app for UI tests
         run: |
-          sudo cp -R .build/app/Musik.app /Applications/Musik.app
-          /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister -f /Applications/Musik.app
+          sudo cp -R .build/app/Musicc.app /Applications/Musicc.app
+          /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister -f /Applications/Musicc.app
 
       - name: Run UI tests
         run: |

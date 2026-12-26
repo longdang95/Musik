@@ -72,7 +72,7 @@ enum Accounts {
     static func status(_ settings: Settings) {
         print("🔐 Authentication Status\n========================\n")
         guard let credentials = settings.credentials else {
-            print("❌ No cookies found\n\nTo enable authenticated API access:\n  1. Run the Musik app\n  2. Sign in to YouTube Music")
+            print("❌ No cookies found\n\nTo enable authenticated API access:\n  1. Run the Musicc app\n  2. Sign in to YouTube Music")
             return print("  3. The app will save cookies to ~/Library/Application Support/Musik/\n  4. Run this tool again")
         }
         let matching = credentials.matching
@@ -97,7 +97,7 @@ enum Accounts {
 
     static func slots(_ settings: Settings) async {
         print("🔍 Discovering Accounts\n=======================\n")
-        guard let credentials = settings.credentials else { return print("❌ No cookies found. Please sign in to Musik first.") }
+        guard let credentials = settings.credentials else { return print("❌ No cookies found. Please sign in to Musicc first.") }
         let connection: Result<InnerTube, any Error>
         do {
             connection = try await .success(InnerTube.connect(settings, cookies: credentials.cookies))
@@ -168,7 +168,7 @@ enum Accounts {
 
     static func brands(_ settings: Settings) async {
         print("🔍 Discovering Brand Accounts\n=============================\n")
-        guard let credentials = settings.credentials else { return print("❌ No cookies found. Please sign in to Musik first.") }
+        guard let credentials = settings.credentials else { return print("❌ No cookies found. Please sign in to Musicc first.") }
         do {
             let api = try await InnerTube.connect(settings, cookies: credentials.isUsable ? credentials.cookies : [])
             let (json, status) = try await api.json("account/accounts_list", [:], auth: credentials)

@@ -41,6 +41,7 @@ struct YouTubeAskPanelView: View {
                 self.scrollingContent
             }
             .frame(width: 500)
+            .foregroundStyle(.skinPrimary)
             .compatGlass(interactive: true, in: .rect(cornerRadius: 20))
             .compatGlassID("youtubeAskPanel", in: self.askPanelNamespace)
         }
@@ -86,7 +87,7 @@ struct YouTubeAskPanelView: View {
                 comment: "Disclosure shown in the YouTube Ask Gemini panel"
             )
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.skinSecondary)
             .fixedSize(horizontal: false, vertical: true)
 
             YouTubeAskConversationView(viewModel: self.viewModel, focusedControl: self.$focusedControl)

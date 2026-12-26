@@ -41,7 +41,7 @@ struct LyricsExplanationView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "heart.circle.fill")
-                    .foregroundStyle(.pink)
+                    .foregroundStyle(.skin(\.accent, else: .pink))
                 if let mood {
                     Text(mood.capitalized)
                         .font(.subheadline.weight(.medium))
@@ -60,7 +60,7 @@ struct LyricsExplanationView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
         }
-        .background(.purple.opacity(0.05))
+        .background(.skin(\.surface, opacity: 0.4, else: .purple.opacity(0.05)))
     }
 
     private func themesRow(_ themes: [String]) -> some View {
@@ -71,7 +71,7 @@ struct LyricsExplanationView: View {
                         .font(.caption)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
-                        .background(.purple.opacity(0.2))
+                        .background(.skinSurface(else: .purple.opacity(0.2)))
                         .clipShape(Capsule())
                 }
             }

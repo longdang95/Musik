@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug or unexpected behavior in Musik
+description: Report a bug or unexpected behavior in Musicc
 title: "[Bug]: "
 labels: ["bug", "triage"]
 body:
@@ -63,8 +63,8 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: Musik Version
-      description: What version of Musik are you using? (Check About Musik)
+      label: Musicc Version
+      description: What version of Musicc are you using? (Check About Musicc)
       placeholder: e.g., 1.0.0
     validations:
       required: true

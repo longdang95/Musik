@@ -87,6 +87,7 @@ private final class VolumeOverlayAnchorView: NSView {
             self.panel = panel
             self.hostingView = hostingView
         }
+        self.panel?.appearance = self.window?.appearance
         self.reposition()
         guard let panel, panel.parent != nil, self.mouseMonitor == nil else { return }
         panel.orderFront(nil)

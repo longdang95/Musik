@@ -6,6 +6,11 @@ struct DeepColorTheme: Equatable {
         case immersive
     }
 
+    enum Source {
+        case artwork
+        case skin
+    }
+
     static let surfaceOpacity = 0.7
 
     struct Motion: Equatable {
@@ -18,6 +23,7 @@ struct DeepColorTheme: Equatable {
         let relief: Double
     }
 
+    let source: Source
     let depth: Depth
     let motion: Motion
     let mesh: [OKLabColor]
@@ -29,7 +35,7 @@ struct DeepColorTheme: Equatable {
     let onAccent: OKLabColor
     let surface: OKLabColor
     let textBackgrounds: [OKLabColor]
-    private let contrastLimit: Double
+    let contrastLimit: Double
 
     init(palette: ArtworkPalette, backdrop: ArtworkPalette? = nil, depth: Depth, colorScheme: ColorScheme, motion: Motion = .calm) {
         let tones = Tones(depth: depth, isDark: colorScheme == .dark, relief: motion.relief)
@@ -49,6 +55,7 @@ struct DeepColorTheme: Equatable {
         let support = palette.support(for: highlight)
         let secondary = tones.secondary(depth == .ambient && support.chroma < 0.04 ? highlight : support)
 
+        self.source = .artwork
         self.depth = depth
         self.motion = motion
         self.mesh = mesh

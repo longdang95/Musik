@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-APP_PATH="$ROOT/.build/app/Musik.app"
+APP_PATH="$ROOT/.build/app/Musicc.app"
 REQUIRE_DEVELOPER_ID=false
 EXPECTED_BUNDLE_ID="com.longdang95.Musik"
 
@@ -20,13 +20,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     --help|-h)
       cat <<USAGE
-Usage: Scripts/verify-release-app.sh [--require-developer-id] [--bundle-id ID] [path/to/Musik.app]
+Usage: Scripts/verify-release-app.sh [--require-developer-id] [--bundle-id ID] [path/to/Musicc.app]
 
 Checks:
   - Info.plist contains Sparkle's sandboxed installer launcher key
   - sandbox entitlements include Sparkle's installer/status mach lookups
   - Sparkle Installer.xpc is embedded
   - App Intents metadata and App Shortcut phrases are embedded
+  - all bundled Winamp skins are embedded
   - the Safari web extension is embedded with native messaging
   - codesign verification succeeds
   - optional Developer ID Application signing identity is used
@@ -100,6 +101,11 @@ assets_car = app_path / "Contents/Resources/Assets.car"
 if not assets_car.exists():
     errors.append(f"Compiled main asset catalog is missing at {assets_car}")
 
+resource_bundle = app_path / "Contents/Resources/Musik_Musik.bundle"
+for skin in ("base-2.91", "Winamp3_Classified_v5.5", "Winamp5_Classified_v5.5"):
+    if not any((resource_bundle / folder / f"Skins/{skin}.wsz").is_file() for folder in ("", "Contents/Resources")):
+        errors.append(f"Skin {skin}.wsz is missing in {resource_bundle}")
+
 safari_extension = app_path / "Contents/PlugIns/MusikSafariExtension.appex"
 safari_info_path = safari_extension / "Contents/Info.plist"
 safari_manifest_path = safari_extension / "Contents/Resources/manifest.json"
@@ -131,7 +137,7 @@ if entitlements.get("com.apple.security.app-sandbox") is True:
             + ", ".join(missing)
         )
 else:
-    errors.append("Musik release app must be sandboxed")
+    errors.append("Musicc release app must be sandboxed")
 
 if errors:
     for error in errors:
