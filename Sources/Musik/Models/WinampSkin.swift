@@ -60,7 +60,7 @@ struct WinampSkin {
         self.sheets = sheets
         self.playlistColors = PlaylistColors(file: archive.file(named: "pledit.txt"))
         self.visualizerColors = Self.visualizerColors(file: archive.file(named: "viscolor.txt"))
-        self.preview = self.drawIdlePlayer()
+        self.preview = self.draw(WinampSprite.idlePlayer, size: Self.playerSize)
     }
 
     func sheet(_ sheet: Sheet) -> CGImage? {

@@ -392,6 +392,12 @@ Publishes `isConnected` from an `NWPathMonitor` path update handler.
 
 Owns the themes, the selection and the classic Winamp skins behind them. `selected` resolves `SettingsManager.themeID` and falls back to Default, `activeSkin` is `nil` under Default, and `skin(for:)` reads and keeps a skin. `add(_:)` checks a `.wsz` file and copies it into `SkinLibrary`'s folder, and `remove(_:)` deletes an added skin. See [ADR-0066](adr/0066-themes-and-winamp-skins.md).
 
+### WinampPlayer
+
+**File**: `Sources/Musik/Views/Winamp/WinampPlayer.swift`
+
+Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which button is pressed. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md).
+
 ### SettingsManager
 
 **File**: `Sources/Musik/Services/SettingsManager.swift`

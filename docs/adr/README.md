@@ -101,3 +101,4 @@ What becomes easier or more difficult because of this change?
 | [0064](0064-live-dynamic-island-equalizer.md) | Live equalizer in the Dynamic Island | Accepted |
 | [0065](0065-musicc-display-name.md) | Musicc display name and icon | Accepted |
 | [0066](0066-themes-and-winamp-skins.md) | Themes and classic Winamp skins | Accepted |
+| [0067](0067-winamp-player.md) | Winamp player in the mini player window | Accepted |
