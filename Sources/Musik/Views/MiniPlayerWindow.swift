@@ -178,7 +178,7 @@ struct MiniPlayerWindow: View {
                 .font(.system(size: 13, weight: titleWeight))
                 .foregroundStyle(.artwork(titleRole, else: .white.opacity(0.96)))
                 .accessibilityIdentifier(AccessibilityID.MiniPlayer.trackTitle)
-            Text(artist.isEmpty ? String(localized: "Musik") : artist)
+            Text(artist.isEmpty ? String(localized: "Musicc") : artist)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.artwork(artistRole, else: .white.opacity(0.78 * artistOpacity)))
                 .accessibilityIdentifier(AccessibilityID.MiniPlayer.trackArtist)

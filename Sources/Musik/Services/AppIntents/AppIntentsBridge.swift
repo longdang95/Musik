@@ -11,10 +11,10 @@ enum AppIntentsError: Error, Equatable, CustomLocalizedStringResourceConvertible
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .notReady: "Musik is still starting up. Try again in a moment."
-        case .nothingPlaying: "Nothing is playing in Musik."
-        case .signInRequired: "Sign in to YouTube Music in Musik first."
-        case .musicDisabled: "YouTube Music is disabled in Musik's App Mode settings."
+        case .notReady: "Musicc is still starting up. Try again in a moment."
+        case .nothingPlaying: "Nothing is playing in Musicc."
+        case .signInRequired: "Sign in to YouTube Music in Musicc first."
+        case .musicDisabled: "YouTube Music is disabled in Musicc's App Mode settings."
         case let .noResults(query): "No songs found for “\(query)”."
         case let .playbackFailed(title): "Couldn't play “\(title)”."
         case let .ratingFailed(title): "Couldn't rate “\(title)”."

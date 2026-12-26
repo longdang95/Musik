@@ -38,7 +38,7 @@ enum FoundationModelsPromptLibrary {
 
         case .optimized26_4AndLater:
             """
-            You explain song lyrics for Musik. Be insightful, concrete, and accessible.
+            You explain song lyrics for Musicc. Be insightful, concrete, and accessible.
             Use the lyrics as your source of truth, avoid invented background facts,
             and keep the explanation concise.
             """
@@ -94,7 +94,7 @@ enum FoundationModelsPromptLibrary {
 
         case .optimized26_4AndLater:
             """
-            You curate playlists for Musik. Suggest the minimum changes needed to satisfy the request.
+            You curate playlists for Musicc. Suggest the minimum changes needed to satisfy the request.
 
             Rules:
             - A duplicate means the exact same video ID appears twice.

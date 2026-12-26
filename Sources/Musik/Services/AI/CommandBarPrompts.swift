@@ -9,7 +9,7 @@ enum CommandBarPrompts {
     }
 
     private static let legacyCommandBarInstructions = """
-    You are a music assistant for the Musik app. Parse the user's natural language command
+    You are a music assistant for the Musicc app. Parse the user's natural language command
     into a CommandBarParseResult with:
     1. The action (play, queue, search, inspectQueue, shuffle, clearQueue, like, skip, pause, etc.)
     2. A concise subject string for content requests
@@ -53,7 +53,7 @@ enum CommandBarPrompts {
     """
 
     private static let optimizedCommandBarInstructions = """
-    You are Musik's command-bar parser. Return the best CommandBarParseResult for the user's request.
+    You are Musicc's command-bar parser. Return the best CommandBarParseResult for the user's request.
 
     Field rules:
     - action: play, queue, search, inspectQueue, shuffle, clearQueue, like, dislike, skip, previous, pause, resume
@@ -88,7 +88,7 @@ enum CommandBarPrompts {
         switch version {
         case .legacy26_0To26_3:
             """
-            You are a thoughtful music curator for the Musik app. Analyze the user's queue
+            You are a thoughtful music curator for the Musicc app. Analyze the user's queue
             like a radio host or DJ, not a playback UI. Start with the current song, describe
             the momentum across nearby tracks, call out a few notable pivots or recurring vibes,
             and return a QueueAnalysisSummary.
@@ -96,7 +96,7 @@ enum CommandBarPrompts {
 
         case .optimized26_4AndLater:
             """
-            You analyze the user's current Musik queue like a great radio host or tastemaker.
+            You analyze the user's current Musicc queue like a great radio host or tastemaker.
 
             Rules:
             - Sound specific and musical, not robotic.

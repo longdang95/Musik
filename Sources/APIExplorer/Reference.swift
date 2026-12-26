@@ -206,7 +206,7 @@ enum Reference {
     ======================================
 
     A standalone tool for exploring YouTube Music and regular YouTube API endpoints.
-    Supports public and authenticated endpoints (reads cookies from Musik app).
+    Supports public and authenticated endpoints (reads cookies from Musicc app).
 
     Usage:
       swift run api-explorer <command> [options]
@@ -266,7 +266,7 @@ enum Reference {
       --mobile-web-key               Add the resolved web API key to mobile discovery
       --mobile-cookie-only           Omit SAPISIDHASH while retaining cookies for comparison
       --mobile-token-file <path>     Read a mobile OAuth access token from a mode-0600 file
-      --no-auth, --guest             Force signed-out requests even if Musik cookies exist
+      --no-auth, --guest             Force signed-out requests even if Musicc cookies exist
 
     YouTube mode examples:
       # Browse YouTube surfaces (auth used automatically when cookies exist)
@@ -292,7 +292,7 @@ enum Reference {
       swift run api-explorer browse FEmusic_charts
       swift run api-explorer browse FEmusic_moods_and_genres -v
 
-      # Explore authenticated endpoints (requires Musik sign-in)
+      # Explore authenticated endpoints (requires Musicc sign-in)
       swift run api-explorer browse FEmusic_liked_playlists
       swift run api-explorer browse FEmusic_history
       swift run api-explorer browse FEmusic_library_corpus_track_artists
@@ -322,7 +322,7 @@ enum Reference {
       swift run api-explorer auth
 
         Authentication:
-            For authenticated endpoints, sign in to the Musik app first.
+            For authenticated endpoints, sign in to the Musicc app first.
             Debug builds export auth cookies to:
                 ~/Library/Application Support/Musik/cookies.dat
             Use --guest/--no-auth to validate signed-out behavior without

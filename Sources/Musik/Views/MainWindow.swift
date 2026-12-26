@@ -80,7 +80,7 @@ struct MainWindow: View {
         if self.auth.isCookieRestoreUnavailable {
             SignInRequiredView(
                 title: String(localized: "Sign-In Temporarily Unavailable"),
-                message: String(localized: "Musik could not read saved sign-in data. Retry to restore your session.")
+                message: String(localized: "Musicc could not read saved sign-in data. Retry to restore your session.")
             )
         } else if self.isReady {
             self.mainContent

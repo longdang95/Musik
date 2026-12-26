@@ -89,7 +89,7 @@ class MusikUITestCase: XCTestCase {
     }
 
     private static func makeApplication() -> XCUIApplication {
-        let appURL = URL(fileURLWithPath: "/Applications/Musik.app")
+        let appURL = URL(fileURLWithPath: "/Applications/Musicc.app")
         let app = FileManager.default.fileExists(atPath: appURL.path)
             ? XCUIApplication(url: appURL)
             : XCUIApplication(bundleIdentifier: "com.longdang95.Musik")

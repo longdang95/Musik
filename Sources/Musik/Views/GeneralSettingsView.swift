@@ -44,7 +44,7 @@ struct GeneralSettingsView: View {
             Button(String(localized: "Retry")) { self.signOut() }
             Button(String(localized: "OK"), role: .cancel) { self.signOutFailurePresented = false }
         } message: {
-            Text("Musik could not remove saved sign-in data. Try signing out again before quitting.", comment: "Sign-out durable storage failure message")
+            Text("Musicc could not remove saved sign-in data. Try signing out again before quitting.", comment: "Sign-out durable storage failure message")
         }
         .frame(minWidth: 400, minHeight: 300)
         .localizedNavigationTitle("General")
@@ -65,7 +65,7 @@ struct GeneralSettingsView: View {
     private var appearanceSection: some View {
         Section(String(localized: "Appearance")) {
             Self.picker(String(localized: "App Appearance"), self.$settings.appearance, AppAppearance.allCases, \.displayName)
-                .help(String(localized: "Choose light or dark mode for Musik, or match the macOS setting"))
+                .help(String(localized: "Choose light or dark mode for Musicc, or match the macOS setting"))
             Toggle(isOn: self.$settings.deepColorMatchEnabled) {
                 Text(String(localized: "Color Match"))
                 Text(String(localized: "Colors the window, text, and controls to match the current page or what’s playing"))

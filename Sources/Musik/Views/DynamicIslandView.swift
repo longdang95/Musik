@@ -297,7 +297,7 @@ private struct DynamicIslandPlayer: View {
                     .font(appearance.font(size: 14, weight: .semibold))
                     .foregroundStyle(appearance.textColor.color.opacity(0.96))
                 HStack(spacing: 6) {
-                    Text(artist.isEmpty ? String(localized: "Musik") : artist)
+                    Text(artist.isEmpty ? String(localized: "Musicc") : artist)
                     if let bitrate = self.playerService.bitrateLabel {
                         Text(verbatim: "·")
                         Text(verbatim: bitrate)
@@ -320,7 +320,7 @@ private struct DynamicIslandPlayer: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .help(String(localized: "Return to Musik"))
+        .help(String(localized: "Return to Musicc"))
     }
 
     private var hide: PlayerControl {

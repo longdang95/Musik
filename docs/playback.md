@@ -1,16 +1,16 @@
 # YouTube Music Playback System
 
-Musik plays eligible music through AVFoundation by default. See
+Musicc plays eligible music through AVFoundation by default. See
 [ADR-0058](adr/0058-experimental-native-audio.md) for AAC selection, gapless
 playback, crossfade and automatic fallback. Open **Playback Details** during
-playback to see the selected bitrate or why Musik switched to WebKit.
+playback to see the selected bitrate or why Musicc switched to WebKit.
 
 ## WebKit playback
 
-Musik uses WebKit for video, podcasts, the equalizer and tracks that cannot
+Musicc uses WebKit for video, podcasts, the equalizer and tracks that cannot
 play natively. AirPlay works with both players
 ([ADR-0062](adr/0062-native-airplay.md)). A single WebView keeps the YouTube Music app shell alive.
-When possible, Musik uses the in-page router and **Up Next** queue to avoid
+When possible, Musicc uses the in-page router and **Up Next** queue to avoid
 full page reloads between tracks. The sections below describe this WebKit path.
 
 Regular YouTube video playback uses a separate `YouTubePlayerService` and
@@ -106,7 +106,7 @@ WebView.
 app.resolveCommand({ watchEndpoint: { videoId } })
 ```
 
-If the router is unavailable, stale, or rejects the command, Musik falls back to
+If the router is unavailable, stale, or rejects the command, Musicc falls back to
 loading `https://music.youtube.com/watch?v=<videoId>`. An existing playback
 document uses `window.location.replace` to keep navigation history bounded;
 initial loads use `WKWebView.load`. The router callback is bound to the current
@@ -128,7 +128,7 @@ Progress and duration come from the `<video>` element so they remain bound to th
 reported media identity; the player-bar progress DOM is only a fallback. Swift
 ignores any `STATE_UPDATE` whose load token is not the current load's token before
 applying it to `PlayerService`. `MusicWebSync` then decides whether the track
-matches Musik's queue or whether YouTube autoplay needs to be corrected.
+matches Musicc's queue or whether YouTube autoplay needs to be corrected.
 
 Like status and video availability are not read from the page. Swift takes them
 from the current track's API metadata and fetches it from the `next` endpoint when
@@ -184,10 +184,10 @@ Duplicate or older events therefore cannot double-advance repeated queue entries
 If an ended `<video>` element is replayed, the observer advances only the occurrence
 generation without prematurely rebinding its media identity.
 
-If Musik previously confirmed that the expected next song was injected into
+If Musicc previously confirmed that the expected next song was injected into
 YouTube Music's native **Up Next** queue, `handleTrackEnded(observedVideoId:)`
-lets YouTube Music auto-advance natively and only updates Musik's queue pointer.
-If injection is missing, stale, or failed, Musik falls back to deterministic
+lets YouTube Music auto-advance natively and only updates Musicc's queue pointer.
+If injection is missing, stale, or failed, Musicc falls back to deterministic
 `next()` / `play(song:)` navigation instead of trusting the web queue.
 
 Track-end processing waits for native queue maintenance only when no successor has
@@ -207,20 +207,20 @@ When the user plays a different track:
    refreshes autoplay/volume bootstrap state, and tries YouTube Music's SPA
    router.
 4. If router navigation fails and this is still the latest load generation,
-   Musik falls back to a full watch URL load. The fallback uses
+   Musicc falls back to a full watch URL load. The fallback uses
    `window.location.replace` when a playback document already exists, or
    `WKWebView.load` for the initial document.
 
-Manual `next()` and `previous()` always update Musik's local queue state first
-and use deterministic Musik navigation:
+Manual `next()` and `previous()` always update Musicc's local queue state first
+and use deterministic Musicc navigation:
 
-- `next()` advances to the next Musik queue entry and uses `play(song:)` /
+- `next()` advances to the next Musicc queue entry and uses `play(song:)` /
   `loadVideo(videoId:)` instead of relying on YouTube Music's ambient Next
   button. This prevents stale web queue state from repeating the current song or
   jumping backward.
 - `previous()` uses the queue stack / restart-threshold behavior and does not
   blindly inherit YouTube Music's ambient previous item.
-- Standalone artist episodes remain outside Musik's local queue and ignore
+- Standalone artist episodes remain outside Musicc's local queue and ignore
   queue-navigation fallthrough.
 
 Native **Up Next** injection is used for natural track-end auto-advance, not for
@@ -231,7 +231,7 @@ WebKit's back-forward/page cache. See
 [ADR-0034](adr/0034-replace-playback-navigation.md) for the measurement and
 tradeoff record.
 
-When the WebView reports a new `videoId`, Musik treats that as authoritative
+When the WebView reports a new `videoId`, Musicc treats that as authoritative
 even if the DOM title/artist are still stale. This avoids a race where YouTube
 switches tracks before the player bar text catches up.
 
@@ -247,15 +247,15 @@ the new setting immediately.
 
 | Script | Injection timing | Purpose |
 |--------|------------------|---------|
-| `MusicMediaSessionScript.wrapper` | document start | Wraps `navigator.mediaSession.setActionHandler` so play, pause, and seek stay owned by Musik, and next/previous follow the control style. |
-| `MusicMediaSessionScript.override` | document end | Installs Musik's media-session handlers, which post `REMOTE_*` bridge messages. |
+| `MusicMediaSessionScript.wrapper` | document start | Wraps `navigator.mediaSession.setActionHandler` so play, pause, and seek stay owned by Musicc, and next/previous follow the control style. |
+| `MusicMediaSessionScript.override` | document end | Installs Musicc's media-session handlers, which post `REMOTE_*` bridge messages. |
 | `MusicMediaSessionScript.audioQuality` | document end | Asks the YouTube player APIs to use the preferred audio quality, and reapplies it on media lifecycle events and DOM changes. |
 
 The audio-quality script probes `ytmusic-player`, its `playerApi`,
 `#movie_player`, and `window.yt.player`, and calls `setAudioQuality(value)` and
 `setOption(...)` with the known option paths:
 
-| Musik setting | YouTube value |
+| Musicc setting | YouTube value |
 |---------------|---------------|
 | `.auto` | `AUDIO_QUALITY_AUTO` |
 | `.low` | `AUDIO_QUALITY_LOW` |
@@ -399,7 +399,7 @@ func userContentController(_:, didReceive message: WKScriptMessage) {
 
 ### Queue Authority
 
-Musik treats its own queue as the source of truth whenever one exists:
+Musicc treats its own queue as the source of truth whenever one exists:
 - `handleTrackEnded(observedVideoId:)` keeps the outgoing queue entry visible until
   the expected native next media identity is confirmed
 - `updateTrackMetadata(...)` accepts `videoId`-only transitions even if the DOM
@@ -407,16 +407,16 @@ Musik treats its own queue as the source of truth whenever one exists:
 - Playback progress/duration is accepted only when the observer's media-bound
   video ID and generation match the active queue entry; logical metadata changes
   cannot assign the outgoing media element's near-end state to the next song
-- If YouTube advances to an unexpected track near the end of a song, Musik
+- If YouTube advances to an unexpected track near the end of a song, Musicc
   replays the expected queue track instead of inheriting YouTube autoplay
-- At the end of a non-repeating queue, Musik marks playback ended rather than
+- At the end of a non-repeating queue, Musicc marks playback ended rather than
   allowing autoplay to continue into unrelated tracks
 - In smart shuffle mode the queue may also contain ephemeral `.suggested`
   entries, which are stripped before persistence (see [Smart Shuffle](#smart-shuffle))
 
 ### Native Web Queue Injection
 
-For gapless-style transitions, Musik mirrors the current expected next song into
+For gapless-style transitions, Musicc mirrors the current expected next song into
 YouTube Music's native **Up Next** queue:
 
 1. `syncWebQueue()` runs only when playback is stable (`.playing` or `.paused`)
@@ -425,13 +425,13 @@ YouTube Music's native **Up Next** queue:
    waits for the action menu to mount, positively identifies **Play next**, temporarily
    replaces that item's `queueAddEndpoint` target, invokes its native click path, and
    immediately restores the endpoint. The source video in the menu endpoint must still
-   match Musik's current queue song.
+   match Musicc's current queue song.
 3. The script preserves rendered queue-row occurrences, accepts an already aligned queue without another click, otherwise requires the
    queue to change after the click, and reports success only when the target is the actual
    next row. This avoids false confirmation from later duplicate video IDs.
 4. Swift promotes `pendingWebQueueInjectionVideoId` to `injectedWebQueueVideoId`
    only if that readback result still matches the currently expected next entry.
-5. At natural end, Musik waits for the media-bound observer to report the same target
+5. At natural end, Musicc waits for the media-bound observer to report the same target
    before moving its visible queue pointer. Unexpected media, a bounded timeout, or
    changed source/target queue adjacency triggers deterministic navigation to the
    current expected next entry.
@@ -447,9 +447,9 @@ Important invariants:
   advances only after media-bound target confirmation.
 - Duplicate video IDs are handled by clearing the consumed marker so the next
   queue entry can be injected again.
-- If injection fails, times out, or becomes stale, Musik prioritizes correctness
+- If injection fails, times out, or becomes stale, Musicc prioritizes correctness
   and falls back to deterministic navigation. This may not be gapless, but it
-  prevents Musik's UI/persistence from diverging from actual playback.
+  prevents Musicc's UI/persistence from diverging from actual playback.
 
 ## Mini Player UI
 

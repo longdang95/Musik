@@ -32,7 +32,7 @@ final class FavoritesManager {
 
     private static func makeDefaultStorageDirectory() -> URL {
         if UITestConfig.isUITestMode || UITestConfig.isRunningUnitTests {
-            return FileManager.default.temporaryDirectory.appendingPathComponent("Musik-\(UUID().uuidString)")
+            return FileManager.default.temporaryDirectory.appendingPathComponent("Musicc-\(UUID().uuidString)")
         }
         return URL.applicationSupportDirectory.appendingPathComponent("Musik", isDirectory: true)
     }

@@ -20,7 +20,7 @@ struct MusikApp: App {
     }
 
     var body: some Scene {
-        Window("Musik", id: MainWindowLayout.sceneIdentifier) {
+        Window("Musicc", id: MainWindowLayout.sceneIdentifier) {
             if UITestConfig.isRunningUnitTests, !UITestConfig.isUITestMode {
                 Color.clear.frame(width: 1, height: 1)
             } else {

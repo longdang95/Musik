@@ -158,7 +158,7 @@ extension PlayerControl {
         let isVisible = player.isMiniPlayerVisible
         return PlayerControl(
             symbol: isVisible ? "macwindow" : "rectangle.inset.bottomright.filled",
-            label: isVisible ? String(localized: "Return to Musik") : String(localized: "Switch to Mini Player"),
+            label: isVisible ? String(localized: "Return to Musicc") : String(localized: "Switch to Mini Player"),
             value: isVisible ? String(localized: "Showing") : String(localized: "Hidden"),
             isActive: isVisible
         ) {

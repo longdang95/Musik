@@ -1,6 +1,6 @@
 # Architecture & Services
 
-This document provides detailed information about Musik's architecture, services, and design patterns. Musik now has two parallel content sources over the same Google login: YouTube Music (`.music`, default) and regular YouTube (`.video`). Shared infrastructure handles auth, settings, caching, images, and media keys; source-specific clients, models, parsers, view models, and playback WebViews keep the two experiences isolated.
+This document provides detailed information about Musicc's architecture, services, and design patterns. Musicc now has two parallel content sources over the same Google login: YouTube Music (`.music`, default) and regular YouTube (`.video`). Shared infrastructure handles auth, settings, caching, images, and media keys; source-specific clients, models, parsers, view models, and playback WebViews keep the two experiences isolated.
 
 ## Core Structure
 
@@ -306,7 +306,7 @@ Remote command center integration for media key support:
 - Registers `MPRemoteCommandCenter` handlers
 - Handles media keys (play/pause, next, previous, seek)
 - Routes commands to `PlayerService` / `YouTubePlayerService` based on the active source
-- For music, publishes playback state only: WebKit's card is the single Musik entry, and the state keeps the Play key on Musik after a pause. YouTube video publishes a tagged minimal entry (title, channel) ([ADR-0050](adr/0050-single-now-playing-entry.md))
+- For music, publishes playback state only: WebKit's card is the single Musicc entry, and the state keeps the Play key on Musicc after a pause. YouTube video publishes a tagged minimal entry (title, channel) ([ADR-0050](adr/0050-single-now-playing-entry.md))
 - The music page forwards its play and pause media-session actions (and next/previous in the next/previous control style) over the bridge (`REMOTE_*`), and they go through the same native transport queue as media keys
 - Admits App Intents transport commands through the same ingress (`handleAppIntentCommand`)
 
@@ -536,7 +536,7 @@ Provides AppleScript support for external automation via NSScriptCommand subclas
 
 **Usage**:
 ```applescript
-tell application "Musik"
+tell application "Musicc"
     play
     set volume 50
     get player info  -- Returns JSON string
@@ -1036,7 +1036,7 @@ The app uses Apple's **Liquid Glass** design language introduced in macOS 26 whe
 
 ## Foundation Models (Apple Intelligence)
 
-Musik integrates Apple's on-device Foundation Models framework for AI-powered features. See [ADR-0005: Foundation Models Architecture](adr/0005-foundation-models-architecture.md) for detailed design decisions.
+Musicc integrates Apple's on-device Foundation Models framework for AI-powered features. See [ADR-0005: Foundation Models Architecture](adr/0005-foundation-models-architecture.md) for detailed design decisions.
 
 ### Architecture Overview
 

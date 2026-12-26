@@ -156,9 +156,7 @@ h3 {
   margin-right: auto;
 }
 
-.brand svg { width: 22px; height: auto; fill: var(--c1); transition: fill 1s var(--ease-out); }
-.brand .w { fill: rgba(0, 0, 0, 0.35); }
-.brand .h { fill: #fff; }
+.brand img { width: 22px; height: 22px; }
 
 .nav-links { display: flex; gap: 26px; }
 .nav-links a { text-decoration: none; color: rgba(245, 245, 247, 0.8); }

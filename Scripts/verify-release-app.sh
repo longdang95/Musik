@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-APP_PATH="$ROOT/.build/app/Musik.app"
+APP_PATH="$ROOT/.build/app/Musicc.app"
 REQUIRE_DEVELOPER_ID=false
 EXPECTED_BUNDLE_ID="com.longdang95.Musik"
 
@@ -20,7 +20,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --help|-h)
       cat <<USAGE
-Usage: Scripts/verify-release-app.sh [--require-developer-id] [--bundle-id ID] [path/to/Musik.app]
+Usage: Scripts/verify-release-app.sh [--require-developer-id] [--bundle-id ID] [path/to/Musicc.app]
 
 Checks:
   - Info.plist contains Sparkle's sandboxed installer launcher key
@@ -131,7 +131,7 @@ if entitlements.get("com.apple.security.app-sandbox") is True:
             + ", ".join(missing)
         )
 else:
-    errors.append("Musik release app must be sandboxed")
+    errors.append("Musicc release app must be sandboxed")
 
 if errors:
     for error in errors:

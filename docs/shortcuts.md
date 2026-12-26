@@ -1,10 +1,10 @@
 # Shortcuts, Siri, and Spotlight
 
-Musik provides native App Intents, so its actions appear in the Shortcuts app, respond to Siri, and show up in Spotlight without any setup.
+Musicc provides native App Intents, so its actions appear in the Shortcuts app, respond to Siri, and show up in Spotlight without any setup.
 
 ## Actions
 
-Find these in Shortcuts by searching for "Musik".
+Find these in Shortcuts by searching for "Musicc".
 
 | Action | What it does |
 | ------ | ------------ |
@@ -19,31 +19,31 @@ Find these in Shortcuts by searching for "Musik".
 | **Get Current Song** | Returns the playing song, with its title, artist, and album. |
 | **Like Current Song** / **Dislike Current Song** | Rates the playing song. Unlike the player-bar buttons, these never toggle a rating off. Requires sign-in. |
 
-Actions that start playback open Musik, the same way a `musik://` link does, and wait for it to finish launching. The transport actions (pause, resume, skip) control whichever source the media keys control, so they also work while a YouTube video is playing. If Musik is not running or has nothing loaded, they report that nothing is playing.
+Actions that start playback open Musicc, the same way a `musik://` link does, and wait for it to finish launching. The transport actions (pause, resume, skip) control whichever source the media keys control, so they also work while a YouTube video is playing. If Musicc is not running or has nothing loaded, they report that nothing is playing.
 
 ## Siri
 
 These phrases work without creating a shortcut:
 
-- "Play music in Musik" (Siri asks what to play)
-- "Play my liked songs in Musik"
-- "Play *playlist name* in Musik", for Liked Music and playlists in your Library
-- "Pause Musik" / "Resume Musik"
-- "Skip this song in Musik" / "Previous song in Musik"
-- "Like this song in Musik"
-- "What's playing in Musik"
+- "Play music in Musicc" (Siri asks what to play)
+- "Play my liked songs in Musicc"
+- "Play *playlist name* in Musicc", for Liked Music and playlists in your Library
+- "Pause Musicc" / "Resume Musicc"
+- "Skip this song in Musicc" / "Previous song in Musicc"
+- "Like this song in Musicc"
+- "What's playing in Musicc"
 
-Phrases are localized for every language Musik ships.
+Phrases are localized for every language Musicc ships.
 
 ## Spotlight
 
-While you are signed in, Musik indexes the playlists and albums in your Library. Search for one in Spotlight to play it. The index follows the signed-in account, and signing out clears it.
+While you are signed in, Musicc indexes the playlists and albums in your Library. Search for one in Spotlight to play it. The index follows the signed-in account, and signing out clears it.
 
 The same App Shortcuts are also available as Spotlight actions on macOS 26 and later.
 
 ## Requirements
 
 - macOS only runs App Intents for apps signed with a team identity. Release builds are. Ad-hoc signed builds, including CI dev builds, list the actions but cannot run them: Shortcuts reports that it "couldn't communicate with the app".
-- Musik must be in `/Applications` or `~/Applications`. macOS does not register intents for apps run from hidden or temporary folders such as `.build/`.
+- Musicc must be in `/Applications` or `~/Applications`. macOS does not register intents for apps run from hidden or temporary folders such as `.build/`.
 
 For scripting beyond these actions, see [AppleScript Support](applescript.md) and the [URL scheme](url-scheme.md).

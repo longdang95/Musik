@@ -14,14 +14,14 @@ struct ProcessTap {
         static let equalizer = Purpose(
             aggregateUIDPrefix: "com.longdang95.Musik.EQ.Aggregate.",
             tapName: "com.longdang95.Musik.EQ.Tap",
-            aggregateName: "Musik EQ Aggregate",
+            aggregateName: "Musicc EQ Aggregate",
             muteBehavior: .mutedWhenTapped
         )
 
         static let visualizer = Purpose(
             aggregateUIDPrefix: "com.longdang95.Musik.Visualizer.Aggregate.",
             tapName: "com.longdang95.Musik.Visualizer.Tap",
-            aggregateName: "Musik Visualizer Aggregate",
+            aggregateName: "Musicc Visualizer Aggregate",
             muteBehavior: .unmuted
         )
     }
@@ -108,7 +108,7 @@ struct ProcessTap {
         }
         let owned = self.owned(candidates, ourPID: ourPID, childPIDs: self.childPIDs(of: ourPID), hostNames: self.hostNames)
         if owned.isEmpty, !candidates.isEmpty {
-            self.logger.warning("Skipping \(candidates.count) WebKit audio process(es) not owned by Musik")
+            self.logger.warning("Skipping \(candidates.count) WebKit audio process(es) not owned by Musicc")
         }
         return owned
     }
