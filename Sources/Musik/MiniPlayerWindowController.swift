@@ -86,8 +86,8 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
     func syncWindowState(animated: Bool = true, keepingOnScreen: Bool = false) {
         guard let window, let content = self.playerService.map(self.content) else { return }
         window.level = SettingsManager.shared.keepMiniPlayerOnTop ? .floating : .normal
-        Self.applyStyle(of: content, to: window)
         var frame = self.animationTargetFrame ?? window.frame
+        Self.applyStyle(of: content, to: window)
         let screen = keepingOnScreen ? Self.screenArea(under: frame) : nil
         frame.origin.y += frame.height - content.size.height
         frame.size = content.size
