@@ -12,6 +12,14 @@ Musicc's YouTube Music surface: songs, albums, artists, playlists, podcasts, lyr
 
 Musicc's regular YouTube surface: recommendations, search, subscriptions, Shorts, channels, playlists, Watch Later, history, comments, and video playback through `YouTubeWatchWebView`. Data fetching belongs to `YouTubeClient` and YouTube-specific parsers under `Services/API/Parsers/YouTube/`.
 
+## Theme
+
+The look a user chooses in Settings → Themes. **Default** is the stock look. Every other theme is a skin. The theme store owns the list and the selection.
+
+## Skin
+
+A classic Winamp 2 skin file (`.wsz`) that gives a theme its images and colors. **Winamp Classic** is the bundled skin that supplies any image another skin lacks. Dynamic Island equalizer skins are unrelated.
+
 ## Playback Arbiter
 
 The coordinator that keeps YouTube Music and regular YouTube from playing over each other. It pauses music when a YouTube video starts, pauses YouTube video when music starts, and lets media-key handling follow whichever source played most recently.

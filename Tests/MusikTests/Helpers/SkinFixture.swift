@@ -1,0 +1,64 @@
+import CoreGraphics
+import Foundation
+import Testing
+@testable import Musik
+
+enum SkinFixture {
+    static func write(_ files: [(name: String, contents: Data)]) throws -> URL {
+        let url = URL.temporaryDirectory.appending(path: "musik-\(UUID().uuidString).wsz")
+        try self.archive(files).write(to: url)
+        return url
+    }
+
+    static func bitmap(width: Int, height: Int, color: SkinColor) -> Data {
+        let row = (0 ..< width).flatMap { _ in [color.blue, color.green, color.red] }
+        let padding = [UInt8](repeating: 0, count: (4 - row.count % 4) % 4)
+        let pixels = Data((0 ..< height).flatMap { _ in row + padding })
+        return Data("BM".utf8) + self.uint32(54 + pixels.count, 0, 54, 40, width, height)
+            + self.uint16(1, 24) + self.uint32(0, pixels.count, 0, 0, 0, 0) + pixels
+    }
+
+    static func color(in image: CGImage?, x: Int, y: Int) throws -> SkinColor {
+        let pixel = try #require(image?.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)))
+        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+        var bytes = [UInt8](repeating: 0, count: 4)
+        try bytes.withUnsafeMutableBytes { buffer in
+            let context = try #require(CGContext(
+                data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            ))
+            context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        return SkinColor(red: bytes[0], green: bytes[1], blue: bytes[2])
+    }
+
+    private static func archive(_ files: [(name: String, contents: Data)]) -> Data {
+        var body = Data()
+        var directory = Data()
+        for file in files {
+            let name = Data(file.name.utf8)
+            let sizes = self.uint32(self.checksum(file.contents), file.contents.count, file.contents.count) + self.uint16(name.count, 0)
+            let offset = body.count
+            body += Data("PK\u{3}\u{4}".utf8) + self.uint16(20, 0, 0, 0, 0) + sizes + name + file.contents
+            directory += Data("PK\u{1}\u{2}".utf8) + self.uint16(20, 20, 0, 0, 0, 0) + sizes
+                + self.uint16(0, 0, 0) + self.uint32(0, offset) + name
+        }
+        return body + directory + Data("PK\u{5}\u{6}".utf8) + self.uint16(0, 0, files.count, files.count)
+            + self.uint32(directory.count, body.count) + self.uint16(0)
+    }
+
+    private static func checksum(_ data: Data) -> Int {
+        let remainder = data.reduce(UInt32.max) { partial, byte in
+            (0 ..< 8).reduce(partial ^ UInt32(byte)) { value, _ in value & 1 == 1 ? value >> 1 ^ 0xEDB8_8320 : value >> 1 }
+        }
+        return Int(~remainder)
+    }
+
+    private static func uint16(_ values: Int...) -> Data {
+        Data(values.flatMap { [UInt8($0 & 0xFF), UInt8($0 >> 8 & 0xFF)] })
+    }
+
+    private static func uint32(_ values: Int...) -> Data {
+        values.reduce(Data()) { $0 + self.uint16($1 & 0xFFFF, $1 >> 16) }
+    }
+}

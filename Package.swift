@@ -60,6 +60,7 @@ let package = Package(
                 .process("Resources/zh-Hans.lproj"),
                 .process("Resources/zh-Hant.lproj"),
                 .process("Resources/Musik.sdef"),
+                .copy("Resources/Skins"),
                 .copy("Extensions"),
             ],
             swiftSettings: [

@@ -1,0 +1,94 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+
+struct SkinColor: Hashable {
+    let red: UInt8
+    let green: UInt8
+    let blue: UInt8
+}
+
+extension SkinColor {
+    init(_ hex: UInt32) {
+        self.init(red: UInt8(hex >> 16 & 0xFF), green: UInt8(hex >> 8 & 0xFF), blue: UInt8(hex & 0xFF))
+    }
+
+    init?(hex: String) {
+        guard hex.count == 6, let value = UInt32(hex, radix: 16) else { return nil }
+        self.init(value)
+    }
+}
+
+struct WinampSkin {
+    enum Sheet: CaseIterable {
+        case main, titleBar, transport, position, volume, balance, shuffleRepeat, channels, playState, digits, text, playlist
+
+        fileprivate var fileNames: [String] {
+            switch self {
+            case .main: ["main.bmp"]
+            case .titleBar: ["titlebar.bmp"]
+            case .transport: ["cbuttons.bmp"]
+            case .position: ["posbar.bmp"]
+            case .volume: ["volume.bmp"]
+            case .balance: ["balance.bmp"]
+            case .shuffleRepeat: ["shufrep.bmp"]
+            case .channels: ["monoster.bmp"]
+            case .playState: ["playpaus.bmp"]
+            case .digits: ["nums_ex.bmp", "numbers.bmp"]
+            case .text: ["text.bmp"]
+            case .playlist: ["pledit.bmp"]
+            }
+        }
+    }
+
+    static let playerSize = CGSize(width: 275, height: 116)
+
+    let playlistColors: PlaylistColors
+    let visualizerColors: [SkinColor]
+    private(set) var preview: CGImage?
+    private let sheets: [Sheet: CGImage]
+
+    init(archive: SkinArchive, fallback: WinampSkin?) throws {
+        var sheets = fallback?.sheets ?? [:]
+        sheets[.main] = nil
+        for sheet in Sheet.allCases {
+            let images = sheet.fileNames.lazy.compactMap { archive.file(named: $0).flatMap(Self.decode) }
+            sheets[sheet] = images.first ?? sheets[sheet]
+        }
+        guard sheets[.main] != nil else { throw SkinError.missingMainWindow }
+        self.sheets = sheets
+        self.playlistColors = PlaylistColors(file: archive.file(named: "pledit.txt"))
+        self.visualizerColors = Self.visualizerColors(file: archive.file(named: "viscolor.txt"))
+        self.preview = self.drawIdlePlayer()
+    }
+
+    func sheet(_ sheet: Sheet) -> CGImage? {
+        self.sheets[sheet]
+    }
+
+    func image(_ sprite: WinampSprite) -> CGImage? {
+        self.sheets[sprite.sheet]?.cropping(to: sprite.source)
+    }
+
+    private static func decode(_ data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        else { return nil }
+        let size = CGSize(width: image.width, height: image.height)
+        return CGContext.skinCanvas(size: size).flatMap { context in
+            context.draw(image, in: CGRect(origin: .zero, size: size))
+            return context.makeImage()
+        }
+    }
+}
+
+extension CGContext {
+    static func skinCanvas(size: CGSize) -> CGContext? {
+        CGColorSpace(name: CGColorSpace.sRGB).flatMap { space in
+            CGContext(
+                data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0,
+                space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            )
+        }
+    }
+}
