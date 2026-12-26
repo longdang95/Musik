@@ -10,7 +10,7 @@ final class SettingsManager {
         case appearance, appSource, appExperience, showNowPlayingNotifications, defaultLaunchPage
         case hapticFeedbackEnabled, rememberPlaybackSettings, lastFMEnabled, enabledServices
         case scrobblePercentThreshold, scrobbleMinSeconds, mediaControlStyle, playbackAudioQuality
-        case syncedLyricsEnabled, romanizationEnabled, contentLanguage, keepMiniPlayerOnTop, keepYouTubeVideoOnTop, showDynamicIsland
+        case syncedLyricsEnabled, romanizationEnabled, contentLanguage, keepMiniPlayerOnTop, keepYouTubeVideoOnTop, showDynamicIsland, winampDoubleSize
         case smartShuffleEnabled, smartShuffleSuggestEveryN, smartShuffleBurst, smartShuffleSuggestionsAhead
         case ambientBackdropEnabled, ambientBackdropStyle, popOutVideoOnNavigateAway, autoAdvanceShorts
         case showYouTubeControlsOnVideo, swipeToGoBackEnabled, hiddenPlayerBarControls, hiddenYouTubePlayerBarControls
@@ -43,6 +43,15 @@ final class SettingsManager {
     var themeID: Theme.ID {
         didSet { self.save(self.themeID, .theme) }
     }
+
+    var winamp = WinampSettings() {
+        didSet {
+            guard self.winamp != oldValue else { return }
+            self.save(self.winamp.layout.isDoubleSize, .winampDoubleSize)
+        }
+    }
+
+    var settingsTab = SettingsTab.general
 
     var appExperience: AppExperience {
         didSet {
@@ -229,6 +238,7 @@ final class SettingsManager {
     convenience init(defaults: UserDefaults = .standard, applyLocalization: ((String?) -> Void)? = nil) {
         let load = SettingsLoader(defaults: defaults)
         self.init(load: load, applyLocalization: applyLocalization ?? load.applyLocalization)
+        self.winamp = load.winampSettings()
         self.applyLocalization(self.contentLanguage.languageCode)
     }
 
@@ -275,15 +285,6 @@ final class SettingsManager {
         self.useLegacyMacOS15UI = load.debugFlag(.useLegacyMacOS15UI)
     }
 
-    var lastFMEnabled: Bool {
-        get { self.isServiceEnabled("Last.fm") }
-        set { self.setServiceEnabled("Last.fm", newValue) }
-    }
-
-    var launchNavigationItem: NavigationItem {
-        self.defaultLaunchPage.navigationItem
-    }
-
     func isServiceEnabled(_ serviceName: String) -> Bool {
         self.enabledServices[serviceName] ?? false
     }
@@ -302,5 +303,16 @@ final class SettingsManager {
             self[keyPath: keyPath] = clamped
         }
         self.save(clamped, key)
+    }
+}
+
+extension SettingsManager {
+    var lastFMEnabled: Bool {
+        get { self.isServiceEnabled("Last.fm") }
+        set { self.setServiceEnabled("Last.fm", newValue) }
+    }
+
+    var launchNavigationItem: NavigationItem {
+        self.defaultLaunchPage.navigationItem
     }
 }

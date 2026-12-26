@@ -28,21 +28,39 @@ clock running throughout. A borderless window can't become key, close or minimiz
 that holds most of it. Other size changes keep their top edge and are not moved.
 
 **A model at skin coordinates.** `WinampPlayer` takes presses, drags and releases in original skin
-pixels and calls `PlayerService`. It reads playback state on demand and stores only which button is
-held. Controls are values made of a frame, optional images and a `PlayerControl`, so the Winamp
+pixels and calls `PlayerService`. It reads playback state on demand and stores only which control is
+held and, while the position slider is in use, the same `SeekScrub` value the other players use. Controls are values made of a frame, optional images and a `PlayerControl`, so the Winamp
 player shares labels and actions with the other players. A button acts on release, and only if the
 pointer is still over it.
 
+**Sliders act while they are held.** Pressing the thumb keeps it under the pointer, and pressing the
+track centers it there. Volume changes at once. Position only seeks on release, and clicking the
+thumb without moving it doesn't seek. Balance is drawn centered and has no control.
+
+**Stop is pause, then seek to the start.** `PlayerService.stop()` clears the current song, so it
+isn't used. During an ad or a live stream, Stop only pauses.
+
+**Eject and EQ leave the player.** Eject opens search in the main window. EQ opens Settings on the
+Equalizer tab; `SettingsManager.settingsTab` holds the selected tab and isn't saved. Both come from
+`PlaybackWindows` as `WinampPlayer.AppLinks`, because only a view in the main scene can open them.
+
 **One view receives the mouse.** An AppKit view over the image forwards events to the model, accepts
 the first click and stops the window from moving by its background, so only the title bar drags it.
-VoiceOver gets one element per control from SwiftUI.
+VoiceOver gets one element per control from SwiftUI. Sliders are represented by a real `Slider`,
+because an adjustable element kept reporting its first value in a test on macOS 15.5.
 
-**One image, scaled by a whole number.** The sprites are drawn into a 275×116 image, shown at twice
-the size with nearest-neighbor scaling.
+**One image, scaled by a whole number.** The sprites are drawn into a 275×116 image, shown at
+twice that size or at its original size with nearest-neighbor scaling. The skin's D button switches
+between them. `WinampLayout` holds the choice and is saved as part of `SettingsManager.winamp`.
 
 ## Consequences
 
 - Play always plays, and Pause toggles, as in Winamp.
+- Elapsed time fills all four digit cells, with blank digits when nothing is loaded, because some
+  skins have "00:00" painted in the background. From 100 minutes a fifth digit appears in the place
+  of Winamp's minus sign.
+- The skin has one image for repeat, so repeat all and repeat one look the same. VoiceOver tells them
+  apart.
 - The stop image is shown when nothing is loaded, when playback has ended and when a paused song is
   at its start.
 - Double-clicking the title bar does nothing, since windowshade mode isn't supported.

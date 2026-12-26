@@ -22,6 +22,11 @@ final class ThemeStore {
         set { self.settings.themeID = newValue.id }
     }
 
+    var winampLayout: WinampLayout {
+        get { self.settings.winamp.layout }
+        set { self.settings.winamp.layout = newValue }
+    }
+
     var activeSkin: WinampSkin? {
         self.skin(for: self.selected)
     }

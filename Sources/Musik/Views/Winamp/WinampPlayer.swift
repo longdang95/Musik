@@ -7,35 +7,49 @@ final class WinampPlayer {
     struct Actions {
         let minimize: () -> Void
         let close: () -> Void
+        let app: AppLinks
+    }
+
+    struct AppLinks {
+        let showSearch: () -> Void
+        let showEqualizer: () -> Void
     }
 
     enum Press {
         case control, windowDrag, nothing
     }
 
+    private struct Hold {
+        let id: WinampControl.ID
+        let grip: CGFloat?
+        var x: CGFloat?
+    }
+
     private static let fixedSprites: [WinampSprite] = [
         .window, .titleBar, .clutterBar, .mono, .stereo,
-        .volumeTrack, .volumeThumb, .balanceTrack, .balanceThumb, .equalizer, .playlist,
-        .positionTrack, .stop, .eject, .shuffle, .repeat,
+        .balanceTrack, .balanceThumb, .playlist,
     ]
 
     @ObservationIgnored let player: PlayerService
     @ObservationIgnored let actions: Actions
-    @ObservationIgnored private var heldControl: WinampControl.ID?
+    @ObservationIgnored let themes: ThemeStore
+    @ObservationIgnored private var hold: Hold?
     private var pressedControl: WinampControl.ID?
+    var scrub = SeekScrub.idle
 
-    init(player: PlayerService, actions: Actions) {
+    init(player: PlayerService, actions: Actions, themes: ThemeStore = .shared) {
         self.player = player
         self.actions = actions
+        self.themes = themes
     }
 
     var controls: [WinampControl] {
-        self.titleBarControls + self.transportControls
+        self.titleBarControls + self.displayControls + self.transportControls + self.modeControls
     }
 
     var sprites: [WinampSprite] {
-        Self.fixedSprites + [self.playState] + self.controls.compactMap { control in
-            control.id == self.pressedControl ? control.pressedSprite ?? control.sprite : control.sprite
+        Self.fixedSprites + [self.playState] + self.timeSprites + self.controls.flatMap { control in
+            control.sprites(isPressed: control.id == self.pressedControl)
         }
     }
 
@@ -43,22 +57,30 @@ final class WinampPlayer {
     func press(at point: CGPoint) -> Press {
         if let control = self.control(at: point) {
             guard control.control.isEnabled else { return .nothing }
-            self.heldControl = control.id
+            let grip = control.slider?.grip(at: point.x)
+            self.hold = Hold(id: control.id, grip: grip, x: grip == nil ? nil : point.x)
             self.pressedControl = control.id
+            self.drag(to: point)
             return .control
         }
         return WinampSprite.titleBar.frame.contains(point) ? .windowDrag : .nothing
     }
 
     func drag(to point: CGPoint) {
-        guard let heldControl else { return }
-        self.pressedControl = self.control(at: point)?.id == heldControl ? heldControl : nil
+        guard let hold else { return }
+        guard let held = self.controls.first(where: { $0.id == hold.id }), let slider = held.slider else {
+            self.pressedControl = self.control(at: point)?.id == hold.id ? hold.id : nil
+            return
+        }
+        guard held.control.isEnabled, point.x != hold.x else { return }
+        self.hold?.x = point.x
+        slider.move(to: point.x, grip: hold.grip)
     }
 
     func release(at point: CGPoint) {
         self.drag(to: point)
         let released = self.pressedControl
-        self.heldControl = nil
+        self.hold = nil
         self.pressedControl = nil
         guard let control = self.controls.first(where: { $0.id == released })?.control, control.isEnabled else { return }
         control.action()

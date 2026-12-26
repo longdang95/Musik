@@ -396,7 +396,7 @@ Owns the themes, the selection and the classic Winamp skins behind them. `select
 
 **File**: `Sources/Musik/Views/Winamp/WinampPlayer.swift`
 
-Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which button is pressed. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md).
+Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which control is held and the position being dragged to. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md).
 
 ### SettingsManager
 
@@ -411,6 +411,7 @@ Manages user preferences persisted via `UserDefaults`:
 | `appSource` | `AppSource` | `.music` | Active source toggle (`.music` for YouTube Music, `.video` for regular YouTube) |
 | `hapticFeedbackEnabled` | `Bool` | `true` | Force Touch feedback |
 | `rememberPlaybackSettings` | `Bool` | `false` | Persist shuffle/repeat state |
+| `winamp` | `WinampSettings` | double size | Size of the Winamp player |
 | `syncedLyricsEnabled` | `Bool` | `true` | Enable synced lyrics provider lookup before plain lyrics fallback |
 | `popOutVideoOnNavigateAway` | `Bool` | `true` | Pop a playing YouTube video into the floating window when navigating away; when off, playback stops |
 | `autoAdvanceShorts` | `Bool` | `true` | Move the Shorts pager to the next short when the playing one ends |
