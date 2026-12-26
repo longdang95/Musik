@@ -22,10 +22,17 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         return controller
     }
 
-    func show(playerService: PlayerService, client: any YTMusicClientProtocol, syncedLyricsService: SyncedLyricsService, authService: AuthService) {
+    func show(
+        playerService: PlayerService,
+        client: any YTMusicClientProtocol,
+        syncedLyricsService: SyncedLyricsService,
+        authService: AuthService,
+        showLyrics: @escaping () -> Void
+    ) {
         let actions = WinampPlayer.Actions(
             minimize: { [weak self] in self?.miniaturizeFromUserAction() },
-            close: { [weak self] in self?.closeFromUserAction() }
+            close: { [weak self] in self?.closeFromUserAction() },
+            showLyrics: showLyrics
         )
         let rootView = AnyView(
             MiniPlayerWindow(client: client, themes: self.themes, winampActions: actions)

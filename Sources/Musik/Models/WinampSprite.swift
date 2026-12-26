@@ -25,6 +25,7 @@ struct WinampSprite: Hashable {
 extension WinampSprite {
     static let window = WinampSprite(.main, (0, 0), (275, 116), at: (0, 0))
     static let titleBar = WinampSprite(.titleBar, (27, 0), (275, 14), at: (0, 0))
+    static let menu = WinampSprite(.titleBar, (0, 0), (9, 9), at: (6, 3))
     static let minimize = WinampSprite(.titleBar, (9, 0), (9, 9), at: (244, 3))
     static let close = WinampSprite(.titleBar, (18, 0), (9, 9), at: (264, 3))
     static let clutterBar = WinampSprite(.titleBar, (304, 0), (8, 43), at: (10, 22))

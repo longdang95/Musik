@@ -7,6 +7,7 @@ final class WinampPlayer {
     struct Actions {
         let minimize: () -> Void
         let close: () -> Void
+        let showLyrics: () -> Void
     }
 
     enum Press {
@@ -21,16 +22,20 @@ final class WinampPlayer {
 
     @ObservationIgnored let player: PlayerService
     @ObservationIgnored let actions: Actions
+    @ObservationIgnored let themes: ThemeStore
+    @ObservationIgnored let airPlayAnchor = AirPlayPickerAnchor()
+    @ObservationIgnored var openMenu: (() -> Void)?
     @ObservationIgnored private var heldControl: WinampControl.ID?
     private var pressedControl: WinampControl.ID?
 
-    init(player: PlayerService, actions: Actions) {
+    init(player: PlayerService, actions: Actions, themes: ThemeStore = .shared) {
         self.player = player
         self.actions = actions
+        self.themes = themes
     }
 
     var controls: [WinampControl] {
-        self.titleBarControls + self.transportControls
+        [self.menuButton] + self.titleBarControls + self.transportControls
     }
 
     var sprites: [WinampSprite] {

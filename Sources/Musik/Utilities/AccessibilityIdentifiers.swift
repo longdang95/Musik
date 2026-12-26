@@ -48,6 +48,7 @@ enum AccessibilityID {
         static let repeatButton = "miniPlayer.repeat"
         static let closeButton = "miniPlayer.close"
         static let minimizeButton = "miniPlayer.minimize"
+        static let menuButton = "miniPlayer.menu"
         static let expandButton = "miniPlayer.expand"
         static let panelToggleButton = "miniPlayer.panelToggle"
         static let lyricsButton = "miniPlayer.lyrics"

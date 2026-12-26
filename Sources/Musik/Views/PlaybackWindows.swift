@@ -103,7 +103,8 @@ struct PlaybackWindows: ViewModifier {
             playerService: self.player,
             client: self.services.client,
             syncedLyricsService: self.services.syncedLyrics,
-            authService: self.services.auth
+            authService: self.services.auth,
+            showLyrics: self.showLyrics
         )
         guard self.player.miniPlayerMode == .switchFromMainWindow else { return }
         Task {
@@ -111,6 +112,13 @@ struct PlaybackWindows: ViewModifier {
             guard self.player.isMiniPlayerVisible, self.player.miniPlayerMode == .switchFromMainWindow else { return }
             self.hideMainWindow()
         }
+    }
+
+    private func showLyrics() {
+        self.settings.appSource = .music
+        self.player.showFullScreenPlayer = false
+        self.showMainWindow()
+        self.player.showLyrics = true
     }
 
     private func startUp() {

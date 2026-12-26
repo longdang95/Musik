@@ -37,6 +37,11 @@ pointer is still over it.
 the first click and stops the window from moving by its background, so only the title bar drags it.
 VoiceOver gets one element per control from SwiftUI.
 
+**One menu for what the skin has no buttons for.** Like, Dislike, Lyrics, AirPlay and Theme are
+values on the model, shown as a native menu by a right-click or the top-left button. AirPlay opens
+the same picker as the other players, anchored to that button. Lyrics open in the main window, which
+switches to the Music Experience first.
+
 **One image, scaled by a whole number.** The sprites are drawn into a 275×116 image, shown at twice
 the size with nearest-neighbor scaling.
 
