@@ -48,15 +48,15 @@ struct MusicWebSyncTests {
         defer { self.harness.tearDown() }
         self.player.webSync.loadTimeout = .milliseconds(20)
         await self.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
-        self.harness.web.reset()
 
-        #expect(await eventually { self.harness.web.calls == [.play] })
         #expect(await eventually {
             if case .error = self.player.state {
                 return true
             }
             return false
         })
+        #expect(self.harness.web.loads.map(\.videoId) == ["a"])
+        #expect(self.harness.web.calls.filter { [.play, .pause].contains($0) } == [.play, .pause])
         #expect(self.player.binding == .deferred(resumeAt: 0))
     }
 
