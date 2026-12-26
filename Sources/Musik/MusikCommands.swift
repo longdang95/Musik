@@ -118,6 +118,8 @@ struct MusikCommands: Commands {
             ForEach(AppAppearance.allCases) { Text($0.displayName).tag($0) }
         }
         .pickerStyle(.menu)
+        .disabled(ThemeStore.shared.controllingTheme != nil)
+        .help(ThemeStore.shared.controllingTheme?.pausedSettingsExplanation ?? "")
     }
 
     private var repeatTitle: String {

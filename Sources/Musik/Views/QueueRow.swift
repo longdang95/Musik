@@ -62,7 +62,7 @@ struct QueueRow: View {
             } else {
                 Image(systemName: "waveform")
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.skinTertiary)
             }
         } else if self.entry.source == .suggested {
             Image(systemName: "sparkles")

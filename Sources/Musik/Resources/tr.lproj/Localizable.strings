@@ -812,3 +812,4 @@
 "Themes" = "Temalar";
 "By %@" = "Tasarım: %@";
 "The original Musicc look" = "Musicc’in özgün görünümü";
+"The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "%@ teması açık veya koyu modu ve “Renk Eşleştirme” ayarını denetler. Kendi ayarlarınıza dönmek için “Temalar” bölümünde “Varsayılan” seçeneğini belirleyin.";

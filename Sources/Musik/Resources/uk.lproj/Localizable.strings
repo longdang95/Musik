@@ -812,3 +812,4 @@
 "Themes" = "Теми";
 "By %@" = "Автор: %@";
 "The original Musicc look" = "Початковий вигляд Musicc";
+"The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "Тема «%@» керує світлим або темним режимом і параметром «Добір кольору». Щоб повернути власні налаштування, виберіть «Типовий» у розділі «Теми».";

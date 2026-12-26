@@ -15,6 +15,7 @@ struct MainWindow: View {
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var settings = SettingsManager.shared
+    @State private var themes = ThemeStore.shared
     @State private var failOpenIdentity: UInt64?
 
     private var auth: AuthService {
@@ -50,7 +51,7 @@ struct MainWindow: View {
                     WhatsNewView(whatsNew: whatsNew) { self.model.dismissWhatsNew(requested: requested) }
                 }
             }
-            .withoutDeepColor()
+            .stockSheet()
         }
         .environment(\.navigationSwipeBackSuspended, self.showsCommandBar)
         .overlay { self.commandBarOverlay }
@@ -93,7 +94,8 @@ struct MainWindow: View {
                     .frame(width: 20, height: 20)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .withoutDeepColor()
+            .environment(\.deepColorTheme, self.themes.windowTheme)
+            .tint(self.themes.windowTheme?.accent.color)
         }
     }
 
@@ -126,7 +128,7 @@ struct MainWindow: View {
     }
 
     private var hidesToolbarBackground: Bool {
-        self.settings.deepColorMatchEnabled || self.usesProgressiveBlur
+        self.themes.colorsWindow || self.usesProgressiveBlur
     }
 
     private var isShowingFullScreenPlayer: Bool {
@@ -181,7 +183,7 @@ struct MainWindow: View {
                     Button(action: self.model.presentCommandBar) {
                         Image(systemName: "sparkles")
                             .font(.system(size: 14))
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(.skinPrimary)
                     }
                     .keyboardShortcut("k", modifiers: .command)
                     .help(String(localized: "Open Command Bar (⌘K)"))
@@ -208,6 +210,7 @@ struct MainWindow: View {
                         QueueView()
                     }
                 }
+                .foregroundStyle(.skinPrimary)
                 .frame(maxHeight: .infinity)
                 .padding(.top, 12)
                 .padding(.bottom, 76)

@@ -86446,6 +86446,119 @@
           }
         }
       }
+    },
+    "The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتحكم سمة %@ في الوضع الفاتح أو الداكن و«مطابقة الألوان». اختر «افتراضي» في «السمات» لاستخدام إعداداتك مجددًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Theme „%@“ steuert den hellen oder dunklen Modus und „Farbabgleich“. Wähle unter „Themes“ die Option „Standard“, um wieder deine eigenen Einstellungen zu verwenden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tema %@ controla el modo claro u oscuro y «Color a juego». Elige «Predeterminado» en «Temas» para volver a usar tus ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le thème %@ contrôle le mode clair ou sombre et « Couleurs assorties ». Choisissez « Par défaut » dans « Thèmes » pour retrouver vos propres réglages."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema %@ mengatur mode terang atau gelap dan Pencocokan Warna. Pilih Bawaan di Tema untuk kembali memakai pengaturan Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tema %@ controlla la modalità chiara o scura e “Colori abbinati”. Scegli “Predefinito” in “Temi” per usare di nuovo le tue impostazioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライト/ダークモードと「カラーマッチ」は「%@」テーマが制御しています。自分の設定に戻すには、「テーマ」で「デフォルト」を選択してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ 테마가 라이트/다크 모드와 ‘색상 맞춤’ 설정을 제어합니다. 내 설정을 다시 사용하려면 ‘테마’에서 ‘기본’ 항목을 선택하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het thema %@ bepaalt de lichte of donkere modus en ‘Kleuren afstemmen’. Kies ‘Standaard’ bij ‘Thema’s’ om je eigen instellingen weer te gebruiken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motyw %@ steruje trybem jasnym lub ciemnym oraz opcją „Dopasowanie kolorów”. Wybierz „Domyślny” w sekcji „Motywy”, aby wrócić do własnych ustawień."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tema %@ controla o modo claro ou escuro e “Cores combinadas”. Escolha “Padrão” em “Temas” para voltar a usar as suas definições."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема «%@» управляет светлым или тёмным режимом и параметром «Подбор цвета». Чтобы вернуть свои настройки, выберите «По умолчанию» в разделе «Темы»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temat %@ styr ljust eller mörkt läge och ”Färgmatchning”. Välj ”Standard” under ”Teman” för att använda dina egna inställningar igen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ teması açık veya koyu modu ve “Renk Eşleştirme” ayarını denetler. Kendi ayarlarınıza dönmek için “Temalar” bölümünde “Varsayılan” seçeneğini belirleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема «%@» керує світлим або темним режимом і параметром «Добір кольору». Щоб повернути власні налаштування, виберіть «Типовий» у розділі «Теми»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”主题控制浅色或深色模式以及“颜色匹配”。在“主题”中选择“默认”即可恢复使用您自己的设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」主題控制淺色或深色模式以及「顏色配對」。在「主題」中選擇「預設」即可恢復使用您自己的設定。"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

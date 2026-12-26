@@ -13,7 +13,7 @@ struct YouTubeAskToolbarButton: View {
         } label: {
             Image(systemName: "sparkles")
                 .font(.system(size: 14))
-                .foregroundStyle(.primary)
+                .foregroundStyle(.skinPrimary)
         }
         .help(accessibilityLabel)
         .accessibilityLabel(accessibilityLabel)

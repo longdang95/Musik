@@ -46,7 +46,7 @@ struct LyricsView: View {
         HStack {
             Text(String(localized: "Lyrics"))
                 .font(.headline)
-                .foregroundStyle(.primary)
+                .foregroundStyle(.skinPrimary)
             Spacer()
 
             if self.syncedLyricsService.currentLyrics.isAvailable {
@@ -64,7 +64,7 @@ struct LyricsView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(self.explainer.isShown ? .purple : .secondary)
+                .foregroundStyle(self.explainer.isShown ? AnyShapeStyle(.skin(\.accent, else: .purple)) : AnyShapeStyle(.skinSecondary))
                 .help(String(localized: "Explain lyrics with AI"))
                 .accessibilityLabel(self.explainer.isShown ? String(localized: "Hide lyrics explanation") : String(localized: "Explain lyrics with AI"))
                 .requiresIntelligence()

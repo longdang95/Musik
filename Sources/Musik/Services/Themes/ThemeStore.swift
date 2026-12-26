@@ -7,7 +7,7 @@ final class ThemeStore {
     static let shared = ThemeStore(settings: .shared)
 
     private(set) var themes: [Theme]
-    @ObservationIgnored private let settings: SettingsManager
+    @ObservationIgnored let settings: SettingsManager
     @ObservationIgnored private var skins: [Theme.ID: Result<WinampSkin, any Error>] = [:]
 
     init(settings: SettingsManager, skins: [Theme] = Theme.builtInSkins) {

@@ -812,3 +812,4 @@
 "Themes" = "Temas";
 "By %@" = "Por %@";
 "The original Musicc look" = "A aparência original do Musicc";
+"The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "O tema %@ controla o modo claro ou escuro e “Cores combinadas”. Escolha “Padrão” em “Temas” para voltar a usar as suas definições.";

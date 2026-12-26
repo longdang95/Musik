@@ -44,7 +44,7 @@ extension View {
         self
             .environment(\.hasAccentBackground, true)
             .background {
-                if !SettingsManager.shared.deepColorMatchEnabled {
+                if !ThemeStore.shared.colorsWindow {
                     AccentBackground(imageURL: imageURL).ignoresSafeArea()
                 }
             }

@@ -5,6 +5,8 @@ struct YouTubeCommentSendIcon: View {
     let isReady: Bool
     let isTinted: Bool
 
+    @Environment(\.deepColorTheme) private var theme
+
     var body: some View {
         Group {
             if self.isPosting {
@@ -16,10 +18,10 @@ struct YouTubeCommentSendIcon: View {
             }
         }
         .frame(width: 30, height: 30)
-        .foregroundStyle(self.isReady ? AnyShapeStyle(.white) : AnyShapeStyle(.artworkSecondary))
+        .foregroundStyle(self.isReady ? AnyShapeStyle(.skin(self.isTinted ? \.onAccent : \.primary, else: .white)) : AnyShapeStyle(.artworkSecondary))
         .compatGlass(
             interactive: true,
-            tint: self.isTinted ? PackageResourceLookup.brandAccent : nil,
+            tint: self.isTinted ? self.theme.skinAccent : nil,
             in: Circle()
         )
         .contentShape(Circle())

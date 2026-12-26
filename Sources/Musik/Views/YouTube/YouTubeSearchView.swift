@@ -132,7 +132,7 @@ struct YouTubeSearchView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.quaternary.opacity(0.5), in: Capsule())
+        .background(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: .quaternary.opacity(0.5)), in: Capsule())
     }
 
     @ViewBuilder private var idleContent: some View {

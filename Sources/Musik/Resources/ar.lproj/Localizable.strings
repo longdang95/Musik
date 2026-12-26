@@ -812,3 +812,4 @@
 "Themes" = "السمات";
 "By %@" = "من تصميم %@";
 "The original Musicc look" = "مظهر Musicc الأصلي";
+"The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "تتحكم سمة %@ في الوضع الفاتح أو الداكن و«مطابقة الألوان». اختر «افتراضي» في «السمات» لاستخدام إعداداتك مجددًا.";
