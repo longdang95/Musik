@@ -11,8 +11,8 @@ final class WinampPlayer {
     }
 
     struct AppLinks {
-        let search: () -> Void
-        let equalizer: () -> Void
+        let showSearch: () -> Void
+        let showEqualizer: () -> Void
     }
 
     enum Press {
@@ -37,10 +37,10 @@ final class WinampPlayer {
     private var pressedControl: WinampControl.ID?
     var scrub = SeekScrub.idle
 
-    init(player: PlayerService, themes: ThemeStore, actions: Actions) {
+    init(player: PlayerService, actions: Actions, themes: ThemeStore = .shared) {
         self.player = player
-        self.themes = themes
         self.actions = actions
+        self.themes = themes
     }
 
     var controls: [WinampControl] {

@@ -1,3 +1,5 @@
+"Stop" = "停止";
+"Double Size" = "2倍サイズ";
 "%lld songs" = "%lld曲";
 "%lld songs listened today" = "今日聴いた %lld 曲";
 "AI responses follow your system language settings." = "AI の応答は、システム言語の設定に従います。";
@@ -825,5 +827,3 @@
 "Themes" = "テーマ";
 "By %@" = "作者: %@";
 "The original Musicc look" = "Musicc 本来の外観";
-"Stop" = "停止";
-"Double Size" = "2倍サイズ";

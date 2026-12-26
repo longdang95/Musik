@@ -5,10 +5,10 @@ struct WinampPlayerView: View {
     let layout: WinampLayout
     @State private var winamp: WinampPlayer
 
-    init(skin: WinampSkin, layout: WinampLayout, player: PlayerService, themes: ThemeStore, actions: WinampPlayer.Actions) {
+    init(skin: WinampSkin, layout: WinampLayout, player: PlayerService, actions: WinampPlayer.Actions, themes: ThemeStore) {
         self.skin = skin
         self.layout = layout
-        self._winamp = State(initialValue: WinampPlayer(player: player, themes: themes, actions: actions))
+        self._winamp = State(initialValue: WinampPlayer(player: player, actions: actions, themes: themes))
     }
 
     var body: some View {

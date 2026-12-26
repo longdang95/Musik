@@ -51,7 +51,7 @@ because an adjustable element kept reporting its first value in a test on macOS 
 
 **One image, scaled by a whole number.** The sprites are drawn into a 275×116 image, shown at
 twice that size or at its original size with nearest-neighbor scaling. The skin's D button switches
-between them. `WinampLayout` holds the choice and is saved with the other settings.
+between them. `WinampLayout` holds the choice and is saved as part of `SettingsManager.winamp`.
 
 ## Consequences
 

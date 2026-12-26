@@ -58,7 +58,7 @@ struct PlaybackWindows: ViewModifier {
         content
             .onChange(of: self.player.isMiniPlayerVisible) { self.miniPlayerVisibilityChanged($1) }
             .onChange(of: ThemeStore.shared.selected) { MiniPlayerWindowController.shared.themeDidChange() }
-            .onChange(of: self.settings.winampLayout) { MiniPlayerWindowController.shared.syncWindowState(animated: false) }
+            .onChange(of: self.settings.winamp.layout) { MiniPlayerWindowController.shared.syncWindowState(animated: false) }
             .onChange(of: self.player.miniPlayerPanel) { MiniPlayerWindowController.shared.syncWindowState() }
             .onChange(of: self.settings.keepMiniPlayerOnTop) { MiniPlayerWindowController.shared.syncWindowState() }
     }
@@ -110,7 +110,7 @@ struct PlaybackWindows: ViewModifier {
             client: self.services.client,
             syncedLyricsService: self.services.syncedLyrics,
             authService: self.services.auth,
-            links: WinampPlayer.AppLinks(search: self.showSearch, equalizer: self.showEqualizerSettings)
+            links: WinampPlayer.AppLinks(showSearch: self.showSearch, showEqualizer: self.showEqualizer)
         )
         guard self.player.miniPlayerMode == .switchFromMainWindow else { return }
         Task {
@@ -127,7 +127,7 @@ struct PlaybackWindows: ViewModifier {
         self.model.activateSearch()
     }
 
-    private func showEqualizerSettings() {
+    private func showEqualizer() {
         self.settings.settingsTab = .equalizer
         NSApplication.shared.activate(ignoringOtherApps: true)
         self.openSettings()

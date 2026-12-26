@@ -23,8 +23,8 @@ final class ThemeStore {
     }
 
     var winampLayout: WinampLayout {
-        get { self.settings.winampLayout }
-        set { self.settings.winampLayout = newValue }
+        get { self.settings.winamp.layout }
+        set { self.settings.winamp.layout = newValue }
     }
 
     var activeSkin: WinampSkin? {

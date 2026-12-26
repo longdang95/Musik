@@ -63,7 +63,7 @@ extension WinampPlayer {
     var ejectControl: WinampControl {
         WinampControl(
             id: AccessibilityID.MiniPlayer.searchButton, sprite: .eject, pressedOffset: 16,
-            control: PlayerControl(symbol: "eject.fill", label: String(localized: "Search"), action: self.actions.app.search)
+            control: PlayerControl(symbol: "eject.fill", label: String(localized: "Search"), action: self.actions.app.showSearch)
         )
     }
 
@@ -103,7 +103,7 @@ extension WinampPlayer {
         let sprite = WinampSprite.equalizer
         return WinampControl(
             id: AccessibilityID.MiniPlayer.equalizerButton, frame: sprite.frame, sprite: sprite, pressedSprite: sprite.movingSource(x: 46),
-            control: PlayerControl(symbol: "slider.vertical.3", label: String(localized: "Equalizer"), action: self.actions.app.equalizer)
+            control: PlayerControl(symbol: "slider.vertical.3", label: String(localized: "Equalizer"), action: self.actions.app.showEqualizer)
         )
     }
 
