@@ -39,6 +39,8 @@ enum AccessibilityID {
     enum MiniPlayer {
         static let container = "miniPlayer"
         static let playPauseButton = "miniPlayer.playPause"
+        static let playButton = "miniPlayer.play"
+        static let pauseButton = "miniPlayer.pause"
         static let previousButton = "miniPlayer.previous"
         static let nextButton = "miniPlayer.next"
         static let likeButton = "miniPlayer.like"

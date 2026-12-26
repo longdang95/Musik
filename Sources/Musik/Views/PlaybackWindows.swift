@@ -49,6 +49,7 @@ struct PlaybackWindows: ViewModifier {
             }
             .onChange(of: self.settings.appExperience) { self.experienceChanged($1) }
             .onChange(of: self.player.isMiniPlayerVisible) { self.miniPlayerVisibilityChanged($1) }
+            .onChange(of: ThemeStore.shared.selected) { MiniPlayerWindowController.shared.themeDidChange() }
             .onChange(of: self.player.miniPlayerPanel) { MiniPlayerWindowController.shared.syncWindowState() }
             .onChange(of: self.settings.keepMiniPlayerOnTop) { MiniPlayerWindowController.shared.syncWindowState() }
             .onChange(of: self.player.isDynamicIslandVisible) { self.dynamicIslandVisibilityChanged($1) }
