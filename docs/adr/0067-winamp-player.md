@@ -41,13 +41,19 @@ thumb without moving it doesn't seek. Balance is drawn centered and has no contr
 isn't used. During an ad or a live stream, Stop only pauses.
 
 **Eject and EQ leave the player.** Eject opens search in the main window. EQ opens Settings on the
-Equalizer tab; `SettingsManager.settingsTab` holds the selected tab and isn't saved. Both come from
-`PlaybackWindows` as `WinampPlayer.AppLinks`, because only a view in the main scene can open them.
+Equalizer tab; `SettingsManager.settingsTab` holds the selected tab and isn't saved. Both, and the
+menu's Lyrics, come from `PlaybackWindows` as `WinampPlayer.AppLinks`, because only a view in the
+main scene can open them.
 
 **One view receives the mouse.** An AppKit view over the image forwards events to the model, accepts
 the first click and stops the window from moving by its background, so only the title bar drags it.
 VoiceOver gets one element per control from SwiftUI. Sliders are represented by a real `Slider`,
 because an adjustable element kept reporting its first value in a test on macOS 15.5.
+
+**One menu for what the skin has no buttons for.** Like, Dislike, Lyrics, AirPlay and Theme are
+values on the model, shown as a native menu by a right-click or the top-left button. AirPlay opens
+the same picker as the other players, anchored to that button. Lyrics open in the main window, which
+switches to the Music Experience first.
 
 **One image, scaled by a whole number.** The sprites are drawn into a 275×116 image, shown at
 twice that size or at its original size with nearest-neighbor scaling. The skin's D button switches

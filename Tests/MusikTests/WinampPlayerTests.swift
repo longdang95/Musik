@@ -162,7 +162,7 @@ struct WinampPlayerTests {
         defer { harness.tearDown() }
         let labels = self.winamp(harness).controls.map(\.control.label)
         #expect(labels == [
-            "Minimize", "Close", "Double Size", "Volume", "Equalizer", "Playback position",
+            "Player Menu", "Minimize", "Close", "Double Size", "Volume", "Equalizer", "Playback position",
             "Previous track", "Play", "Pause", "Stop", "Next track", "Search", "Shuffle", "Repeat",
         ])
     }
@@ -176,7 +176,9 @@ struct WinampPlayerTests {
     }
 
     private func winamp(_ harness: PlayerHarness, perform: @escaping (String) -> Void = { _ = $0 }) -> WinampPlayer {
-        let links = WinampPlayer.AppLinks(showSearch: { perform("search") }, showEqualizer: { perform("equalizer") })
+        let links = WinampPlayer.AppLinks(
+            showSearch: { perform("search") }, showEqualizer: { perform("equalizer") }, showLyrics: { perform("lyrics") }
+        )
         return WinampPlayer(
             player: harness.player,
             actions: .init(minimize: { perform("minimize") }, close: { perform("close") }, app: links)

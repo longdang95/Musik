@@ -17,6 +17,7 @@ struct WinampPlayerView: View {
             WinampImage(image: self.skin.draw(self.winamp.sprites, size: WinampSkin.playerSize))
             WinampTitleView(winamp: self.winamp, skin: self.skin, scale: self.layout.scale)
             ForEach(self.winamp.controls, content: self.accessibilityElement)
+            self.airPlayAnchor
             WinampPointerArea(winamp: self.winamp, scale: self.layout.scale)
         }
         .frame(width: self.layout.playerSize.width, height: self.layout.playerSize.height)
@@ -27,6 +28,15 @@ struct WinampPlayerView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Mini Player"))
         .accessibilityIdentifier(AccessibilityID.MiniPlayer.container)
+    }
+
+    private var airPlayAnchor: some View {
+        let button = WinampSprite.menu.frame
+        let scale = self.layout.scale
+        return AirPlayPickerAnchorView(anchor: self.winamp.airPlayAnchor)
+            .frame(width: button.width * scale, height: button.height * scale)
+            .offset(x: button.minX * scale, y: button.minY * scale)
+            .accessibilityHidden(true)
     }
 
     private func accessibilityElement(_ item: WinampControl) -> some View {

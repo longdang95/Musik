@@ -11,7 +11,7 @@ struct WinampTitleTests {
         let noAction: () -> Void = { _ = () }
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let links = WinampPlayer.AppLinks(showSearch: noAction, showEqualizer: noAction)
+        let links = WinampPlayer.AppLinks(showSearch: noAction, showEqualizer: noAction, showLyrics: noAction)
         let winamp = WinampPlayer(player: harness.player, actions: .init(minimize: noAction, close: noAction, app: links))
         #expect(winamp.title.text == "Not Playing")
         #expect(winamp.title.label == "Not Playing")

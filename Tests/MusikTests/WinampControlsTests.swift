@@ -230,7 +230,7 @@ struct WinampControlsTests {
     }
 
     private func winamp(_ harness: PlayerHarness, themes: ThemeStore = .shared, open: @escaping (String) -> Void = { _ = $0 }) -> WinampPlayer {
-        let links = WinampPlayer.AppLinks(showSearch: { open("search") }, showEqualizer: { open("equalizer") })
+        let links = WinampPlayer.AppLinks(showSearch: { open("search") }, showEqualizer: { open("equalizer") }, showLyrics: { open("lyrics") })
         return WinampPlayer(
             player: harness.player,
             actions: .init(minimize: { open("minimize") }, close: { open("close") }, app: links),

@@ -13,6 +13,7 @@ final class WinampPlayer {
     struct AppLinks {
         let showSearch: () -> Void
         let showEqualizer: () -> Void
+        let showLyrics: () -> Void
     }
 
     enum Press {
@@ -33,6 +34,8 @@ final class WinampPlayer {
     @ObservationIgnored let player: PlayerService
     @ObservationIgnored let actions: Actions
     @ObservationIgnored let themes: ThemeStore
+    @ObservationIgnored let airPlayAnchor = AirPlayPickerAnchor()
+    @ObservationIgnored var openMenu: (() -> Void)?
     @ObservationIgnored private var hold: Hold?
     private var pressedControl: WinampControl.ID?
     var scrub = SeekScrub.idle
@@ -44,7 +47,7 @@ final class WinampPlayer {
     }
 
     var controls: [WinampControl] {
-        self.titleBarControls + self.displayControls + self.transportControls + self.modeControls
+        [self.menuButton] + self.titleBarControls + self.displayControls + self.transportControls + self.modeControls
     }
 
     var sprites: [WinampSprite] {

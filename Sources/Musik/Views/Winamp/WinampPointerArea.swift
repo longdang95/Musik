@@ -12,6 +12,7 @@ struct WinampPointerArea: NSViewRepresentable {
     func updateNSView(_ view: WinampPointerView, context _: Context) {
         view.winamp = self.winamp
         view.scale = self.scale
+        self.winamp.openMenu = { [weak view] in view?.openMenu() }
     }
 }
 
@@ -42,6 +43,17 @@ final class WinampPointerView: NSView {
 
     override func mouseUp(with event: NSEvent) {
         self.winamp?.release(at: self.skinPoint(of: event))
+    }
+
+    override func menu(for _: NSEvent) -> NSMenu? {
+        self.winamp.map { WinampNativeMenu($0.menu) }
+    }
+
+    func openMenu() {
+        guard let winamp else { return }
+        let button = WinampSprite.menu.frame
+        let corner = NSPoint(x: button.minX * self.scale, y: button.maxY * self.scale)
+        WinampNativeMenu(winamp.menu).popUp(positioning: nil, at: corner, in: self)
     }
 
     private func skinPoint(of event: NSEvent) -> CGPoint {
