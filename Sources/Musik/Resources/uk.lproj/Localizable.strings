@@ -833,3 +833,5 @@
 "Theme" = "Тема";
 "Visualizer" = "Візуалізація";
 "The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "Тема «%@» керує світлим або темним режимом і параметром «Добір кольору». Щоб повернути власні налаштування, виберіть «Типовий» у розділі «Теми».";
+"Hide Queue" = "Сховати чергу";
+"Scroll Queue" = "Прокрутити чергу";

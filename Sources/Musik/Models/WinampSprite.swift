@@ -21,9 +21,10 @@ struct WinampSprite: Hashable {
         return sprite
     }
 
-    func moved(x: CGFloat) -> WinampSprite {
+    func moved(x: CGFloat = 0, y: CGFloat = 0) -> WinampSprite {
         var sprite = self
         sprite.position.x += x
+        sprite.position.y += y
         return sprite
     }
 

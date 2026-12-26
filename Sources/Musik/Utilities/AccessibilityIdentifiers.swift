@@ -65,6 +65,13 @@ enum AccessibilityID {
         static let trackTitle = "miniPlayer.trackTitle"
         static let trackArtist = "miniPlayer.trackArtist"
         static let visualizerButton = "miniPlayer.visualizer"
+        static let queueView = "miniPlayer.queueView"
+        static let queueScroller = "miniPlayer.queueScroller"
+        static let queueCloseButton = "miniPlayer.queueClose"
+
+        static func queueRow(index: Int) -> String {
+            "miniPlayer.queueRow.\(index)"
+        }
     }
 
     enum DynamicIsland {

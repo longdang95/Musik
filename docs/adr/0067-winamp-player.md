@@ -55,6 +55,21 @@ values on the model, shown as a native menu by a right-click or the top-left but
 the same picker as the other players, anchored to that button. Lyrics open in the main window, which
 switches to the Music Experience first.
 
+**The playlist extends the window.** PL adds a 203-pixel-high playlist below the player in the same
+window, so both move and scale together. `WinampLayout` holds whether it is open and is saved. The top
+edge stays fixed, so near the bottom of the screen the playlist can open partly off it.
+
+**The playlist has its own model and pointer view.** `WinampPlaylist` stores only the scroll position,
+the selected entry and the held control. The rest is read from the queue, so changes made elsewhere
+show at once. Rows, selection and playback use queue entry IDs, because a song can be queued twice. The
+second click of a double-click plays only the entry that the first click selected, because the list can
+move between the two. The list goes to the playing song when it opens, and when the song changes and is
+out of view.
+
+**Only visible rows exist.** The model lists the rows in view, about eleven at any queue length. Names
+come from the network, so a row keeps at most 300 Unicode scalars. The number, name and duration are
+separate pieces of text, so a right-to-left name can't move the other two.
+
 **One image, scaled by a whole number.** The sprites are drawn into a 275×116 image, shown at
 twice that size or at its original size with nearest-neighbor scaling. The skin's D button switches
 between them. `WinampLayout` holds the choice and is saved as part of `SettingsManager.winamp`.
@@ -84,5 +99,7 @@ SwiftUI would misplace the title and the VoiceOver elements in Arabic.
   apart.
 - The stop image is shown when nothing is loaded, when playback has ended and when a paused song is
   at its start.
+- The buttons painted into the playlist's bottom edge (Add, Rem, Sel, Misc, List, the small transport
+  and scroll arrows), its resize corner and its shade button do nothing. The time fields stay empty.
 - Double-clicking the title bar does nothing, since windowshade mode isn't supported.
 - The Winamp player never touches the YouTube Experience.

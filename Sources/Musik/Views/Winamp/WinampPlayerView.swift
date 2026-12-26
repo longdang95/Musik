@@ -17,7 +17,7 @@ struct WinampPlayerView: View {
             WinampImage(image: self.skin.draw(self.winamp.sprites, size: WinampSkin.playerSize))
             self.visualizer
             WinampTitleView(winamp: self.winamp, skin: self.skin, scale: self.layout.scale)
-            ForEach(self.winamp.controls, content: self.accessibilityElement)
+            ForEach(self.winamp.controls) { WinampControlElement(item: $0, scale: self.layout.scale) }
             self.airPlayAnchor
             WinampPointerArea(winamp: self.winamp, scale: self.layout.scale)
         }
@@ -49,34 +49,6 @@ struct WinampPlayerView: View {
         .frame(width: frame.width * scale, height: frame.height * scale)
         .offset(x: frame.minX * scale, y: frame.minY * scale)
         .accessibilityHidden(true)
-    }
-
-    private func accessibilityElement(_ item: WinampControl) -> some View {
-        let scale = self.layout.scale
-        return self.accessibilityRole(of: item)
-            .accessibilityLabel(item.control.label)
-            .accessibilityValue(item.control.value ?? "")
-            .accessibilityIdentifier(item.id)
-            .disabled(!item.control.isEnabled)
-            .offset(x: item.frame.minX * scale, y: item.frame.minY * scale)
-    }
-
-    @ViewBuilder
-    private func accessibilityRole(of item: WinampControl) -> some View {
-        let area = Color.clear
-            .frame(width: item.frame.width * self.layout.scale, height: item.frame.height * self.layout.scale)
-        if let slider = item.slider {
-            area.accessibilityRepresentation {
-                Slider(value: .constant(slider.value)) { Text(item.control.label) }
-                    .accessibilityValue(item.control.value ?? "")
-                    .accessibilityAdjustableAction { item.adjust(by: $0 == .increment ? 0.05 : -0.05) }
-            }
-        } else {
-            area
-                .accessibilityElement()
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction(.default, item.control.action)
-        }
     }
 }
 

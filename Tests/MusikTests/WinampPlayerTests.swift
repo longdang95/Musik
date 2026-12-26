@@ -162,7 +162,7 @@ struct WinampPlayerTests {
         defer { harness.tearDown() }
         let labels = self.winamp(harness).controls.map(\.control.label)
         #expect(labels == [
-            "Player Menu", "Minimize", "Close", "Double Size", "Volume", "Equalizer", "Playback position",
+            "Player Menu", "Minimize", "Close", "Double Size", "Volume", "Equalizer", "Queue", "Playback position",
             "Previous track", "Play", "Pause", "Stop", "Next track", "Search", "Shuffle", "Repeat", "Visualizer",
         ])
     }

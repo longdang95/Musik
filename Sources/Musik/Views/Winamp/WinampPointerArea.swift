@@ -16,8 +16,7 @@ struct WinampPointerArea: NSViewRepresentable {
     }
 }
 
-final class WinampPointerView: NSView {
-    var winamp: WinampPlayer?
+class WinampMouseView: NSView {
     var scale: CGFloat = 1
 
     override var isFlipped: Bool {
@@ -31,6 +30,15 @@ final class WinampPointerView: NSView {
     override func acceptsFirstMouse(for _: NSEvent?) -> Bool {
         true
     }
+
+    func skinPoint(of event: NSEvent) -> CGPoint {
+        let point = self.convert(event.locationInWindow, from: nil)
+        return CGPoint(x: point.x / self.scale, y: point.y / self.scale)
+    }
+}
+
+final class WinampPointerView: WinampMouseView {
+    var winamp: WinampPlayer?
 
     override func mouseDown(with event: NSEvent) {
         guard self.winamp?.press(at: self.skinPoint(of: event)) == .windowDrag else { return }
@@ -54,10 +62,5 @@ final class WinampPointerView: NSView {
         let button = WinampSprite.menu.frame
         let corner = NSPoint(x: button.minX * self.scale, y: button.maxY * self.scale)
         WinampNativeMenu(winamp.menu).popUp(positioning: nil, at: corner, in: self)
-    }
-
-    private func skinPoint(of event: NSEvent) -> CGPoint {
-        let point = self.convert(event.locationInWindow, from: nil)
-        return CGPoint(x: point.x / self.scale, y: point.y / self.scale)
     }
 }

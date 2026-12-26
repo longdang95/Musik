@@ -28,7 +28,7 @@ final class WinampPlayer {
 
     private static let fixedSprites: [WinampSprite] = [
         .window, .titleBar, .clutterBar, .mono, .stereo,
-        .balanceTrack, .balanceThumb, .playlist,
+        .balanceTrack, .balanceThumb,
     ]
 
     @ObservationIgnored let player: PlayerService

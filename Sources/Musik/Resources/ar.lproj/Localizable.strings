@@ -833,3 +833,5 @@
 "Theme" = "السمة";
 "Visualizer" = "المؤثرات البصرية";
 "The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "تتحكم سمة %@ في الوضع الفاتح أو الداكن و«مطابقة الألوان». اختر «افتراضي» في «السمات» لاستخدام إعداداتك مجددًا.";
+"Hide Queue" = "إخفاء قائمة الانتظار";
+"Scroll Queue" = "تمرير قائمة الانتظار";
