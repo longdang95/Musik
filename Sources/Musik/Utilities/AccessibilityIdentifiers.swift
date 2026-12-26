@@ -58,6 +58,7 @@ enum AccessibilityID {
         static let seekSlider = "miniPlayer.seekSlider"
         static let trackTitle = "miniPlayer.trackTitle"
         static let trackArtist = "miniPlayer.trackArtist"
+        static let visualizerButton = "miniPlayer.visualizer"
     }
 
     enum DynamicIsland {

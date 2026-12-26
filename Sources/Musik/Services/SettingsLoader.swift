@@ -31,6 +31,10 @@ struct SettingsLoader {
         )
     }
 
+    func winampSettings() -> WinampSettings {
+        WinampSettings(visualizerMode: self.raw(.winampVisualizerMode, WinampSettings().visualizerMode))
+    }
+
     func source() -> AppSource {
         let experience = self.raw(.appExperience, AppExperience.both)
         let source = experience.resolvedSource(for: self.raw(.appSource, .music))

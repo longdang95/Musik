@@ -62,6 +62,19 @@ struct AudioSpectrumAnalyzerTests {
         }
     }
 
+    @Test("The waveform holds the most recent samples, oldest first")
+    func waveformFollowsSamples() {
+        let analyzer = AudioSpectrumAnalyzer(sampleRate: Self.sampleRate, bandCount: 19)
+        let ramp = (0 ..< 2048).map { Float($0) / 2048 }
+        ramp.withUnsafeBufferPointer { buffer in
+            guard let base = buffer.baseAddress else { return }
+            _ = analyzer.push(left: base, right: nil, frameCount: buffer.count)
+        }
+        #expect(analyzer.waveform[0] == 1440.0 / 2048)
+        #expect(analyzer.waveform[1] == 1448.0 / 2048)
+        #expect(analyzer.waveform[75] == 2040.0 / 2048)
+    }
+
     @Test("Published levels stay within the drawable range and track sound appearing and fading")
     func levelsStayInRange() {
         let analyzer = AudioSpectrumAnalyzer(sampleRate: Self.sampleRate, bandCount: 7)
@@ -135,11 +148,11 @@ struct DynamicIslandAudioBarsTests {
         let view = DynamicIslandAudioBarsView(frame: Self.frame(DynamicIslandEqualizerStyle()))
         let fake = FakeAudioSpectrumTap(levels: .silent(count: 10))
         var requested: [Int] = []
-        view.captureFactory = {
+        view.spectrum.captureFactory = {
             requested.append($0)
             return fake
         }
-        view.hasCapturePermission = { true }
+        view.spectrum.hasCapturePermission = { true }
         let window = Self.window(showing: view)
         #expect(requested == [10])
 
@@ -159,8 +172,8 @@ struct DynamicIslandAudioBarsTests {
         let levels = AudioSpectrumLevels(values: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.7, 0.5, 0.3])
         let fake = FakeAudioSpectrumTap(levels: levels)
         fake.snapshot = AudioSpectrumState(levels: levels, hasObservedAudio: true, publishCount: 1)
-        view.captureFactory = { _ in fake }
-        view.hasCapturePermission = { true }
+        view.spectrum.captureFactory = { _ in fake }
+        view.spectrum.hasCapturePermission = { true }
         let window = Self.window(showing: view)
         let layers = try #require(view.layer?.sublayers)
         #expect(fake.startCount == 1)
@@ -175,8 +188,8 @@ struct DynamicIslandAudioBarsTests {
     func permissionDeniedUsesFallback() throws {
         let view = DynamicIslandAudioBarsView(frame: Self.frame(DynamicIslandEqualizerStyle()))
         let fake = FakeAudioSpectrumTap(levels: .silent(count: 10))
-        view.captureFactory = { _ in fake }
-        view.hasCapturePermission = { false }
+        view.spectrum.captureFactory = { _ in fake }
+        view.spectrum.hasCapturePermission = { false }
         let window = Self.window(showing: view)
         let layers = try #require(view.layer?.sublayers)
         #expect(fake.startCount == 0)

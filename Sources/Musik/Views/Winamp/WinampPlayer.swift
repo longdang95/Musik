@@ -21,16 +21,18 @@ final class WinampPlayer {
 
     @ObservationIgnored let player: PlayerService
     @ObservationIgnored let actions: Actions
+    @ObservationIgnored let settings: SettingsManager
     @ObservationIgnored private var heldControl: WinampControl.ID?
     private var pressedControl: WinampControl.ID?
 
-    init(player: PlayerService, actions: Actions) {
+    init(player: PlayerService, actions: Actions, settings: SettingsManager = .shared) {
         self.player = player
         self.actions = actions
+        self.settings = settings
     }
 
     var controls: [WinampControl] {
-        self.titleBarControls + self.transportControls
+        self.titleBarControls + self.transportControls + [self.visualizerControl]
     }
 
     var sprites: [WinampSprite] {

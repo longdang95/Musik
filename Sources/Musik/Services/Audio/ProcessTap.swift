@@ -48,6 +48,7 @@ struct ProcessTap {
 
     let tapID: AudioObjectID
     let aggregateID: AudioObjectID
+    private let aggregateUID: String
 
     static func create(purpose: Purpose = .equalizer, source: Source = .web) throws(EqualizerAudioEngine.StartFailure) -> ProcessTap {
         guard CGPreflightScreenCaptureAccess() else { throw .permissionDenied }
@@ -68,15 +69,18 @@ struct ProcessTap {
             }
             throw .tapCreation(status)
         }
-        guard let aggregateID = self.makeAggregateDevice(wrapping: tapID, purpose: purpose) else {
+        let aggregateUID = AggregateDeviceRegistry.shared.claimUID(prefix: purpose.aggregateUIDPrefix)
+        guard let aggregateID = self.makeAggregateDevice(wrapping: tapID, uid: aggregateUID, name: purpose.aggregateName) else {
+            AggregateDeviceRegistry.shared.release(aggregateUID)
             AudioHardwareDestroyProcessTap(tapID)
             throw .aggregateDeviceCreation
         }
-        return ProcessTap(tapID: tapID, aggregateID: aggregateID)
+        return ProcessTap(tapID: tapID, aggregateID: aggregateID, aggregateUID: aggregateUID)
     }
 
     func destroy() {
         AudioHardwareDestroyAggregateDevice(self.aggregateID)
+        AggregateDeviceRegistry.shared.release(self.aggregateUID)
         AudioHardwareDestroyProcessTap(self.tapID)
     }
 
@@ -113,14 +117,14 @@ struct ProcessTap {
         return owned
     }
 
-    private static func makeAggregateDevice(wrapping tapID: AudioObjectID, purpose: Purpose) -> AudioObjectID? {
+    private static func makeAggregateDevice(wrapping tapID: AudioObjectID, uid: String, name: String) -> AudioObjectID? {
         guard let output = self.read(self.system, kAudioHardwarePropertyDefaultOutputDevice, AudioObjectID(kAudioObjectUnknown)),
               let outputUID = self.string(output, kAudioDevicePropertyDeviceUID),
               let tapUID = self.string(tapID, kAudioTapPropertyUID)
         else { return nil }
         let description: [String: NSObject] = [
-            kAudioAggregateDeviceUIDKey: (purpose.aggregateUIDPrefix + UUID().uuidString) as NSString,
-            kAudioAggregateDeviceNameKey: purpose.aggregateName as NSString,
+            kAudioAggregateDeviceUIDKey: uid as NSString,
+            kAudioAggregateDeviceNameKey: name as NSString,
             kAudioAggregateDeviceIsPrivateKey: NSNumber(value: true),
             kAudioAggregateDeviceIsStackedKey: NSNumber(value: false),
             kAudioAggregateDeviceMainSubDeviceKey: outputUID as NSString,
@@ -138,8 +142,11 @@ struct ProcessTap {
     }
 
     private static func destroyOrphanedAggregates(prefix: String) {
-        for device in self.objects(kAudioHardwarePropertyDevices) where self.string(device, kAudioDevicePropertyDeviceUID)?.hasPrefix(prefix) == true {
-            AudioHardwareDestroyAggregateDevice(device)
+        let devices = self.objects(kAudioHardwarePropertyDevices).compactMap { objectID in
+            self.string(objectID, kAudioDevicePropertyDeviceUID).map { AggregateDeviceRegistry.Device(objectID: objectID, uid: $0) }
+        }
+        for orphan in AggregateDeviceRegistry.shared.orphans(among: devices, prefix: prefix) {
+            AudioHardwareDestroyAggregateDevice(orphan)
         }
     }
 

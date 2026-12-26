@@ -12,7 +12,7 @@ struct WinampPlayerTests {
     private static let minimize = CGPoint(x: 248, y: 7)
     private static let close = CGPoint(x: 268, y: 7)
     private static let titleBar = CGPoint(x: 130, y: 7)
-    private static let display = CGPoint(x: 60, y: 50)
+    private static let display = CGPoint(x: 185, y: 48)
 
     @Test("Pause and Play control the song that is playing")
     func pauseAndPlay() async {
@@ -85,7 +85,7 @@ struct WinampPlayerTests {
         #expect(await eventually { harness.player.state == .paused })
     }
 
-    @Test("Letting go outside the button, or over another one, does nothing", arguments: [CGPoint(x: 60, y: 50), CGPoint(x: 119, y: 97)])
+    @Test("Letting go outside the button, or over another one, does nothing", arguments: [CGPoint(x: 185, y: 48), CGPoint(x: 119, y: 97)])
     func releaseOutside(point: CGPoint) async {
         let harness = await self.playing("a", "b")
         defer { harness.tearDown() }
@@ -161,7 +161,7 @@ struct WinampPlayerTests {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         let labels = self.winamp(harness).controls.map(\.control.label)
-        #expect(labels == ["Minimize", "Close", "Previous track", "Play", "Pause", "Next track"])
+        #expect(labels == ["Minimize", "Close", "Previous track", "Play", "Pause", "Next track", "Visualizer"])
     }
 
     private func playing(_ ids: String...) async -> PlayerHarness {
