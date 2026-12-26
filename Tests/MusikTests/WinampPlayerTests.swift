@@ -85,7 +85,7 @@ struct WinampPlayerTests {
         #expect(await eventually { harness.player.state == .paused })
     }
 
-    @Test("Letting go outside the button, or over another one, does nothing", arguments: [Self.display, Self.next])
+    @Test("Letting go outside the button, or over another one, does nothing", arguments: [CGPoint(x: 60, y: 50), CGPoint(x: 119, y: 97)])
     func releaseOutside(point: CGPoint) async {
         let harness = await self.playing("a", "b")
         defer { harness.tearDown() }
