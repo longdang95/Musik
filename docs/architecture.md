@@ -396,7 +396,7 @@ Owns the themes, the selection and the classic Winamp skins behind them. `select
 
 **File**: `Sources/Musik/Views/Winamp/WinampPlayer.swift`
 
-Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which control is held and the position being dragged to. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md). `WinampVisualizerView` draws the bars and oscilloscope; it and the Dynamic Island equalizer each follow the music through their own `AudioSpectrumMonitor` ([ADR-0068](adr/0068-winamp-visualizer.md)).
+Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which control is held and the position being dragged to. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md). `WinampPlaylist` does the same for the queue shown below the player. `WinampVisualizerView` draws the bars and oscilloscope; it and the Dynamic Island equalizer each follow the music through their own `AudioSpectrumMonitor` ([ADR-0068](adr/0068-winamp-visualizer.md)).
 
 ### SettingsManager
 

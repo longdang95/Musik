@@ -833,3 +833,5 @@
 "Theme" = "Theme";
 "Visualizer" = "Visualizer";
 "The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "Das Theme „%@“ steuert den hellen oder dunklen Modus und „Farbabgleich“. Wähle unter „Themes“ die Option „Standard“, um wieder deine eigenen Einstellungen zu verwenden.";
+"Hide Queue" = "Warteschlange ausblenden";
+"Scroll Queue" = "Warteschlange scrollen";

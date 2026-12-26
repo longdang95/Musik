@@ -833,3 +833,5 @@
 "Theme" = "Thema";
 "Visualizer" = "Visualizer";
 "The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "Het thema %@ bepaalt de lichte of donkere modus en ‘Kleuren afstemmen’. Kies ‘Standaard’ bij ‘Thema’s’ om je eigen instellingen weer te gebruiken.";
+"Hide Queue" = "Wachtrij verbergen";
+"Scroll Queue" = "Door wachtrij scrollen";

@@ -833,3 +833,5 @@
 "Theme" = "테마";
 "Visualizer" = "비주얼라이저";
 "The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "‘%@’ 테마가 라이트/다크 모드와 ‘색상 맞춤’ 설정을 제어합니다. 내 설정을 다시 사용하려면 ‘테마’에서 ‘기본’ 항목을 선택하세요.";
+"Hide Queue" = "대기열 숨기기";
+"Scroll Queue" = "대기열 스크롤";

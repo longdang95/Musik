@@ -4,24 +4,35 @@ struct WinampSlider {
     let track: WinampSprite
     let thumb: WinampSprite
     let travel: CGFloat
+    var isVertical = false
+    var step = 0.05
     let value: Double
     let change: (Double) -> Void
 
     var thumbAtValue: WinampSprite {
-        self.thumb.moved(x: (self.travel * self.value).rounded())
+        let distance = (self.travel * self.value).rounded()
+        return self.isVertical ? self.thumb.moved(y: distance) : self.thumb.moved(x: distance)
     }
 
-    func grip(at x: CGFloat) -> CGFloat? {
-        let offset = x - self.thumb.frame.minX - self.travel * self.value
-        return (0 ..< self.thumb.frame.width).contains(offset) ? offset : nil
+    func grip(at position: CGFloat) -> CGFloat? {
+        let offset = position - self.start - self.travel * self.value
+        return (0 ..< self.length).contains(offset) ? offset : nil
     }
 
-    func move(to x: CGFloat, grip: CGFloat?) {
-        self.change(Self.clamp((x - (grip ?? self.thumb.frame.width / 2) - self.thumb.frame.minX) / self.travel))
+    func move(to position: CGFloat, grip: CGFloat?) {
+        self.change(Self.clamp((position - (grip ?? self.length / 2) - self.start) / self.travel))
     }
 
     func adjust(by delta: Double) {
         self.change(Self.clamp(self.value + delta))
+    }
+
+    private var start: CGFloat {
+        self.isVertical ? self.thumb.frame.minY : self.thumb.frame.minX
+    }
+
+    private var length: CGFloat {
+        self.isVertical ? self.thumb.frame.height : self.thumb.frame.width
     }
 
     private static func clamp(_ value: Double) -> Double {

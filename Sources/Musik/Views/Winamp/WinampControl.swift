@@ -2,7 +2,7 @@ import CoreGraphics
 
 struct WinampControl: Identifiable {
     let id: String
-    let frame: CGRect
+    var frame: CGRect
     var sprite: WinampSprite?
     var pressedSprite: WinampSprite?
     var slider: WinampSlider?

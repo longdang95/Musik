@@ -833,3 +833,5 @@
 "Theme" = "Motyw";
 "Visualizer" = "Wizualizacja";
 "The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "Motyw %@ steruje trybem jasnym lub ciemnym oraz opcją „Dopasowanie kolorów”. Wybierz „Domyślny” w sekcji „Motywy”, aby wrócić do własnych ustawień.";
+"Hide Queue" = "Ukryj kolejkę";
+"Scroll Queue" = "Przewiń kolejkę";

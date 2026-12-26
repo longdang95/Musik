@@ -139,6 +139,37 @@ struct MiniPlayerWindowControllerTests {
         #expect(window.frame == double)
     }
 
+    @Test("Opening the playlist extends the Winamp player downwards at both sizes, and is remembered")
+    func winampPlaylistSizes() throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        let themes = ThemeStore(settings: isolated.make())
+        themes.selected = try #require(themes.themes.last)
+        let playerService = PlayerService()
+        let window = Self.makeWindow()
+        let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: playerService, themes: themes)
+        defer { controller.close() }
+        controller.syncWindowState(animated: false)
+        let closed = window.frame
+        #expect(closed.size == NSSize(width: 550, height: 232))
+
+        themes.winampLayout.isPlaylistOpen = true
+        controller.syncWindowState(animated: false)
+        #expect(window.frame == NSRect(x: closed.minX, y: closed.maxY - 638, width: 550, height: 638))
+
+        themes.winampLayout.isDoubleSize = false
+        controller.syncWindowState(animated: false)
+        #expect(window.frame == NSRect(x: closed.minX, y: closed.maxY - 319, width: 275, height: 319))
+        #expect(window.contentMinSize == window.contentMaxSize)
+
+        let relaunched = ThemeStore(settings: isolated.make())
+        #expect(MiniPlayerContent(player: playerService, themes: relaunched).size == NSSize(width: 275, height: 319))
+
+        themes.winampLayout.isPlaylistOpen = false
+        controller.syncWindowState(animated: false)
+        #expect(window.frame == NSRect(x: closed.minX, y: closed.maxY - 116, width: 275, height: 116))
+    }
+
     @Test("Keep on top applies to the Winamp player")
     func winampPlayerStaysOnTop() throws {
         let original = SettingsManager.shared.keepMiniPlayerOnTop

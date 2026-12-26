@@ -2,7 +2,7 @@ import CoreGraphics
 
 extension WinampPlayer {
     var displayControls: [WinampControl] {
-        [self.doubleSizeControl, self.volumeControl, self.equalizerControl, self.positionControl]
+        [self.doubleSizeControl, self.volumeControl, self.equalizerControl, self.playlistControl, self.positionControl]
     }
 
     var modeControls: [WinampControl] {
@@ -104,6 +104,21 @@ extension WinampPlayer {
         return WinampControl(
             id: AccessibilityID.MiniPlayer.equalizerButton, frame: sprite.frame, sprite: sprite, pressedSprite: sprite.movingSource(x: 46),
             control: PlayerControl(symbol: "slider.vertical.3", label: String(localized: "Equalizer"), action: self.actions.app.showEqualizer)
+        )
+    }
+
+    private var playlistControl: WinampControl {
+        let isOpen = self.themes.winampLayout.isPlaylistOpen
+        let sprite = WinampSprite.playlist.movingSource(y: isOpen ? 12 : 0)
+        let control = PlayerControl(
+            symbol: "list.bullet", label: String(localized: "Queue"),
+            value: isOpen ? String(localized: "On") : String(localized: "Off"), isActive: isOpen
+        ) {
+            HapticService.toggle()
+            self.themes.winampLayout.isPlaylistOpen.toggle()
+        }
+        return WinampControl(
+            id: AccessibilityID.MiniPlayer.queueButton, frame: sprite.frame, sprite: sprite, pressedSprite: sprite.movingSource(x: 46), control: control
         )
     }
 
