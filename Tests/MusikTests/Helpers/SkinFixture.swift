@@ -4,6 +4,16 @@ import Testing
 @testable import Musik
 
 enum SkinFixture {
+    struct Member {
+        let name: String
+        let contents: Data
+        var packed: Data?
+        var size: Int?
+        var checksum: Int?
+        var flags = 0
+        var mode = 0
+    }
+
     static func write(_ files: [(name: String, contents: Data)]) throws -> URL {
         let url = URL.temporaryDirectory.appending(path: "musik-\(UUID().uuidString).wsz")
         try self.archive(files).write(to: url)
@@ -32,18 +42,25 @@ enum SkinFixture {
         return SkinColor(red: bytes[0], green: bytes[1], blue: bytes[2])
     }
 
-    private static func archive(_ files: [(name: String, contents: Data)]) -> Data {
+    static func archive(_ files: [(name: String, contents: Data)]) -> Data {
+        self.archive(files.map { Member(name: $0.name, contents: $0.contents) })
+    }
+
+    static func archive(_ members: [Member]) -> Data {
         var body = Data()
         var directory = Data()
-        for file in files {
-            let name = Data(file.name.utf8)
-            let sizes = self.uint32(self.checksum(file.contents), file.contents.count, file.contents.count) + self.uint16(name.count, 0)
+        for member in members {
+            let name = Data(member.name.utf8)
+            let stored = member.packed ?? member.contents
+            let checksum = member.checksum ?? self.checksum(member.contents)
+            let details = self.uint16(member.flags, member.packed == nil ? 0 : 8, 0, 0)
+                + self.uint32(checksum, stored.count, member.size ?? member.contents.count) + self.uint16(name.count, 0)
             let offset = body.count
-            body += Data("PK\u{3}\u{4}".utf8) + self.uint16(20, 0, 0, 0, 0) + sizes + name + file.contents
-            directory += Data("PK\u{1}\u{2}".utf8) + self.uint16(20, 20, 0, 0, 0, 0) + sizes
-                + self.uint16(0, 0, 0) + self.uint32(0, offset) + name
+            body += Data("PK\u{3}\u{4}".utf8) + self.uint16(20) + details + name + stored
+            directory += Data("PK\u{1}\u{2}".utf8) + self.uint16(20, 20) + details
+                + self.uint16(0, 0, 0) + self.uint32(member.mode << 16, offset) + name
         }
-        return body + directory + Data("PK\u{5}\u{6}".utf8) + self.uint16(0, 0, files.count, files.count)
+        return body + directory + Data("PK\u{5}\u{6}".utf8) + self.uint16(0, 0, members.count, members.count)
             + self.uint32(directory.count, body.count) + self.uint16(0)
     }
 

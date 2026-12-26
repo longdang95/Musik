@@ -15,7 +15,7 @@ struct ThemeStoreTests {
         defer { isolated.tearDown() }
         let store = ThemeStore(settings: isolated.make())
 
-        #expect(store.themes.map(\.name) == ["Default", "Winamp Classic"])
+        #expect(store.themes.map(\.name) == ["Default", "Winamp5 Classified", "Winamp3 Classified", "Winamp Classic"])
         #expect(store.selected.name == "Default")
         #expect(store.activeSkin == nil)
     }
@@ -79,6 +79,25 @@ struct ThemeStoreTests {
         #expect(skin.visualizerColors[2] == SkinColor(hex: "EF3110"))
         #expect(skin.visualizerColors[15] == SkinColor(hex: "319C08"))
         #expect(skin.visualizerColors[23] == SkinColor(hex: "969696"))
+    }
+
+    @Test("The Classified skins are read from their bundled files", arguments: [
+        ["Winamp5 Classified", "Sven Kistner, Zarko Jovic, GuidoD, Wildrose-Wally", "F88400", "E9E9EC", "FFFFFF", "1C3D7D"],
+        ["Winamp3 Classified", "Steve Gedikian, John Slegers, PeterPan, Wildrose-Wally", "9B560D", "1B1A18", "C4FFC4", "000000"],
+    ])
+    func classifiedSkins(expected: [String]) throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        let store = ThemeStore(settings: isolated.make())
+        let theme = try #require(store.themes.first { $0.name == expected[0] })
+        let skin = try #require(store.skin(for: theme))
+
+        #expect(theme.credit == expected[1])
+        #expect(try SkinFixture.color(in: skin.sheet(.main), x: 256, y: 97) == SkinColor(hex: expected[2]))
+        #expect(try SkinFixture.color(in: skin.sheet(.transport), x: 30, y: 4) == SkinColor(hex: expected[3]))
+        #expect(skin.playlistColors.text == SkinColor(hex: expected[4]))
+        #expect(skin.playlistColors.background == SkinColor(hex: expected[5]))
+        #expect(skin.preview != nil)
     }
 
     @Test("The preview shows the whole player with the skin's title bar and buttons in place")
