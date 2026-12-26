@@ -56,12 +56,12 @@ struct HistoryView: View {
     private var header: some View {
         HStack(spacing: 16) {
             RoundedRectangle(cornerRadius: 8)
-                .fill(LinearGradient(colors: [.blue, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .fill(.skin(\.accent, else: LinearGradient(colors: [.blue, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)))
                 .frame(width: 80, height: 80)
                 .overlay {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: 32))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.skin(\.onAccent, else: .white))
                 }
             VStack(alignment: .leading, spacing: 4) {
                 Text(String(localized: "History"))

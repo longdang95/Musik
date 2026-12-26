@@ -71,7 +71,7 @@ struct LyricsExplanationView: View {
                         .font(.caption)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
-                        .background(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: .purple.opacity(0.2)))
+                        .background(.skinSurface(else: .purple.opacity(0.2)))
                         .clipShape(Capsule())
                 }
             }

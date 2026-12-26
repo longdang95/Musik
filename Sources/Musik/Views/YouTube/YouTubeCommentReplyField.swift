@@ -54,7 +54,7 @@ struct YouTubeCommentReplyField: View {
             .focused(self.$isFocused)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .background(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: .quaternary.opacity(0.5)), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .background(.skinSurface(else: .quaternary.opacity(0.5)), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
             .onSubmit(self.onPost)
             .onExitCommand {
                 if !self.isPosting {

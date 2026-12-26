@@ -17,7 +17,7 @@ struct YouTubeAskSuggestionsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
-                        .background(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: .quaternary), in: Capsule())
+                        .background(.skinSurface(else: .quaternary), in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
