@@ -46,6 +46,7 @@ struct WinampSkin {
 
     let playlistColors: PlaylistColors
     let visualizerColors: [SkinColor]
+    let font: WinampSkinFont?
     private(set) var preview: CGImage?
     private let sheets: [Sheet: CGImage]
 
@@ -58,6 +59,7 @@ struct WinampSkin {
         }
         guard sheets[.main] != nil else { throw SkinError.missingMainWindow }
         self.sheets = sheets
+        self.font = sheets[.text].flatMap(WinampSkinFont.init)
         self.playlistColors = PlaylistColors(file: archive.file(named: "pledit.txt"))
         self.visualizerColors = Self.visualizerColors(file: archive.file(named: "viscolor.txt"))
         self.preview = self.draw(WinampSprite.idlePlayer, size: Self.playerSize)

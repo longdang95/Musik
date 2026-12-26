@@ -14,10 +14,12 @@ struct WinampPlayerView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             WinampImage(image: self.skin.draw(self.winamp.sprites, size: WinampSkin.playerSize))
+            WinampTitleView(winamp: self.winamp, skin: self.skin, scale: self.layout.scale)
             ForEach(self.winamp.controls, content: self.accessibilityElement)
             WinampPointerArea(winamp: self.winamp, scale: self.layout.scale)
         }
         .frame(width: self.layout.size.width, height: self.layout.size.height)
+        .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Mini Player"))
         .accessibilityIdentifier(AccessibilityID.MiniPlayer.container)
