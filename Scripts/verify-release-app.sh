@@ -27,7 +27,7 @@ Checks:
   - sandbox entitlements include Sparkle's installer/status mach lookups
   - Sparkle Installer.xpc is embedded
   - App Intents metadata and App Shortcut phrases are embedded
-  - the Winamp Classic skin is embedded
+  - all bundled Winamp skins are embedded
   - the Safari web extension is embedded with native messaging
   - codesign verification succeeds
   - optional Developer ID Application signing identity is used
@@ -102,8 +102,9 @@ if not assets_car.exists():
     errors.append(f"Compiled main asset catalog is missing at {assets_car}")
 
 resource_bundle = app_path / "Contents/Resources/Musik_Musik.bundle"
-if not any((resource_bundle / folder / "Skins/base-2.91.wsz").is_file() for folder in ("", "Contents/Resources")):
-    errors.append(f"Winamp Classic skin is missing in {resource_bundle}")
+for skin in ("base-2.91", "Winamp3_Classified_v5.5", "Winamp5_Classified_v5.5"):
+    if not any((resource_bundle / folder / f"Skins/{skin}.wsz").is_file() for folder in ("", "Contents/Resources")):
+        errors.append(f"Skin {skin}.wsz is missing in {resource_bundle}")
 
 safari_extension = app_path / "Contents/PlugIns/MusikSafariExtension.appex"
 safari_info_path = safari_extension / "Contents/Info.plist"
