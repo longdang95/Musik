@@ -15,6 +15,7 @@ struct WinampPlayerView: View {
         let player = self.winamp.player
         ZStack(alignment: .topLeading) {
             WinampImage(image: self.skin.draw(self.winamp.sprites, size: WinampSkin.playerSize))
+            WinampTitleView(winamp: self.winamp, skin: self.skin, scale: self.layout.scale)
             ForEach(self.winamp.controls, content: self.accessibilityElement)
             WinampPointerArea(winamp: self.winamp, scale: self.layout.scale)
         }
@@ -22,6 +23,7 @@ struct WinampPlayerView: View {
         .seekScrubbing(
             self.$winamp.scrub, progress: player.progress, identity: player.currentTrack?.videoId ?? "", canSeek: SeekScrub.canSeek(player)
         )
+        .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Mini Player"))
         .accessibilityIdentifier(AccessibilityID.MiniPlayer.container)

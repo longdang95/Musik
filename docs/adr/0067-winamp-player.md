@@ -53,6 +53,21 @@ because an adjustable element kept reporting its first value in a test on macOS 
 twice that size or at its original size with nearest-neighbor scaling. The skin's D button switches
 between them. `WinampLayout` holds the choice and is saved as part of `SettingsManager.winamp`.
 
+**Titles never mix fonts.** `WinampSkin.lettering(_:color:)` picks the skin's font only if it can draw
+every character, and otherwise the system font in the font image's most common color. Curly quotes and
+long dashes count as their plain forms. Accented letters are not simplified: the font has Å, Ä and Ö,
+and any other sends the whole title to the system font. A letter counts as missing if its cell is
+outside the image or empty, so a poorly made skin can't leave gaps. Letters are cut out from the
+background using the colors of the font's blank cell, so they sit on any background and can be tinted.
+
+**Long titles scroll in Core Animation** ([ADR-0040](0040-core-animation-for-repeating-animations.md)), one
+skin pixel at a time to keep the letters sharp. The animation restarts whenever the view joins a
+window, because the style change above detaches it. Right-to-left titles start at their right edge and
+scroll the other way. With Reduce Motion on, a long title shows its beginning.
+
+**The player is always laid out left to right**, since skin images can't be mirrored. Without this,
+SwiftUI would misplace the title and the VoiceOver elements in Arabic.
+
 ## Consequences
 
 - Play always plays, and Pause toggles, as in Winamp.
