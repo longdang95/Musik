@@ -183,7 +183,7 @@ struct MainWindow: View {
                     Button(action: self.model.presentCommandBar) {
                         Image(systemName: "sparkles")
                             .font(.system(size: 14))
-                            .foregroundStyle(.skinPrimary)
+                            .foregroundStyle(.primary)
                     }
                     .keyboardShortcut("k", modifiers: .command)
                     .help(String(localized: "Open Command Bar (⌘K)"))
