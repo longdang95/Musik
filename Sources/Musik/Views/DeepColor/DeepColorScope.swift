@@ -70,12 +70,6 @@ extension View {
         self.modifier(DeepColorPage(artwork: artwork.compactMap(\.self)))
     }
 
-    func withoutDeepColor() -> some View {
-        self
-            .environment(\.deepColorTheme, nil)
-            .tint(nil)
-    }
-
     func deepColorText() -> some View {
         self.modifier(DeepColorText())
     }
@@ -133,6 +127,7 @@ private struct DeepColorScope: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(YouTubePlayerService.self) private var youtubePlayer
     @State private var settings = SettingsManager.shared
+    @State private var themes = ThemeStore.shared
 
     private struct Request: Equatable {
         let subject: DeepColorSubject
@@ -145,8 +140,15 @@ private struct DeepColorScope: ViewModifier {
         let service = self.subject.service
         content
             .background {
-                if let theme {
+                if let theme, theme.source == .skin {
+                    theme.base.color.ignoresSafeArea()
+                } else if let theme {
                     DeepColorBackdrop(style: self.isCovered ? .still : self.settings.backgroundStyle, subject: self.subject, theme: theme).ignoresSafeArea()
+                }
+            }
+            .background {
+                if self.subject != .nowPlaying {
+                    WindowScheme(scheme: self.themes.windowScheme)
                 }
             }
             .environment(service)
@@ -164,11 +166,11 @@ private struct DeepColorScope: ViewModifier {
     }
 
     private var themeScheme: ColorScheme {
-        self.subject == .nowPlaying ? .dark : self.colorScheme
+        self.subject == .nowPlaying ? .dark : self.themes.windowScheme ?? self.colorScheme
     }
 
     private var request: Request? {
-        guard self.settings.deepColorMatchEnabled else { return nil }
+        guard self.themes.matchesArtwork else { return nil }
         if self.subject == .window(.video) {
             return Request(subject: self.subject, artwork: self.youtubePlayer.colorArtwork)
         }
@@ -176,7 +178,10 @@ private struct DeepColorScope: ViewModifier {
     }
 
     private var theme: DeepColorTheme? {
-        guard self.settings.deepColorMatchEnabled else { return nil }
+        if let skin = self.subject == .nowPlaying ? self.themes.playerTheme : self.themes.windowTheme {
+            return skin
+        }
+        guard self.themes.matchesArtwork else { return nil }
         let service = self.subject.service
         return self.subject.theme(
             playback: service.trackPalette,
@@ -194,7 +199,7 @@ private struct DeepColorPage: ViewModifier {
     @Environment(DeepColorService.self) private var service: DeepColorService?
     @State private var id = UUID()
     @State private var owner: DeepColorService?
-    @State private var settings = SettingsManager.shared
+    @State private var themes = ThemeStore.shared
 
     func body(content: Content) -> some View {
         content
@@ -217,7 +222,7 @@ private struct DeepColorPage: ViewModifier {
     }
 
     private var request: [URL] {
-        self.settings.deepColorMatchEnabled ? self.artwork : []
+        self.themes.matchesArtwork ? self.artwork : []
     }
 }
 

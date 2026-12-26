@@ -832,3 +832,4 @@
 "Player Menu" = "Spelarmeny";
 "Theme" = "Tema";
 "Visualizer" = "Visualiserare";
+"The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "Temat %@ styr ljust eller mörkt läge och ”Färgmatchning”. Välj ”Standard” under ”Teman” för att använda dina egna inställningar igen.";

@@ -831,3 +831,4 @@
 "Player Menu" = "播放器選單";
 "Theme" = "主題";
 "Visualizer" = "視覺化效果";
+"The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "「%@」主題控制淺色或深色模式以及「顏色配對」。在「主題」中選擇「預設」即可恢復使用您自己的設定。";

@@ -12,12 +12,12 @@ struct YouTubeAskSuggestionsView: View {
                 } label: {
                     Text(verbatim: suggestion.text)
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.skinPrimary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
-                        .background(.quaternary, in: Capsule())
+                        .background(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: .quaternary), in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

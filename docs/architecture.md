@@ -390,7 +390,7 @@ Publishes `isConnected` from an `NWPathMonitor` path update handler.
 
 **File**: `Sources/Musik/Services/Themes/ThemeStore.swift`
 
-Owns the themes, the selection and the classic Winamp skins behind them. `selected` resolves `SettingsManager.themeID` and falls back to Default, `activeSkin` is `nil` under Default, and `skin(for:)` reads and keeps a skin. `add(_:)` checks a `.wsz` file and copies it into `SkinLibrary`'s folder, and `remove(_:)` deletes an added skin. See [ADR-0066](adr/0066-themes-and-winamp-skins.md).
+Owns the themes, the selection and the classic Winamp skins behind them. `selected` resolves `SettingsManager.themeID` and falls back to Default, `activeSkin` is `nil` under Default, and `skin(for:)` reads and keeps a skin. `add(_:)` checks a `.wsz` file and copies it into `SkinLibrary`'s folder, and `remove(_:)` deletes an added skin. `ThemeStore+WindowColors.swift` derives the main window's colors from the active skin. See [ADR-0066](adr/0066-themes-and-winamp-skins.md).
 
 ### WinampPlayer
 

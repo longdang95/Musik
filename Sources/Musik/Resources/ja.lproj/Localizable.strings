@@ -830,3 +830,4 @@
 "Player Menu" = "プレーヤーメニュー";
 "Theme" = "テーマ";
 "Visualizer" = "ビジュアライザー";
+"The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "ライト/ダークモードと「カラーマッチ」は「%@」テーマが制御しています。自分の設定に戻すには、「テーマ」で「デフォルト」を選択してください。";

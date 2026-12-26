@@ -17,13 +17,13 @@ struct AccountRowView: View {
                         .font(.body)
                         .fontWeight(self.isSelected ? .semibold : .regular)
                         .lineLimit(1)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.skinPrimary)
 
                     if let handle = account.handle {
                         Text(handle)
                             .font(.caption)
                             .lineLimit(1)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.skinSecondary)
                     }
                 }
 
@@ -34,7 +34,7 @@ struct AccountRowView: View {
                 if self.isSelected {
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(.skin(\.accent, else: Color.accentColor))
                         .accessibilityLabel(String(localized: "Selected"))
                 }
             }
@@ -78,7 +78,7 @@ struct AccountRowView: View {
             .overlay {
                 Image(systemName: "person.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.skinTertiary)
             }
     }
 
@@ -86,7 +86,7 @@ struct AccountRowView: View {
         Text(self.account.typeLabel)
             .font(.caption2)
             .fontWeight(.medium)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.skinTertiary)
             .fixedSize()
     }
 
@@ -94,14 +94,14 @@ struct AccountRowView: View {
     private var rowBackground: some View {
         if self.isSelected {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.accentColor.opacity(self.isHovering ? 0.12 : 0.08))
+                .fill(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: Color.accentColor.opacity(self.isHovering ? 0.12 : 0.08)))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.18), lineWidth: 0.5)
+                        .strokeBorder(.skin(\.accent, opacity: 0.4, else: Color.accentColor.opacity(0.18)), lineWidth: 0.5)
                 }
         } else if self.isHovering {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.primary.opacity(0.05))
+                .fill(.skin(\.surface, opacity: 0.4, else: Color.primary.opacity(0.05)))
         } else {
             Color.clear
         }

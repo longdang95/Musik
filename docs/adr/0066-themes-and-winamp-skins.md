@@ -66,7 +66,40 @@ selects Default. Built-in themes have no `added-` ID and can't be removed.
 player, all in original pixels with the origin at the top left. The preview in Settings draws the
 idle player from the same sprites the Winamp player will use.
 
+**Skins color the main window through the Deep Color theme.** `DeepColorTheme(skin:colorScheme:)` is a
+second source for the environment theme of [ADR-0059](0059-deep-color-match.md), so views that already
+use the `artwork…` styles follow the skin in both the Music and YouTube Experiences. `ThemeStore` hands
+out `windowTheme`, `playerTheme` and `windowScheme`. While a skin is active no artwork is analyzed and
+the background is one flat color.
+
+| Role | Source |
+|---|---|
+| Background | `NormalBG` |
+| Primary, secondary and tertiary text | `Normal`, the last two mixed towards the background |
+| Selection, chips and hovered rows | `SelectedBG` |
+| Accent | `Current`, or the visualizer color furthest in tint from the text if `Current` is nearly gray |
+
+**Contrast wins over the skin's exact colors.** Primary text reaches 6:1, and the other text roles and the
+accent 4.5:1, on the background and on a selected row, in all three bundled skins. A background or selection too close to middle gray
+for that moves first: the selection is mixed towards the background until white or black text can reach 6:1
+on it. Only then is a text color lightened or darkened. Winamp5 Classified needs both steps.
+
+**The skin decides light or dark for the main window only.** The brightness of `NormalBG` picks the scheme,
+which is set in the SwiftUI environment and as the `NSWindow`'s own appearance, so toolbars, materials and
+popovers follow. The app's appearance and the saved settings are untouched, which keeps Settings, sheets
+and the Dynamic Island as they were and lets Default restore the earlier look. Sheets inherit their
+appearance from the app instead of the window. The full-screen player is always dark, so a light skin gets
+a darkened version of its colors there.
+
+**`skin…` styles cover what Color Match leaves alone.** Some surfaces keep stock colors under Color Match,
+such as Ask Gemini, the command bar and the account switcher. They use `SkinStyle`, which resolves to the
+stock style unless the theme comes from a skin, so Default looks the same with Color Match on or off. New
+views should prefer the `artwork…` styles.
+
 ## Consequences
+
+- Live and progress badges on videos, error icons and destructive actions keep their red and orange.
+- The floating video windows keep their stock look.
 
 - Skins ship in the `Skins` folder of the package resource bundle and are found through
   `PackageResourceLookup`, like the localizations. `Scripts/verify-release-app.sh` fails if the

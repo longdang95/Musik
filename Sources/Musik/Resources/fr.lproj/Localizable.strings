@@ -832,3 +832,4 @@
 "Player Menu" = "Menu du lecteur";
 "Theme" = "Thème";
 "Visualizer" = "Visualiseur";
+"The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "Le thème %@ contrôle le mode clair ou sombre et « Couleurs assorties ». Choisissez « Par défaut » dans « Thèmes » pour retrouver vos propres réglages.";

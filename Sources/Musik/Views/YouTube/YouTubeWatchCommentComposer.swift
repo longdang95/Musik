@@ -25,7 +25,7 @@ struct YouTubeWatchCommentComposer: View {
             .textFieldStyle(.plain)
             .padding(.horizontal, 12)
             .frame(height: 30)
-            .background(.quaternary.opacity(0.5), in: Capsule())
+            .background(.skin(\.surface, opacity: DeepColorTheme.surfaceOpacity, else: .quaternary.opacity(0.5)), in: Capsule())
             .disabled(!self.canComment)
             .onSubmit(self.submit)
             .accessibilityIdentifier(AccessibilityID.YouTubeContent.commentField)

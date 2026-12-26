@@ -832,3 +832,4 @@
 "Player Menu" = "Menú del reproductor";
 "Theme" = "Tema";
 "Visualizer" = "Visualizador";
+"The %@ theme controls light or dark mode and Color Match. Choose Default in Themes to use your own settings again." = "El tema %@ controla el modo claro u oscuro y «Color a juego». Elige «Predeterminado» en «Temas» para volver a usar tus ajustes.";

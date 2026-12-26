@@ -45,7 +45,7 @@ struct PlayerBarProgressTrack: View {
         let prominentColor: Color = self.colorScheme == .dark ? .white.opacity(0.34) : .black.opacity(0.30)
         return ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(isProminent ? prominentColor : self.trackColor)
+                .fill(isProminent ? AnyShapeStyle(.skin(\.accent, opacity: 0.45, else: prominentColor)) : AnyShapeStyle(self.trackColor))
                 .frame(width: segmentWidth)
             RoundedRectangle(cornerRadius: 2, style: .continuous)
                 .fill(self.fillColor)
@@ -113,6 +113,7 @@ struct PlayerBarSegmentTooltip: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(self.segment.title)
                 .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.skinPrimary)
             if let subtitle = self.segment.subtitle, !subtitle.isEmpty {
                 Text(subtitle)
                     .font(.system(size: 11))
@@ -130,10 +131,10 @@ struct PlayerBarSegmentTooltip: View {
         .padding(.vertical, 7)
         .background {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor))
+                .fill(.skin(\.base, else: Color(nsColor: .controlBackgroundColor)))
                 .overlay {
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .strokeBorder(.primary.opacity(self.colorScheme == .dark ? 0.16 : 0.10), lineWidth: 0.6)
+                        .strokeBorder(.skin(\.accent, opacity: 0.4, else: .primary.opacity(self.colorScheme == .dark ? 0.16 : 0.10)), lineWidth: 0.6)
                 }
                 .shadow(color: .black.opacity(self.colorScheme == .dark ? 0.5 : 0.22), radius: 10, y: 4)
         }
