@@ -42,9 +42,23 @@ thumb without moving it doesn't seek. Balance is drawn centered and has no contr
 isn't used. During an ad or a live stream, Stop only pauses.
 
 **Eject and EQ leave the player.** Eject opens search in the main window. EQ opens Settings on the
-Equalizer tab; `MainWindowModel.settingsTab` holds the selected tab and isn't saved. Both, and the
-menu's Lyrics, come from `PlaybackWindows` as `WinampPlayer.AppLinks`, because only a view in the
+Equalizer tab; `MainWindowModel.settingsTab` holds the selected tab and isn't saved. Both, and
+Lyrics, come from `PlaybackWindows` as `WinampPlayer.AppLinks`, because only a view in the
 main scene can open them.
+
+**Lyrics and Main Window replace MONO/STEREO.** They sit directly above EQ and PL and are the same
+size. Main Window closes the mini player and asks for the main window whichever way the mini player was
+opened, through the same request that switching back already uses, so playback moves over the same way.
+
+**New buttons are made from the skin's own.** `WinampButtonFaces` draws every state of every
+`WinampButton` into one more sheet, `.faces`, when the skin is read. The faces are therefore ordinary sprites:
+sharp at both sizes, with no image files and no second drawing path. The upper buttons take EQ and PL in
+the matching state, and the playlist buttons take the button they replace. The lettering is filled in
+from the pixels around it and a pixel icon is drawn in the lettering's color. The on state is the skin's own
+light on EQ, or the color its lettering takes when on, as in Winamp5. The area around a button that has an
+outline is cut out, because the new place has a different background. The playlist sheet has no pressed
+version of its buttons, so those are shaded and their icon moves one pixel. The fill relies on where the
+bundled skins put their lettering, so a new skin's faces must be checked by eye.
 
 **One view receives the mouse.** An AppKit view over the image forwards events to the model, accepts
 the first click and stops the window from moving by its background, so only the title bar drags it.
@@ -100,7 +114,6 @@ SwiftUI would misplace the title and the VoiceOver elements in Arabic.
 
 - Play always plays, and Pause toggles, as in Winamp. While a song is paused, VoiceOver reads the Pause
   button as Resume.
-- The stereo light is on while a song is loaded, whatever its real channel count, and mono is never lit.
 - Elapsed time fills all four digit cells, with blank digits when nothing is loaded, because some
   skins have "00:00" painted in the background. From 100 minutes a fifth digit appears in the place
   of Winamp's minus sign.

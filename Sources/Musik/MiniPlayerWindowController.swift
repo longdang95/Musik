@@ -34,6 +34,7 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         let actions = WinampPlayer.Actions(
             minimize: { [weak self] in self?.miniaturizeFromUserAction() },
             close: { [weak self] in self?.closeFromUserAction() },
+            showMainWindow: { [weak self] in self?.returnToMainWindow() },
             app: links
         )
         return AnyView(
@@ -75,6 +76,11 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
 
     func closeFromUserAction() {
         _ = self.playerService?.presentation.closeMiniPlayer()
+        self.close()
+    }
+
+    func returnToMainWindow() {
+        _ = self.playerService?.presentation.closeMiniPlayer(restoringMainWindow: true)
         self.close()
     }
 
