@@ -40,6 +40,29 @@ struct AppWindowPageTests {
         }
     }
 
+    @Test("The status row describes the open page, also after a theme change and after going back")
+    func pageSummary() async {
+        let playlist = TestFixtures.makePlaylist(title: "Example playlist")
+        let detail = PlaylistDetail(playlist: playlist, tracks: TestFixtures.makeSongs(count: 3))
+        await AppWindowScene.run {
+            $0.playlistDetails[playlist.id] = detail
+        } _: { scene in
+            scene.model.pagePath.append(playlist)
+            #expect(await scene.settles { scene.hasText("Song 2") })
+            await scene.draws()
+            #expect(await scene.settles { scene.pageSummary == detail.lengthSummary })
+
+            await AppWindowScene.select(nil)
+            await AppWindowScene.select("Winamp Classic")
+            #expect(await scene.settles { scene.hasText("Song 2") })
+            await scene.draws()
+            #expect(await scene.settles { scene.pageSummary == detail.lengthSummary })
+
+            scene.model.pagePath.removeLast()
+            #expect(await scene.settles { scene.pageSummary == "Home" })
+        }
+    }
+
     @Test("A song in a table can be liked, has its menu, and the table loads more songs")
     func tableRow() async throws {
         let playlist = TestFixtures.makePlaylist(id: "VLexample", title: "Example mix")

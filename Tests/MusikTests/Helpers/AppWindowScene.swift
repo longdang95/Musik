@@ -175,6 +175,10 @@ struct AppWindowScene {
         self.views(type).first
     }
 
+    var pageSummary: String? {
+        self.elements.first { $0.identifier == AccessibilityID.MainWindow.pageSummary }?.label
+    }
+
     var hasPlayerBar: Bool {
         self.elements.contains { $0.identifier == AccessibilityID.PlayerBar.playPauseButton }
     }

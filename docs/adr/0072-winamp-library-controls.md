@@ -35,7 +35,8 @@ fields for one query would compete for the focus. The field gives the focus up w
 otherwise Space would type into it instead of playing or pausing.
 
 **Pages report a line for the status row.** `pageTitle(_:summary:)` sets the navigation title and passes the
-title, or a playlist's songs and length, to `PageSummary`. The topmost page wins.
+title, or a playlist's songs and length, to `PageSummary`. The topmost page wins, and any opened page
+wins over its row's root, because a rebuilt navigation stack can show the root last.
 
 ## Consequences
 
