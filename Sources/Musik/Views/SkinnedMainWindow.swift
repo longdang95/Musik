@@ -6,6 +6,7 @@ struct SkinnedMainWindow<Library: View>: View {
     let skin: WinampSkin
     @ViewBuilder let library: () -> Library
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.deepColorTheme) private var theme
 
     private var player: PlayerService {
         self.model.services.player
@@ -13,8 +14,11 @@ struct SkinnedMainWindow<Library: View>: View {
 
     var body: some View {
         ZStack {
-            WinampMainWindow(skin: self.skin, winamp: self.makeWinamp(), library: self.library)
+            WinampMainWindow(skin: self.skin, winamp: self.makeWinamp()) {
+                self.library().background(self.theme?.base.color)
+            }
             FullScreenPlayerLayer(isPresented: self.player.showFullScreenPlayer)
+                .zIndex(1)
         }
         .background { self.videoShortcut }
         .environment(\.isWinampMainWindow, true)

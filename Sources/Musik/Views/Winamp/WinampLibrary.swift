@@ -19,6 +19,7 @@ struct WinampLibrary: View {
             }
         }
         .padding(4)
+        .background(Color(cgColor: self.skin.windowColors.background.cgColor))
         .id(ObjectIdentifier(self.model.pages))
     }
 }
