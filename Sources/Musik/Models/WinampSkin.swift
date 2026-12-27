@@ -21,7 +21,8 @@ extension SkinColor {
 
 struct WinampSkin {
     enum Sheet: CaseIterable {
-        case main, titleBar, transport, position, volume, balance, shuffleRepeat, playState, digits, text, playlist, faces, pressedCorner, disabledCorner
+        case main, titleBar, transport, position, volume, balance, shuffleRepeat, playState, digits, text, playlist, frame, controls
+        case faces, pressedCorner, disabledCorner, disabledControls
 
         fileprivate var fileNames: [String] {
             switch self {
@@ -36,7 +37,9 @@ struct WinampSkin {
             case .digits: ["nums_ex.bmp", "numbers.bmp"]
             case .text: ["text.bmp"]
             case .playlist: ["pledit.bmp"]
-            case .faces, .pressedCorner, .disabledCorner: []
+            case .frame: ["gen.bmp"]
+            case .controls: ["genex.bmp"]
+            case .faces, .pressedCorner, .disabledCorner, .disabledControls: []
             }
         }
     }
@@ -45,7 +48,9 @@ struct WinampSkin {
 
     let playlistColors: PlaylistColors
     let visualizerColors: [SkinColor]
+    let windowColors: WinampWindowColors
     let font: WinampSkinFont?
+    let titleFont: WinampTitleFont?
     private(set) var preview: CGImage?
     private var sheets: [Sheet: CGImage]
 
@@ -56,15 +61,21 @@ struct WinampSkin {
             let images = sheet.fileNames.compactMap(archive.file(named:)).compactMap(Self.decode)
             sheets[sheet] = images.first ?? sheets[sheet]
         }
+        sheets[.frame] = sheets[.frame].flatMap(WinampTitleFont.joinSplitRows(of:))
         guard sheets[.main] != nil else { throw SkinError.missingMainWindow }
         self.sheets = sheets
         self.font = sheets[.text].flatMap(WinampSkinFont.init)
+        self.titleFont = sheets[.frame].flatMap(WinampTitleFont.init)
         self.playlistColors = PlaylistColors(file: archive.file(named: "pledit.txt"))
         self.visualizerColors = Self.visualizerColors(file: archive.file(named: "viscolor.txt"))
+        self.windowColors = WinampWindowColors(
+            controls: sheets[.controls], frame: sheets[.frame], titleFont: self.titleFont, currentText: self.playlistColors.currentText
+        )
         self.sheets[.faces] = WinampButtonFaces(self).sheet
         let corner = WinampCornerFaces(self)
         self.sheets[.pressedCorner] = corner.pressed
         self.sheets[.disabledCorner] = corner.disabled
+        self.sheets[.disabledControls] = self.disabledControls
         self.preview = self.draw(WinampSprite.idlePlayer, in: CGRect(origin: .zero, size: Self.playerSize))
     }
 

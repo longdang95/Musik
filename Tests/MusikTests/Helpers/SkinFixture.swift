@@ -24,9 +24,14 @@ enum SkinFixture {
     }
 
     static func bitmap(width: Int, height: Int, color: SkinColor) -> Data {
-        let row = (0 ..< width).flatMap { _ in [color.blue, color.green, color.red] }
-        let padding = [UInt8](repeating: 0, count: (4 - row.count % 4) % 4)
-        let pixels = Data((0 ..< height).flatMap { _ in row + padding })
+        self.bitmap(width: width, height: height) { _, _ in color }
+    }
+
+    static func bitmap(width: Int, height: Int, color: (_ x: Int, _ y: Int) -> SkinColor) -> Data {
+        let padding = [UInt8](repeating: 0, count: (4 - width * 3 % 4) % 4)
+        let pixels = Data((0 ..< height).reversed().flatMap { y in
+            (0 ..< width).map { color($0, y) }.flatMap { [$0.blue, $0.green, $0.red] } + padding
+        })
         return Data("BM".utf8) + self.uint32(54 + pixels.count, 0, 54, 40, width, height)
             + self.uint16(1, 24) + self.uint32(0, pixels.count, 0, 0, 0, 0) + pixels
     }
