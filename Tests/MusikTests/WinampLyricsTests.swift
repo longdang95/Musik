@@ -63,16 +63,16 @@ struct WinampLyricsTests {
         let themes = ThemeStore(settings: isolated.make())
         try await themes.select(#require(themes.themes.last))
         let playerService = PlayerService()
-        #expect(MiniPlayerContent(player: playerService, themes: themes).size == NSSize(width: 550, height: 232))
+        #expect(MiniPlayerContent(player: playerService, themes: themes).size == CGSize(width: 550, height: 232))
 
         themes.winampLayout.isLyricsOpen = true
-        #expect(MiniPlayerContent(player: playerService, themes: themes).size == NSSize(width: 550, height: 638))
+        #expect(MiniPlayerContent(player: playerService, themes: themes).size == CGSize(width: 550, height: 638))
         themes.winampLayout.isDoubleSize = false
 
         let relaunched = ThemeStore(settings: isolated.make())
         #expect(relaunched.winampLayout.isLyricsOpen)
         #expect(!relaunched.winampLayout.isPlaylistOpen)
-        #expect(MiniPlayerContent(player: playerService, themes: relaunched).size == NSSize(width: 275, height: 319))
+        #expect(MiniPlayerContent(player: playerService, themes: relaunched).size == CGSize(width: 275, height: 319))
     }
 
     @Test("Nothing playing, loading and missing lyrics each show a message")
