@@ -90,8 +90,8 @@ struct WinampScrollBarTests {
 
         let stock = try await ScrollScene(isSkinned: false)
         defer { stock.window.close() }
-        #expect(await stock.settles { stock.first(NSScrollView.self) != nil })
-        #expect(stock.first(WinampScrollBarView.self) == nil)
+        #expect(await stock.settles { stock.has(NSScrollView.self) })
+        #expect(!stock.has(WinampScrollBarView.self))
     }
 }
 
@@ -160,6 +160,11 @@ private struct ScrollScene {
 
     func first<Kind: NSView>(_ type: Kind.Type) -> Kind? {
         Self.first(type, in: self.host)
+    }
+
+    func has(_ type: (some NSView).Type) -> Bool {
+        let found = self.first(type)
+        return found != nil
     }
 
     func click(_ bar: WinampScrollBarView, at position: CGFloat) {

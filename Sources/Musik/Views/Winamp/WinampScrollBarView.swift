@@ -54,7 +54,11 @@ final class WinampScrollBarView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        self.window == nil ? self.detach() : self.attach()
+        if self.window == nil {
+            self.detach()
+        } else {
+            self.attach()
+        }
     }
 
     func show(_ skin: WinampSkin, highContrast: Bool) {
@@ -70,7 +74,7 @@ final class WinampScrollBarView: NSView {
         self.release()
         self.searching?.cancel()
         self.searching = nil
-        NotificationCenter.default.removeObserver(self)
+        NotificationCenter.default.removeObserver(self, name: nil, object: nil)
         self.scrollView = nil
     }
 
@@ -152,7 +156,7 @@ extension WinampScrollBarView {
     }
 
     private func observe(_ scrollView: NSScrollView) {
-        NotificationCenter.default.removeObserver(self)
+        NotificationCenter.default.removeObserver(self, name: nil, object: nil)
         self.scrollView = scrollView
         let clip = scrollView.contentView
         clip.postsBoundsChangedNotifications = true
