@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct Sidebar: View {
-    let model: MainWindowModel
+    @Binding var route: MusicRoute?
+    let client: any YTMusicClientProtocol
+    let select: (MusicRoute) -> Void
     @Environment(AuthService.self) private var authService
     @Environment(PlayerService.self) private var playerService
     @Environment(SidebarPinnedItemsManager.self) private var pinnedItems
@@ -11,7 +13,7 @@ struct Sidebar: View {
     var body: some View {
         List {
             SidebarProfileView()
-            self.rows([.search, .home])
+            self.rows([.search, .home], isNested: false)
             CollapsibleSidebarSection(section: .discover) {
                 self.rows([.explore, .charts, .moodsAndGenres, .newReleases])
                 if self.podcastsAvailability.availability != .unavailable {
@@ -33,21 +35,21 @@ struct Sidebar: View {
                 }
             }
         }
-        .listStyle(.sidebar)
-        .accessibilityIdentifier(AccessibilityID.Sidebar.container)
         .sidebarSurface()
+        .accessibilityIdentifier(AccessibilityID.Sidebar.container)
+        .winampScrollBar()
     }
 
-    private func rows(_ items: [NavigationItem]) -> some View {
+    private func rows(_ items: [NavigationItem], isNested: Bool = true) -> some View {
         ForEach(items) { item in
-            self.row(item.displayName, item.icon, route: .item(item))
+            self.row(item.displayName, item.icon, route: .item(item), isNested: isNested)
                 .accessibilityIdentifier(item.accessibilityID)
         }
     }
 
-    private func row(_ title: String, _ systemImage: String, route: MusicRoute) -> some View {
-        MusikSidebarRow(title: title, systemImage: systemImage, isSelected: self.model.musicRoute == route) {
-            self.model.select(route)
+    private func row(_ title: String, _ systemImage: String, route: MusicRoute, isNested: Bool = true) -> some View {
+        MusikSidebarRow(title: title, systemImage: systemImage, isSelected: self.route == route, isNested: isNested) {
+            self.select(route)
         }
     }
 
@@ -59,8 +61,8 @@ struct Sidebar: View {
         Button(String(localized: "Move to End"), systemImage: "arrow.down.to.line") { self.pinnedItems.moveToEnd(contentId: item.contentId) }
         Divider()
         Button(String(localized: "Remove from Sidebar"), systemImage: "sidebar.left", role: .destructive) {
-            if case let .pinned(selected) = self.model.musicRoute, selected.contentId == item.contentId {
-                self.model.musicRoute = nil
+            if case let .pinned(selected) = self.route, selected.contentId == item.contentId {
+                self.route = nil
             }
             self.pinnedItems.remove(contentId: item.contentId)
         }
@@ -88,7 +90,7 @@ struct Sidebar: View {
         SongActionsHelper.presentCreatePlaylistDialog(
             informativeText: "Create a new playlist.",
             request: SongActionsHelper.PlaylistCreationRequest(
-                client: self.model.services.client,
+                client: self.client,
                 videoIds: [],
                 whileValid: { self.playerService.acceptsAccountMutationOwner(owner) }
             ),
@@ -104,7 +106,7 @@ struct Sidebar: View {
                 case let .success(playlist):
                     let item = SidebarPinnedItem.from(playlist)
                     self.pinnedItems.add(item)
-                    self.model.select(.pinned(item))
+                    self.select(.pinned(item))
                 case let .failure(failure):
                     SongActionsHelper.presentPlaylistCreationError(failure)
                 }

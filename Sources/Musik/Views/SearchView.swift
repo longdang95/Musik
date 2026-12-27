@@ -5,6 +5,7 @@ struct SearchView: View {
     @Binding var focusTrigger: Bool
     @Binding private var path: NavigationPath
     @Environment(PlayerService.self) private var playerService
+    @Environment(\.winampSkin) private var skin
     @FocusState private var isSearchFieldFocused: Bool
     @State private var networkMonitor = NetworkMonitor.shared
 
@@ -23,9 +24,9 @@ struct SearchView: View {
                 self.content(navigate: navigate)
             }
         }
-        .onAppear { self.isSearchFieldFocused = true }
+        .onAppear { self.isSearchFieldFocused = self.skin == nil }
         .onChange(of: self.focusTrigger) { _, newValue in
-            if newValue {
+            if newValue, self.skin == nil {
                 self.isSearchFieldFocused = true
                 self.focusTrigger = false
             }

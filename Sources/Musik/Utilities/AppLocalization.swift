@@ -57,7 +57,7 @@ private struct LocalizedNavigationTitle: ViewModifier {
 
     func body(content: Content) -> some View {
         _ = self.locale
-        return content.navigationTitle(AppLocalization.localizedString(forKey: self.key))
+        return content.pageTitle(AppLocalization.localizedString(forKey: self.key))
     }
 }
 

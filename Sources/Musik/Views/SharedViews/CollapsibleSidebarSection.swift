@@ -6,6 +6,7 @@ struct CollapsibleSidebarSection<Rows: View, Accessory: View>: View {
     @ViewBuilder let accessory: () -> Accessory
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.winampSkin) private var skin
     @State private var settings = SettingsManager.shared
 
     var body: some View {
@@ -14,7 +15,7 @@ struct CollapsibleSidebarSection<Rows: View, Accessory: View>: View {
             self.accessory()
         }
         .sidebarChrome()
-        .padding(.top, SidebarMetrics.gap)
+        .padding(.top, self.skin == nil ? SidebarMetrics.gap : 3)
         .sidebarListRow()
         if !self.isCollapsed {
             self.rows()
@@ -27,21 +28,11 @@ struct CollapsibleSidebarSection<Rows: View, Accessory: View>: View {
 
     private var disclosure: some View {
         Button(action: self.toggle) {
-            HStack(spacing: SidebarMetrics.gap) {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 8, weight: .semibold))
-                    .rotationEffect(.degrees(self.isCollapsed ? -90 : 0))
-                    .flipsForRightToLeftLayoutDirection(true)
-                    .frame(width: 12)
-                    .accessibilityHidden(true)
-                Text(self.section.title)
-                    .font(.system(size: 11, weight: .medium))
-                    .lineLimit(1)
-                Spacer(minLength: SidebarMetrics.gap)
+            if let skin {
+                WinampTreeHeader(title: self.section.title, isCollapsed: self.isCollapsed, skin: skin)
+            } else {
+                self.label
             }
-            .padding(.leading, SidebarMetrics.gap)
-            .frame(minHeight: 24)
-            .contentShape(Rectangle())
         }
         .buttonStyle(SidebarPressStyle())
         .foregroundStyle(.artworkSecondary)
@@ -49,6 +40,24 @@ struct CollapsibleSidebarSection<Rows: View, Accessory: View>: View {
         .accessibilityValue(self.isCollapsed ? String(localized: "Collapsed") : String(localized: "Expanded"))
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier(AccessibilityID.Sidebar.section(self.section))
+    }
+
+    private var label: some View {
+        HStack(spacing: SidebarMetrics.gap) {
+            Image(systemName: "chevron.down")
+                .font(.system(size: 8, weight: .semibold))
+                .rotationEffect(.degrees(self.isCollapsed ? -90 : 0))
+                .flipsForRightToLeftLayoutDirection(true)
+                .frame(width: 12)
+                .accessibilityHidden(true)
+            Text(self.section.title)
+                .font(.system(size: 11, weight: .medium))
+                .lineLimit(1)
+            Spacer(minLength: SidebarMetrics.gap)
+        }
+        .padding(.leading, SidebarMetrics.gap)
+        .frame(minHeight: 24)
+        .contentShape(Rectangle())
     }
 
     private func toggle() {
@@ -67,13 +76,14 @@ extension CollapsibleSidebarSection where Accessory == EmptyView {
 struct SidebarHeaderIcon: View {
     let systemImage: String
 
+    @Environment(\.winampSkin) private var skin
     @State private var isHovering = false
 
     var body: some View {
         Image(systemName: self.systemImage)
             .font(.system(size: 11, weight: .medium))
             .foregroundStyle(self.isHovering ? .artworkPrimary : .artworkSecondary)
-            .frame(width: 26, height: 24)
+            .frame(width: 26, height: self.skin == nil ? 24 : 20)
             .contentShape(Rectangle())
             .onHover { self.isHovering = $0 }
     }

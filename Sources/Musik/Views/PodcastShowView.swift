@@ -12,11 +12,9 @@ struct PodcastShowView: View {
     @Environment(AuthService.self) private var authService
     @Environment(PlayerService.self) private var playerService
     @Environment(\.libraryViewModel) private var libraryViewModel: LibraryViewModel?
-    @Environment(\.playerBarNavigationAction) private var playerBarNavigationAction
     @State private var phase = Phase.loading
     @State private var isSubscribed = false
     @State private var isSubscribing = false
-    @State private var showAllEpisodes = false
     @State private var subscriptionError: String?
 
     private var detail: PodcastShowDetail? {
@@ -45,15 +43,7 @@ struct PodcastShowView: View {
         .topFade(style: .themeOnly)
         .winampScrollBar()
         .accentBackground(from: self.show.thumbnailURL)
-        .navigationTitle(self.show.title)
-        .navigationDestination(isPresented: self.$showAllEpisodes) {
-            AllEpisodesView(show: self.show, initialEpisodes: self.episodes, continuationToken: self.detail?.continuationToken, client: self.client)
-                .navigationSwipeBackTarget(NavigationSwipeBackAction(
-                    canGoBack: { self.showAllEpisodes },
-                    goBack: { self.showAllEpisodes = false }
-                ))
-                .environment(\.playerBarNavigationAction, self.playerBarNavigationAction)
-        }
+        .pageTitle(self.show.title)
         .playerBarSafeArea {
             PlayerBar()
         }
@@ -138,9 +128,9 @@ struct PodcastShowView: View {
                     .fontWeight(.bold)
                 Spacer()
                 if self.episodes.count > 5 || self.detail?.hasMore == true {
-                    Button {
-                        self.showAllEpisodes = true
-                    } label: {
+                    NavigationLink(value: AllEpisodesDestination(
+                        show: self.show, episodes: self.episodes, continuationToken: self.detail?.continuationToken
+                    )) {
                         Text(String(localized: "Show All")).font(.subheadline).fontWeight(.medium)
                     }
                     .buttonStyle(.plain)

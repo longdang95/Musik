@@ -81,3 +81,17 @@ private struct WholePointWidth: Layout {
         subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: ProposedViewSize(bounds.size))
     }
 }
+
+struct WinampChip: View {
+    let title: String
+    let isSelected: Bool
+    let skin: WinampSkin
+    let action: () -> Void
+
+    var body: some View {
+        Button(self.title, action: self.action)
+            .buttonStyle(WinampButtonStyle(skin: self.skin, isOn: self.isSelected))
+            .fixedSize()
+            .accessibilityAddTraits(self.isSelected ? .isSelected : [])
+    }
+}

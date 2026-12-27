@@ -110,6 +110,10 @@ struct PlaylistDetail: Identifiable {
         self.playlist.trackCount ?? self.tracks.count
     }
 
+    var lengthSummary: String {
+        [self.trackCountDisplay, self.duration].compactMap(\.self).joined(separator: ", ")
+    }
+
     var trackCountDisplay: String {
         let count = self.resolvedTrackCount
         return count == 1 ? "1 song" : "\(count.formatted()) songs"
