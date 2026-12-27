@@ -33,7 +33,7 @@ final class WinampLyrics {
     }
 
     var holdsPlaybackClock: Bool {
-        self.winamp.place == .mainWindow || !self.player.isMiniPlayerMiniaturized
+        self.winamp.place == .mainWindow ? self.winamp.actions.isWindowVisible() : !self.player.isMiniPlayerMiniaturized
     }
 
     var client: any YTMusicClientProtocol {

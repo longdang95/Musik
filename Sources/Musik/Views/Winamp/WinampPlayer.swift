@@ -15,6 +15,8 @@ final class WinampPlayer: WinampPointerModel {
         let switchWindow: () -> Void
         let app: AppLinks
         var menuItems: () -> [WinampMenuItem] = { [] }
+        var isWindowVisible: () -> Bool = { true }
+        var openPage: ContextMenuNavigate?
     }
 
     struct AppLinks {
@@ -92,8 +94,8 @@ final class WinampPlayer: WinampPointerModel {
     }
 
     @discardableResult
-    func press(at point: CGPoint, clickCount _: Int = 1) -> WinampPress {
-        self.pressControl(at: point) ?? (WinampSprite.titleBar.frame.contains(point) ? .windowDrag : .nothing)
+    func press(at point: CGPoint, clickCount: Int = 1) -> WinampPress {
+        self.pressControl(at: point) ?? (WinampSprite.titleBar.frame.contains(point) ? .titleBar(clickCount: clickCount, in: self.place) : .nothing)
     }
 
     private var playState: WinampSprite {

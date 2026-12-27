@@ -2,7 +2,11 @@ import CoreGraphics
 import Observation
 
 enum WinampPress {
-    case control, windowDrag, nothing
+    case control, windowDrag, titleBarDoubleClick, nothing
+
+    static func titleBar(clickCount: Int, in place: WinampPlayer.Place) -> WinampPress {
+        place == .mainWindow && clickCount == 2 ? .titleBarDoubleClick : .windowDrag
+    }
 }
 
 @MainActor
@@ -28,11 +32,17 @@ protocol WinampPointerModel: AnyObject {
     var hold: WinampHold { get }
     var menu: [WinampMenuItem] { get }
 
+    func menu(at point: CGPoint) -> [WinampMenuItem]
+
     @discardableResult
     func press(at point: CGPoint, clickCount: Int) -> WinampPress
 }
 
 extension WinampPointerModel {
+    func menu(at _: CGPoint) -> [WinampMenuItem] {
+        self.menu
+    }
+
     func pressControl(at point: CGPoint) -> WinampPress? {
         guard let item = self.control(at: point) else { return nil }
         guard item.control.isEnabled else { return .nothing }

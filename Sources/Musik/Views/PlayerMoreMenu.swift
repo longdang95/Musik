@@ -23,6 +23,7 @@ struct PlayerMoreMenu: View {
 struct CurrentSongMenu: View {
     let client: (any YTMusicClientProtocol)?
     var showsGoToArtist = false
+    var showsGoToAlbum = false
     var navigate: ContextMenuNavigate?
 
     @Environment(PlayerService.self) private var playerService
@@ -37,7 +38,7 @@ struct CurrentSongMenu: View {
                     toggle: { self.playerService.library.toggleLibraryStatus() }
                 ),
                 showsGoToArtist: self.showsGoToArtist,
-                showsGoToAlbum: false,
+                showsGoToAlbum: self.showsGoToAlbum,
                 navigate: self.navigate
             )
         }

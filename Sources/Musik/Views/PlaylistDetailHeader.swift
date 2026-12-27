@@ -16,10 +16,11 @@ struct PlaylistDetailHeader: View {
     @Environment(\.libraryViewModel) private var libraryViewModel: LibraryViewModel?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.winampSkin) private var skin
+    @Environment(\.pageMetrics) private var metrics
     @Environment(\.onPlaylistDeleted) private var onPlaylistDeleted
 
     var body: some View {
-        HStack(alignment: .center, spacing: self.skin == nil ? 28 : 16) {
+        HStack(alignment: .center, spacing: self.metrics.playlist.spacing) {
             self.artwork
             VStack(alignment: .leading, spacing: 0) {
                 Text(self.detail.title)
@@ -39,14 +40,14 @@ struct PlaylistDetailHeader: View {
                         .fixedSize(horizontal: true, vertical: false)
                     self.actions(showsPlayTitle: false, showsTitles: false)
                 }
-                .padding(.top, self.skin == nil ? 24 : 12)
+                .padding(.top, self.metrics.playlist.actionsTop)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     private var artwork: some View {
-        let side: CGFloat = self.skin == nil ? 232 : 120
+        let side = self.metrics.playlist.artwork
         return CachedAsyncImage(url: self.detail.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: 232, height: 232)) { image in
             image.resizable().scaledToFill()
         } placeholder: {

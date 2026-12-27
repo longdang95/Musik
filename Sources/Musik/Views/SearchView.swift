@@ -116,12 +116,14 @@ struct SearchView: View {
                 Task { await self.viewModel.loadMore() }
             } label: {
                 Text("Load More", comment: "Button to load more search results")
-                    .font(.subheadline)
-                    .foregroundStyle(.artworkSecondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .frame(maxWidth: self.skin == nil ? .infinity : nil)
+                    .padding(.vertical, self.skin == nil ? 16 : 0)
             }
-            .buttonStyle(.plain)
+            .winampButton(else: .plain)
+            .font(.subheadline)
+            .foregroundStyle(.artworkSecondary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, self.skin == nil ? 0 : 8)
             .task { await self.viewModel.loadMore() }
         }
     }

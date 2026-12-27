@@ -15,10 +15,10 @@ struct WinampLibraryFrame<Content: View>: View {
         let title = WinampFrameTitle(self.title, skin: self.skin, isActive: isActive, maximumWidth: self.size.width - 110)
         let frame = WinampFrame(size: self.size, titleWidth: title.width, isActive: isActive, isClosePressed: self.isClosePressed)
         ZStack(alignment: .topLeading) {
-            ForEach(Array(frame.sprites.enumerated()), id: \.offset) { _, sprite in
-                WinampImage(image: self.skin.image(sprite))
-                    .frame(width: sprite.frame.width, height: sprite.frame.height)
-                    .offset(x: sprite.frame.minX, y: sprite.frame.minY)
+            ForEach(frame.pieces) { piece in
+                WinampImage(image: self.skin.image(piece.sprite))
+                    .frame(width: piece.sprite.frame.width, height: piece.sprite.frame.height)
+                    .offset(x: piece.sprite.frame.minX, y: piece.sprite.frame.minY)
             }
             .accessibilityHidden(true)
             title

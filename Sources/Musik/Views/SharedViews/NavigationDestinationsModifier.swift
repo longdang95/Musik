@@ -40,6 +40,7 @@ struct NavigationDestinationsModifier: ViewModifier {
 
     private func destination(_ page: some View) -> some View {
         page
+            .environment(\.isRootPage, false)
             .environment(\.libraryViewModel, self.libraryViewModel)
             .navigationSwipeBackTarget(self.swipeBackAction)
             .environment(\.playerBarNavigationAction, self.playerBarNavigationAction)

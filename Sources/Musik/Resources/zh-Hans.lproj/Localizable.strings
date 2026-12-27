@@ -7,7 +7,6 @@
 "Ad" = "广告";
 "Advertisement" = "广告";
 
-"%lld songs" = "%lld 首歌曲";
 "%lld songs listened today" = "今日已听 %lld 首歌曲";
 "AI responses follow your system language settings." = "AI 回复会遵循你的系统语言设置。";
 "About" = "关于";

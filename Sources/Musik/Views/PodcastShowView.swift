@@ -131,9 +131,10 @@ struct PodcastShowView: View {
                     NavigationLink(value: AllEpisodesDestination(
                         show: self.show, episodes: self.episodes, continuationToken: self.detail?.continuationToken
                     )) {
-                        Text(String(localized: "Show All")).font(.subheadline).fontWeight(.medium)
+                        Text(String(localized: "Show All")).fontWeight(.medium)
                     }
-                    .buttonStyle(.plain)
+                    .winampButton(else: .plain)
+                    .font(.subheadline)
                     .foregroundStyle(.artworkSystemAccent)
                 }
             }

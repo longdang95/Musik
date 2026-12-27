@@ -7,7 +7,6 @@
 "Ad" = "Pub";
 "Advertisement" = "Publicité";
 
-"%lld songs" = "%lld morceaux";
 "%lld songs listened today" = "%lld morceaux écoutés aujourd'hui";
 "About" = "À propos";
 "About Extensions" = "À propos des extensions";

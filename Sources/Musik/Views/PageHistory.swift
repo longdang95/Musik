@@ -20,6 +20,10 @@ struct PageHistory {
         self.path = path
     }
 
+    mutating func clearForward() {
+        self.undone = []
+    }
+
     mutating func goBack() {
         guard !self.path.isEmpty else { return }
         var path = self.path

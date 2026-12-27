@@ -211,8 +211,21 @@ extension WinampScrollBarView {
             geometry.offset = clip.bounds.minY - self.start(of: scrollView)
         }
         guard geometry != self.geometry else { return }
+        var scrolled = self.geometry
+        scrolled.offset = geometry.offset
         self.geometry = geometry
-        self.redraw()
+        if scrolled == geometry {
+            self.moveThumb()
+        } else {
+            self.redraw()
+        }
+    }
+
+    private func moveThumb() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        self.parts[.thumb]?.frame.origin.y = self.geometry.thumbStart
+        CATransaction.commit()
     }
 
     private func redraw() {

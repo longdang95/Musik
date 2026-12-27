@@ -30,6 +30,8 @@ final class MainWindowModel {
             if oldValue != self.musicRoute {
                 self.pinnedHistory = PageHistory()
                 self.pageHistory = PageHistory()
+                self.likedMusicHistory.clearForward()
+                self.pages.library.selectedFilter = .all
             }
         }
     }
@@ -45,6 +47,7 @@ final class MainWindowModel {
     var pageHistory = PageHistory()
     var isStartupComplete = false
     var hasRenderedAuthenticatedContent = false
+    var failOpenIdentity: UInt64?
 
     init(services: AppServices) {
         self.services = services
@@ -141,9 +144,7 @@ final class MainWindowModel {
         pages.podcasts.configure(availabilityService: self.services.podcasts, accountId: accountId)
         pages.library.activateAccountScope(accounts.currentAccountScopeID, isPrimary: accounts.currentAccount?.isPrimary == true)
         self.pages = pages
-        self.likedMusicHistory = PageHistory()
-        self.pinnedHistory = PageHistory()
-        self.pageHistory = PageHistory()
+        self.resetHistories()
     }
 
     func rebuildForLanguageChange() {

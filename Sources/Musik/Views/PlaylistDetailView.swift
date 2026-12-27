@@ -15,7 +15,7 @@ struct PlaylistDetailView: View {
     @Environment(PlayerService.self) private var playerService
     @Environment(AuthService.self) private var authService
     @Environment(\.libraryViewModel) private var libraryViewModel: LibraryViewModel?
-    @Environment(\.winampSkin) private var skin
+    @Environment(\.pageMetrics) private var metrics
 
     init(playlist: Playlist, viewModel: PlaylistDetailViewModel) {
         self.playlist = playlist
@@ -146,15 +146,15 @@ struct PlaylistDetailView: View {
                     },
                     onRefine: { self.showRefineSheet = true }
                 )
-                .padding(.bottom, self.skin == nil ? 28 : 12)
-                .padding(.horizontal, self.skin == nil ? 0 : 12)
+                .padding(.bottom, self.metrics.playlist.bottom)
+                .padding(.horizontal, self.metrics.playlist.inset)
                 SongTable(SongTableColumns(detail)) { self.trackRows(detail) }
                 if self.viewModel.loadingState == .loadingMore {
                     ProgressView().controlSize(.small).padding().frame(maxWidth: .infinity)
                 }
             }
-            .padding(.vertical, self.skin == nil ? 24 : 12)
-            .padding(.horizontal, self.skin == nil ? DetailContentLayout.horizontalInset : 0)
+            .padding(.vertical, self.metrics.vertical)
+            .padding(.horizontal, self.metrics.inset)
             .deepColorText()
         }
         .topFade(style: .contentMask)

@@ -9,6 +9,7 @@ final class LibraryViewModel {
     private(set) var loadingState: LoadingState = .idle
     private(set) var currentAccountScope: String?
     private(set) var needsReloadOnActivation = false
+    var selectedFilter = LibraryFilter.all
     private var content: Content?
     private var playlistOverlay = OptimisticOverlay<Playlist> { [LibraryContentIdentity.playlistKey(for: $0.id)] }
     private var albumOverlay = OptimisticOverlay<Album>(identity: LibraryContentIdentity.albumKeys)

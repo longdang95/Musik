@@ -5,6 +5,7 @@ struct SearchField: View {
     var isFocused: FocusState<Bool>.Binding
     var onSearch: (() -> Void)?
     @Environment(\.winampSkin) private var skin
+    @Environment(\.pageMetrics) private var metrics
     @State private var selectedSuggestion = -1
 
     private var suggestions: [SearchSuggestion] {
@@ -16,7 +17,7 @@ struct SearchField: View {
             .overlay(alignment: .top) {
                 if self.viewModel.showSuggestions {
                     self.suggestionList
-                        .padding(.top, self.skin == nil ? 44 : 20)
+                        .padding(.top, self.metrics.suggestionsTop)
                 }
             }
             .onChange(of: self.viewModel.query) { _, _ in

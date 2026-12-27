@@ -29,11 +29,12 @@ struct WinampLibraryToolbar: View {
             }
         }
         .frame(height: 20)
+        .background { InitialFocus().accessibilityHidden(true) }
         .onChange(of: self.model.musicRoute, initial: true) { _, route in
             self.isSearching = route == .item(.search)
         }
-        .onChange(of: self.model.canGoBack) { _, isOnOpenedPage in
-            if isOnOpenedPage {
+        .onChange(of: self.model.openPath) { old, new in
+            if !new.isEmpty, new.count >= old.count {
                 self.isSearching = false
             }
         }

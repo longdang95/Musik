@@ -26,8 +26,11 @@ struct QueueFooterIconButton: View {
 
 struct QueueFooterActions: View {
     @Environment(PlayerService.self) private var playerService
-    @Environment(AuthService.self) private var authService
-    @State private var isSavingPlaylist = false
+    @State private var saver = QueuePlaylistSaver()
+
+    private var actions: QueueActions {
+        QueueActions(player: self.playerService)
+    }
 
     var body: some View {
         let player = self.playerService
@@ -50,11 +53,9 @@ struct QueueFooterActions: View {
                 helpText: String(localized: "Clear the entire queue and stop playback."),
                 accessibilityLabel: String(localized: "Clear Queue"),
                 isEnabled: hasQueue,
-                tint: AnyShapeStyle(Color.red)
-            ) {
-                let intent = player.beginMusicPlaybackIntent()
-                Task { await player.stopAndClearQueue(intent: intent) }
-            }
+                tint: AnyShapeStyle(Color.red),
+                action: self.actions.clear
+            )
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -63,15 +64,13 @@ struct QueueFooterActions: View {
     private var saveButton: some View {
         QueueFooterIconButton(
             systemImage: "text.badge.plus",
-            helpText: self.isSavingPlaylist
+            helpText: self.saver.isSaving
                 ? String(localized: "Saving queue as playlist…")
                 : String(localized: "Save the current queue as a new private playlist."),
             accessibilityLabel: String(localized: "Save to Playlist"),
-            isEnabled: self.authService.hasPersonalAccount && !self.playerService.queue.isEmpty
-                && !self.isSavingPlaylist && self.playerService.ytMusicClient != nil,
-            action: self.promptForPlaylistTitle
-        )
-        .accessibilityIdentifier(AccessibilityID.Queue.saveToPlaylistButton)
+            isEnabled: self.saver.canSave(self.playerService)
+        ) { self.saver.promptForTitle(self.playerService) }
+            .accessibilityIdentifier(AccessibilityID.Queue.saveToPlaylistButton)
     }
 
     private var history: some View {
@@ -81,65 +80,16 @@ struct QueueFooterActions: View {
                 systemImage: "arrow.uturn.backward",
                 helpText: String(localized: "Undo the last queue change."),
                 accessibilityLabel: String(localized: "Undo"),
-                isEnabled: player.queueEditor.canUndo
-            ) {
-                let intent = player.beginMusicPlaybackIntent()
-                Task { await player.queueEditor.undoQueue(intent: intent) }
-            }
+                isEnabled: player.queueEditor.canUndo,
+                action: self.actions.undo
+            )
             QueueFooterIconButton(
                 systemImage: "arrow.uturn.forward",
                 helpText: String(localized: "Redo the last undone queue change."),
                 accessibilityLabel: String(localized: "Redo"),
-                isEnabled: player.queueEditor.canRedo
-            ) {
-                let intent = player.beginMusicPlaybackIntent()
-                Task { await player.queueEditor.redoQueue(intent: intent) }
-            }
+                isEnabled: player.queueEditor.canRedo,
+                action: self.actions.redo
+            )
         }
-    }
-
-    private func promptForPlaylistTitle() {
-        let songs = self.playerService.queue
-        let owner = self.playerService.library.accountMutationOwner
-        let alert = Self.alert("Save Queue to Playlist", "Create a private playlist with all \(songs.count) songs from your queue.", buttons: ["Save", "Cancel"])
-        let titleField = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
-        titleField.placeholderString = "Playlist name"
-        alert.accessoryView = titleField
-        let handleResponse: (NSApplication.ModalResponse) -> Void = { response in
-            guard response == .alertFirstButtonReturn else { return }
-            let title = titleField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !title.isEmpty else {
-                Self.alert("Save Failed", "Playlist name is required.", style: .warning).runModal()
-                return
-            }
-            Task { await self.save(title: title, songs: songs, owner: owner) }
-        }
-        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
-            alert.beginSheetModal(for: window, completionHandler: handleResponse)
-        } else {
-            handleResponse(alert.runModal())
-        }
-    }
-
-    private func save(title: String, songs: [Song], owner: MusicAccountMutationOwner) async {
-        guard self.authService.hasPersonalAccount, self.playerService.acceptsAccountMutationOwner(owner), !self.isSavingPlaylist else { return }
-        self.isSavingPlaylist = true
-        defer { self.isSavingPlaylist = false }
-        do {
-            _ = try await self.playerService.library.saveQueueAsPlaylist(title: title, songs: songs, owner: owner)
-            Self.alert("Playlist Saved", "\"\(title)\" was created with \(songs.count) songs.").runModal()
-        } catch {
-            DiagnosticsLogger.ui.error("Failed to save queue as playlist: \(error.localizedDescription)")
-            Self.alert("Save Failed", "Unable to save queue as playlist. Please try again.", style: .warning).runModal()
-        }
-    }
-
-    private static func alert(_ title: String, _ message: String, style: NSAlert.Style = .informational, buttons: [String] = ["OK"]) -> NSAlert {
-        let alert = NSAlert()
-        alert.messageText = title
-        alert.informativeText = message
-        alert.alertStyle = style
-        buttons.forEach { alert.addButton(withTitle: $0) }
-        return alert
     }
 }

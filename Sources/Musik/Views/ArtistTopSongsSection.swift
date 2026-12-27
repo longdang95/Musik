@@ -43,9 +43,10 @@ struct ArtistTopSongsSection: View {
                     songsBrowseId: self.detail.songsBrowseId,
                     songsParams: self.detail.songsParams
                 )) {
-                    Text(String(localized: "See all")).font(.subheadline)
+                    Text(String(localized: "See all"))
                 }
-                .buttonStyle(.plain)
+                .winampButton(else: .plain)
+                .font(.subheadline)
                 .foregroundStyle(.artworkSystemAccent)
             }
         }
