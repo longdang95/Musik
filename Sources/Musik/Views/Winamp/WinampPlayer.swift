@@ -59,8 +59,17 @@ final class WinampPlayer: WinampPointerModel {
         self.hold.sprites(of: [self.positionControl])
     }
 
+    var layout: WinampLayout {
+        get { self.themes.winampLayout }
+        set { self.themes.winampLayout = newValue }
+    }
+
     func showList() {
-        self.themes.winampLayout.showList()
+        self.layout.showList()
+    }
+
+    func closeLowerWindow() {
+        self.layout.closeLowerWindow()
     }
 
     @discardableResult

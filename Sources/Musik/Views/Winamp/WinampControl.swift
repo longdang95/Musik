@@ -5,6 +5,7 @@ struct WinampControl: Identifiable {
     var frame: CGRect
     var sprite: WinampSprite?
     var pressedSprite: WinampSprite?
+    var disabledSprite: WinampSprite?
     var slider: WinampSlider?
     var isSelected = false
     let control: PlayerControl
@@ -27,8 +28,17 @@ struct WinampControl: Identifiable {
         self.slider = slider
     }
 
+    init(id: String, button: WinampButton, control: PlayerControl) {
+        self.init(
+            id: id, frame: button.frame, sprite: .face(button, isOn: control.isActive),
+            pressedSprite: .face(button, isOn: control.isActive, isPressed: true), control: control
+        )
+        self.disabledSprite = .face(button, isOn: control.isActive, isEnabled: false)
+    }
+
     func sprites(isPressed: Bool) -> [WinampSprite] {
-        [self.slider?.track, isPressed ? self.pressedSprite ?? self.sprite : self.sprite].compactMap(\.self)
+        let state = self.control.isEnabled ? (isPressed ? self.pressedSprite : nil) : self.disabledSprite
+        return [self.slider?.track, state ?? self.sprite].compactMap(\.self)
     }
 
     func adjust(by delta: Double) {

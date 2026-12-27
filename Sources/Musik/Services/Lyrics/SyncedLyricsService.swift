@@ -18,6 +18,10 @@ final class SyncedLyricsService {
         self.lookup != nil
     }
 
+    func isLoading(for track: Song?) -> Bool {
+        self.isLoading || track?.isPlaceholder == true
+    }
+
     var timedLyrics: SyncedLyrics? {
         guard SettingsManager.shared.syncedLyricsEnabled, case let .synced(lyrics) = self.currentLyrics else { return nil }
         return lyrics

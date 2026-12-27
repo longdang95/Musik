@@ -45,6 +45,11 @@ enum SkinFixture {
         return SkinColor(red: bytes[0], green: bytes[1], blue: bytes[2])
     }
 
+    static func colors(in image: CGImage?) throws -> [SkinColor] {
+        let image = try #require(image)
+        return try (0 ..< image.height).flatMap { y in try (0 ..< image.width).map { try self.color(in: image, x: $0, y: y) } }
+    }
+
     static func archive(_ files: [(name: String, contents: Data)]) -> Data {
         self.archive(files.map { Member(name: $0.name, contents: $0.contents) })
     }

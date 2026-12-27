@@ -53,6 +53,25 @@ struct WinampPlaylistButtonTests {
         #expect(self.presses(buttons, in: playlist) == [.control, .control, .control, .control])
     }
 
+    @Test("Buttons that can't be used look disabled, and stop looking pressed if that happens while they are held")
+    func disabledLook() async {
+        let harness = await self.playing("a")
+        defer { harness.tearDown() }
+        let playlist = WinampPlaylist(harness.makeWinamp())
+        #expect(playlist.sprites.contains(.face(.like, isEnabled: false)))
+        #expect(playlist.sprites.contains(.face(.more, isEnabled: false)))
+        #expect(playlist.sprites.contains(.face(.airPlay)))
+        #expect(!playlist.sprites.contains { $0.sheet == .disabledCorner })
+
+        playlist.press(at: Self.stop)
+        #expect(playlist.sprites.contains { $0.sheet == .pressedCorner })
+        harness.player.currentTrack = nil
+        #expect(playlist.sprites.contains(.face(.airPlay, isEnabled: false)))
+        #expect(!playlist.sprites.contains { $0.sheet == .pressedCorner })
+        #expect(playlist.sprites.filter { $0.sheet == .disabledCorner }.map { $0.frame.contains(Self.stop) } == [true])
+        playlist.release(at: Self.stop)
+    }
+
     @Test("Mute silences the music, lights up and brings the old volume back")
     func mute() async {
         let harness = await self.playing("a")

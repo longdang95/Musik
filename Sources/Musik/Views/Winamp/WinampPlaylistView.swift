@@ -97,7 +97,6 @@ private extension View {
 }
 
 private struct WinampPlaylistRowView: View {
-    private static let letterWidth: CGFloat = 5
     private static let margin: CGFloat = 2
 
     let row: WinampPlaylistRow
@@ -107,11 +106,11 @@ private struct WinampPlaylistRowView: View {
 
     var body: some View {
         let width = WinampPlaylist.listFrame.width - 2 * Self.margin
-        let number = CGFloat(self.row.number.count + 1) * Self.letterWidth
-        let duration = CGFloat(self.row.duration.count) * Self.letterWidth
+        let number = CGFloat(self.row.number.count + 1) * WinampSkinFont.letterWidth
+        let duration = CGFloat(self.row.duration.count) * WinampSkinFont.letterWidth
         HStack(spacing: 0) {
             self.text(self.row.number, width: number)
-            self.text(self.row.title, width: width - number - duration - Self.letterWidth)
+            self.text(self.row.title, width: width - number - duration - WinampSkinFont.letterWidth)
             Spacer(minLength: 0)
             self.text(self.row.duration, width: duration)
         }

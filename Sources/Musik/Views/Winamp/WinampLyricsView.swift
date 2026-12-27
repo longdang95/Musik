@@ -12,7 +12,7 @@ struct WinampLyricsView: View {
                     Color.clear.followsLyrics()
                 }
             }
-            .task(id: self.lyrics.player.currentTrack?.videoId) { await self.lyrics.load() }
+            .looksUpLyrics(client: self.lyrics.client)
             .onChange(of: self.lyrics.focus, initial: true) { self.lyrics.showCurrentLine() }
     }
 }
@@ -52,15 +52,15 @@ private struct WinampLyricsLineView: View {
     var body: some View {
         let width = WinampPlaylist.listFrame.width
         let colors = self.skin.playlistColors
+        let background = self.isCurrent ? colors.selectedBackground : colors.background
         ZStack(alignment: .topLeading) {
-            self.isCurrent ? Color(cgColor: colors.selectedBackground.cgColor) : .clear
-            ForEach(self.line.rows.indices, id: \.self) { index in
-                let row = self.line.rows[index]
-                WinampText(lettering: row.lettering(color: colors.text), scale: self.scale)
+            self.isCurrent ? Color(cgColor: background.cgColor) : .clear
+            ForEach(self.line.rows) { row in
+                WinampText(lettering: row.lettering(color: colors.text, background: background), scale: self.scale)
                     .frame(width: row.width * self.scale, height: WinampLyricsLayout.rowHeight * self.scale)
                     .offset(
                         x: ((width - row.width) / 2).rounded() * self.scale,
-                        y: (CGFloat(index) * WinampLyricsLayout.rowHeight + WinampLyricsLayout.lineGap / 2) * self.scale
+                        y: (CGFloat(row.id) * WinampLyricsLayout.rowHeight + WinampLyricsLayout.lineGap / 2) * self.scale
                     )
             }
         }

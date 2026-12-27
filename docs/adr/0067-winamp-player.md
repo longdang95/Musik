@@ -55,7 +55,8 @@ opened, through the same request that switching back already uses, so playback m
 sharp at both sizes, with no image files and no second drawing path. The upper buttons take EQ and PL in
 the matching state, and the playlist buttons take the button they replace. The lettering is filled in
 from the pixels around it and a pixel icon is drawn in the lettering's color. The on state is the skin's own
-light on EQ, or the color its lettering takes when on, as in Winamp5. The area around a button that has an
+light on EQ, or the color its lettering takes when on, as in Winamp5. AirPlay has an on state too, while it is
+connected, as in the default player. The area around a button that has an
 outline is cut out, because the new place has a different background. The playlist sheet has no pressed
 version of its buttons, so those are shaded and their icon moves one pixel. The fill relies on where the
 bundled skins put their lettering, so a new skin's faces must be checked by eye.
@@ -84,13 +85,27 @@ out of view.
 
 **Lyrics share the playlist's window.** `WinampLayout` saves two switches, for the song list and for the
 lyrics. Lyrics cover the list, so turning them off returns to what was there before without storing it.
-PL and `WinampPlayer.showList()` switch to the list, and the window's close button turns both off.
+PL and `WinampPlayer.showList()` switch to the list. The window's close button (X) closes the lower window whatever it
+shows, so it turns both off, also when the list was open before the lyrics. Open lyrics are remembered like
+an open list: they are there again after a relaunch or a visit to Default.
 
 **Lyrics come from the same source as elsewhere.** `WinampLyrics` reads `SyncedLyricsService` and the current
 line from `PlayerService`, and `WinampLyricsView` uses the `followsLyrics()` lease. The lease is held only while the lyrics are open
 and the window isn't minimized, so the timer for the next line stops otherwise. Each visible synced line is a
 control, which gives it the press, release and VoiceOver behavior of a button. Unsynced lyrics are one
 VoiceOver text.
+
+**Lyrics wait for the song's title and position.** A song opened from a link starts with a placeholder title.
+Every lyrics view looks lyrics up through `looksUpLyrics(client:)`, which waits for the real title as the Dynamic Island
+does, and shows that lyrics are loading until then. `currentLine` is empty until the timeline follows
+the lyrics on screen ([ADR-0063](0063-dynamic-island-player.md)). Until then the published position is an old one. When
+the lyrics open, the view looks for its line before the timeline starts, so it would scroll to that old line and stay there
+through the intro.
+
+**Romanized lines are extra rows.** Synced lines in another script show their romanization below them, under the same
+setting and with the same `Romanizer` as `SyncedLineView`. The rows belong to the line, so the highlight, the
+click area and scrolling cover both. They are drawn in the text color mixed with the background. All lines of a song are
+romanized when its lyrics arrive, because their heights place the lines after them.
 
 **The model wraps the lyrics.** `WinampLyricsLayout` splits lines into rows in skin pixels, so the model knows
 every line's place for scrolling and clicks. It is redone only when the lyrics, skin or size change. The
@@ -103,13 +118,17 @@ The small transport row uses the large row's `PlayerControl` values, and List sh
 default mini player hides Like and More without a personal account. The skin has nothing to show in
 their place, so here they stay visible and are disabled.
 
+**Disabled buttons look disabled.** Buttons drawn by the app and the small transport row have a faded face, which halves
+the contrast and leaves the background around the button alone. A button that becomes disabled while it is held stops
+looking pressed. The skin's own large buttons have no disabled images and keep their normal look, as in Winamp.
+
 **More hosts the default player's menu.** `CurrentSongMenu` holds the items for `PlayerMoreMenu` and, through
 `NSHostingMenu`, for this button. The menu gets the whole SwiftUI environment of the playlist view, so an
 object that a menu item starts to need arrives without a change here. The AirPlay button has its own
 picker anchor; the menu's AirPlay item keeps the one at the top-left button.
 
 **Pressed faces for painted buttons are shaded copies.** The skin has no pressed images for List and the small
-transport row. `WinampPressedCorner` copies the playlist's bottom-right corner into a sheet when the skin is
+transport row. `WinampCornerFaces` copies the playlist's bottom-right corner into a sheet when the skin is
 read and darkens the light pixels of those buttons. That is the whole key where a skin draws keys, and only
 the symbol where it draws bare symbols.
 

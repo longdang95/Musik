@@ -92,13 +92,13 @@ extension WinampPlayer {
     }
 
     private var doubleSizeControl: WinampControl {
-        let isOn = self.themes.winampLayout.isDoubleSize
+        let isOn = self.layout.isDoubleSize
         let control = PlayerControl(
             symbol: "plus.magnifyingglass", label: String(localized: "Double Size"),
             value: isOn ? String(localized: "On") : String(localized: "Off"), isActive: isOn
         ) {
             HapticService.toggle()
-            self.themes.winampLayout.isDoubleSize.toggle()
+            self.layout.isDoubleSize.toggle()
         }
         return WinampControl(
             id: AccessibilityID.MiniPlayer.sizeButton, frame: WinampSprite.doubleSize.frame,
@@ -107,13 +107,13 @@ extension WinampPlayer {
     }
 
     var lyricsControl: WinampControl {
-        let isOpen = self.themes.winampLayout.isLyricsOpen
+        let isOpen = self.layout.isLyricsOpen
         let control = PlayerControl(
             symbol: "quote.bubble", label: String(localized: "Lyrics"),
             value: isOpen ? String(localized: "On") : String(localized: "Off"), isActive: isOpen
         ) {
             HapticService.toggle()
-            self.themes.winampLayout.isLyricsOpen.toggle()
+            self.layout.isLyricsOpen.toggle()
         }
         return WinampControl(id: AccessibilityID.MiniPlayer.lyricsButton, button: .lyrics, control: control)
     }
@@ -134,7 +134,7 @@ extension WinampPlayer {
     }
 
     private var playlistControl: WinampControl {
-        let isOpen = self.themes.winampLayout.isShowingList
+        let isOpen = self.layout.isShowingList
         let sprite = WinampSprite.playlist.movingSource(y: isOpen ? 12 : 0)
         let control = PlayerControl(
             symbol: "list.bullet", label: String(localized: "Queue"),
@@ -142,7 +142,7 @@ extension WinampPlayer {
         ) {
             HapticService.toggle()
             if isOpen {
-                self.themes.winampLayout.closeLowerWindow()
+                self.closeLowerWindow()
             } else {
                 self.showList()
             }

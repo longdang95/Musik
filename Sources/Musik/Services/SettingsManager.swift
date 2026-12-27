@@ -43,7 +43,7 @@ final class SettingsManager {
     var winamp = WinampSettings() {
         didSet {
             guard self.winamp != oldValue else { return }
-            self.saveWinamp()
+            SettingsSaver(defaults: self.defaults).save(self.winamp)
         }
     }
 
@@ -300,14 +300,5 @@ final class SettingsManager {
             self[keyPath: keyPath] = clamped
         }
         self.save(clamped, key)
-    }
-}
-
-extension SettingsManager {
-    private func saveWinamp() {
-        self.save(self.winamp.layout.isDoubleSize, .winampDoubleSize)
-        self.save(self.winamp.layout.isPlaylistOpen, .winampPlaylistOpen)
-        self.save(self.winamp.layout.isLyricsOpen, .winampLyricsOpen)
-        self.save(self.winamp.visualizerMode.rawValue, .winampVisualizerMode)
     }
 }
