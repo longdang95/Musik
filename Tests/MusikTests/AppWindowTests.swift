@@ -39,8 +39,8 @@ struct AppWindowTests {
     }
 
     @Test("Default keeps the standard player bar, and a skin hides it on every page")
-    func playerBar() async throws {
-        try await AppWindowScene.run(theme: nil) { scene in
+    func playerBar() async {
+        await AppWindowScene.run(theme: nil) { scene in
             await scene.play("a")
             #expect(await scene.settles { scene.hasPlayerBar })
             await AppWindowScene.select("Winamp Classic")

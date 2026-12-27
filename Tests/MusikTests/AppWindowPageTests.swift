@@ -6,37 +6,29 @@ import Testing
 @MainActor
 struct AppWindowPageTests {
     @Test("Load More, Show All and See all are the skin's buttons, and plain text in Default", arguments: [true, false])
-    func buttons(isSkinned: Bool) async throws {
+    func buttons(isSkinned: Bool) async {
         let show = TestFixtures.makePodcastShow()
         let songs = TestFixtures.makeSongs(count: 5)
         let artist = TestFixtures.makeArtist(id: "UCexample", name: "Example band")
         let endpoint = ShelfMoreEndpoint(browseId: "MPADexample", params: nil, pageType: .discography)
-        try await AppWindowScene.run(theme: isSkinned ? "Winamp Classic" : nil) {
+        await AppWindowScene.run(theme: isSkinned ? "Winamp Classic" : nil) {
             $0.searchResponses[.songs] = SearchResponse(items: songs.map(SearchResultItem.song), continuationToken: "more")
             $0.searchContinuationResponses["more"] = SearchResponse(items: [], continuationToken: "more")
             $0.podcastShowContinuation = "more"
             $0.artistDetails[artist.id] = TestFixtures.makeArtistDetail(artist: artist, moreEndpoints: [.albums: endpoint], hasMoreSongs: true)
         } _: { scene in
             let model = scene.model
-            func buttons(_ title: String) async -> [Bool] {
-                var heights: [CGFloat] = []
-                _ = await scene.settles {
-                    heights = scene.elements.filter { $0.label == title && $0.role == NSAccessibility.Role.button.rawValue }.map(\.frame.height)
-                    return !heights.isEmpty
-                }
-                return heights.map { $0 == CGFloat(WinampSprite.buttonHeight) }
-            }
             model.pages.search.query = "example"
             model.pages.search.selectedFilter = .songs
             model.pages.search.searchImmediately()
             model.showSearchResults()
             #expect(await scene.settles { model.pages.search.loadingState == .loaded })
-            #expect(await buttons("Load More") == [isSkinned])
+            #expect(await scene.skinnedButtons("Load More") == [isSkinned])
 
             model.pagePath.append(show)
-            #expect(await buttons("Show All") == [isSkinned])
+            #expect(await scene.skinnedButtons("Show All") == [isSkinned])
             model.pagePath.append(artist)
-            #expect(await buttons("See all") == [isSkinned, isSkinned])
+            #expect(await scene.skinnedButtons("See all") == [isSkinned, isSkinned])
         }
     }
 
@@ -117,5 +109,16 @@ struct AppWindowPageTests {
             tracks.performActionForItem(at: 1)
             #expect(await scene.settles { scene.web.calls.contains(.seek(600)) })
         }
+    }
+}
+
+private extension AppWindowScene {
+    func skinnedButtons(_ title: String) async -> [Bool] {
+        _ = await self.settles { !self.buttonHeights(title).isEmpty }
+        return self.buttonHeights(title).map { $0 == CGFloat(WinampSprite.buttonHeight) }
+    }
+
+    private func buttonHeights(_ title: String) -> [CGFloat] {
+        self.elements.filter { $0.label == title && $0.role == NSAccessibility.Role.button.rawValue }.map(\.frame.height)
     }
 }
