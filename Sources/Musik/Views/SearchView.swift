@@ -72,23 +72,32 @@ struct SearchView: View {
     }
 
     private func results(navigate: @escaping ContextMenuNavigate) -> some View {
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(Array(self.viewModel.filteredItems.enumerated()), id: \.element.id) { index, item in
-                    SearchResultRow(item: item, index: index, client: self.viewModel.client, navigate: navigate) {
-                        self.open(item, navigate: navigate)
-                    }
-                    ArtworkDivider()
-                        .padding(.leading, 72)
+        let items = self.viewModel.filteredItems
+        let songs = items.compactMap(\.song)
+        return ScrollView {
+            LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
+                if songs.isEmpty {
+                    self.rows(items, navigate: navigate)
+                } else {
+                    SongTable(SongTableColumns(songs, rowCount: items.count)) { self.rows(items, navigate: navigate) }
                 }
                 if self.viewModel.hasMoreResults {
                     self.loadMore
                 }
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, self.skin == nil || songs.isEmpty ? 8 : 0)
         }
         .topFade(style: .themeOnly)
         .winampScrollBar()
+    }
+
+    private func rows(_ items: [SearchResultItem], navigate: @escaping ContextMenuNavigate) -> some View {
+        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+            SearchResultRow(item: item, index: index, client: self.viewModel.client, navigate: navigate) {
+                self.open(item, navigate: navigate)
+            }
+            SongRowDivider(inset: 72)
+        }
     }
 
     @ViewBuilder

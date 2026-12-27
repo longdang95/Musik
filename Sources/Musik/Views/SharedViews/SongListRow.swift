@@ -19,6 +19,7 @@ struct SongListRow: View {
     }
 
     let song: Song
+    let number: Int
     let density: Density
     let client: any YTMusicClientProtocol
     let play: () -> Void
@@ -26,36 +27,41 @@ struct SongListRow: View {
 
     var body: some View {
         HoverObservingRow { isHovered in
+            let like = LikeButton(song: self.song, isRowHovered: isHovered, allowsActions: self.authService.hasPersonalAccount)
             Button(action: self.play) {
-                HStack(spacing: 12) {
-                    SongThumbnailView(song: self.song, size: self.density.thumbnailSize, cornerRadius: 4)
-                    HStack(spacing: 6) {
-                        Text(self.song.title)
-                            .foregroundStyle(.primary)
-                            .lineLimit(1)
-                        if self.song.isExplicit {
-                            ExplicitBadge()
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Self.column(self.song.artistsDisplay, width: 150)
-                    Self.column(self.song.album?.title ?? "", width: self.density.albumWidth)
-                    LikeButton(song: self.song, isRowHovered: isHovered, allowsActions: self.authService.hasPersonalAccount)
-                    Text(self.song.durationDisplay)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.artworkSecondary)
-                        .frame(width: 50, alignment: .trailing)
-                }
-                .font(.system(size: 14))
-                .padding(.vertical, self.density.verticalPadding)
-                .padding(.horizontal, 4)
-                .contentShape(Rectangle())
+                SongTableLabel(song: self.song, number: self.number, like: like) { self.standardContent(like: like) }
             }
             .buttonStyle(.plain)
+            .songTableHighlight(isShown: isHovered)
         }
         .contextMenu {
             SongContextMenu(song: self.song, client: self.client, play: self.play, showsGoToArtist: false)
         }
+    }
+
+    private func standardContent(like: LikeButton) -> some View {
+        HStack(spacing: 12) {
+            SongThumbnailView(song: self.song, size: self.density.thumbnailSize, cornerRadius: 4)
+            HStack(spacing: 6) {
+                Text(self.song.title)
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                if self.song.isExplicit {
+                    ExplicitBadge()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Self.column(self.song.artistsDisplay, width: 150)
+            Self.column(self.song.album?.title ?? "", width: self.density.albumWidth)
+            like
+            Text(self.song.durationDisplay)
+                .font(.system(size: 12))
+                .foregroundStyle(.artworkSecondary)
+                .frame(width: 50, alignment: .trailing)
+        }
+        .font(.system(size: 14))
+        .padding(.vertical, self.density.verticalPadding)
+        .padding(.horizontal, 4)
     }
 
     private static func column(_ text: String, width: CGFloat) -> some View {

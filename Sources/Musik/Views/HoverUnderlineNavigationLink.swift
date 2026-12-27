@@ -11,7 +11,7 @@ struct HoverUnderlineNavigationLink<Value: Hashable>: View {
         NavigationLink(value: self.value) {
             Text(self.title)
                 .font(self.font)
-                .foregroundStyle(.artworkSecondary)
+                .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
                 .underline(self.isHovering)
                 .lineLimit(1)
                 .padding(.vertical, 2)

@@ -215,7 +215,7 @@ struct LibraryView: View {
                 CachedAsyncImage(url: item.thumbnailURL) { image in
                     image.resizable().scaledToFill()
                 } placeholder: {
-                    shape.fill(.quaternary)
+                    Rectangle().fill(.quaternary)
                         .overlay {
                             Image(systemName: item.placeholderIcon)
                                 .font(.largeTitle)
@@ -223,7 +223,7 @@ struct LibraryView: View {
                         }
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
-                .clipShape(shape)
+                .artworkShape(shape)
                 Text(item.title)
                     .font(.system(size: 13, weight: .medium))
                     .lineLimit(2)

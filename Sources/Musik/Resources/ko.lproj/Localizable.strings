@@ -621,6 +621,7 @@
 "Next Song" = "다음 노래";
 "Previous Song" = "이전 노래";
 "Like Song" = "좋아요";
+"Time" = "시간";
 "Title" = "제목";
 "Author" = "작성자";
 "Play ${query}" = "${query} 재생";

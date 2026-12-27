@@ -621,6 +621,7 @@
 "Next Song" = "Sonraki Şarkı";
 "Previous Song" = "Önceki Şarkı";
 "Like Song" = "Şarkıyı Beğen";
+"Time" = "Süre";
 "Title" = "Başlık";
 "Author" = "Oluşturan";
 "Play ${query}" = "${query} çal";

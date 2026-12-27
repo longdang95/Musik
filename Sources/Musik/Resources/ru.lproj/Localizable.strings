@@ -621,6 +621,7 @@
 "Next Song" = "Следующий трек";
 "Previous Song" = "Предыдущий трек";
 "Like Song" = "Нравится";
+"Time" = "Время";
 "Title" = "Название";
 "Author" = "Автор";
 "Play ${query}" = "Воспроизвести ${query}";

@@ -621,6 +621,7 @@
 "Next Song" = "Nästa låt";
 "Previous Song" = "Föregående låt";
 "Like Song" = "Gilla låt";
+"Time" = "Tid";
 "Title" = "Titel";
 "Author" = "Skapare";
 "Play ${query}" = "Spela ${query}";

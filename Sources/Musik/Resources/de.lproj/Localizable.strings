@@ -621,6 +621,7 @@
 "Next Song" = "Nächster Titel";
 "Previous Song" = "Vorheriger Titel";
 "Like Song" = "Gefällt mir";
+"Time" = "Dauer";
 "Title" = "Titel";
 "Author" = "Autor";
 "Play ${query}" = "${query} wiedergeben";

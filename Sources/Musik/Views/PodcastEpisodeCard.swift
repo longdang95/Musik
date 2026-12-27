@@ -32,7 +32,7 @@ struct PodcastEpisodeCard: View {
             image.resizable().scaledToFill()
         }
         .frame(width: 200, height: 112)
-        .clipShape(.rect(cornerRadius: 8))
+        .artworkShape(cornerRadius: 8)
         .overlay(alignment: .bottomTrailing) {
             if let duration = self.episode.formattedDuration {
                 Text(duration)

@@ -25,7 +25,7 @@ struct SongThumbnailView: View {
                 }
         }
         .frame(width: self.size, height: self.size)
-        .clipShape(.rect(cornerRadius: self.cornerRadius))
+        .artworkShape(cornerRadius: self.cornerRadius)
     }
 
     private var primaryURL: URL? {

@@ -404,6 +404,12 @@ Maps points on the active skin to controls and turns them into `PlayerService` c
 
 Replaces the standard content of `MainWindow` while a skin is active and Music is showing (`MainWindowModel.skin`). It connects `WinampMainWindow`, which lays out the player, the playlist or lyrics and the framed library, to the app's services. `WinampLibrary` holds the toolbar row, the sidebar and the page. Inside it `\.winampSkin` makes the shared sidebar and page buttons draw from the skin, `winampScrollBar()` gives a page a skinned scroll bar, `PageHistory` backs Back and Forward, and `PageSummary` fills the status row ([ADR-0072](adr/0072-winamp-library-controls.md)). `SkinWindowStyle` makes the window borderless for as long as this layout shows, and titled in full screen. `AppDelegate` attaches it to the window and reports full-screen changes. See [ADR-0071](adr/0071-winamp-main-window-layout.md).
 
+### SongTable
+
+**Files**: `Sources/Musik/Views/Winamp/SongTable.swift`, `SongTableCells.swift`, `Sources/Musik/Models/SongTableColumns.swift`
+
+Wraps the song rows of a page. Under a skin it adds a pinned header and sets `\.songTable`, which makes the page's own rows draw as table cells; in Default it returns the rows unchanged. `SongTableColumns` picks the columns that have data and their widths. `artworkShape(cornerRadius:)` gives artwork square corners and a border under a skin. See [ADR-0073](adr/0073-winamp-song-tables.md).
+
 ### SettingsManager
 
 **File**: `Sources/Musik/Services/SettingsManager.swift`

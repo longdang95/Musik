@@ -15,10 +15,11 @@ struct PlaylistDetailHeader: View {
     @Environment(SidebarPinnedItemsManager.self) private var sidebarPinnedItemsManager: SidebarPinnedItemsManager?
     @Environment(\.libraryViewModel) private var libraryViewModel: LibraryViewModel?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.winampSkin) private var skin
     @Environment(\.onPlaylistDeleted) private var onPlaylistDeleted
 
     var body: some View {
-        HStack(alignment: .center, spacing: 28) {
+        HStack(alignment: .center, spacing: self.skin == nil ? 28 : 16) {
             self.artwork
             VStack(alignment: .leading, spacing: 0) {
                 Text(self.detail.title)
@@ -38,14 +39,15 @@ struct PlaylistDetailHeader: View {
                         .fixedSize(horizontal: true, vertical: false)
                     self.actions(showsPlayTitle: false, showsTitles: false)
                 }
-                .padding(.top, 24)
+                .padding(.top, self.skin == nil ? 24 : 12)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     private var artwork: some View {
-        CachedAsyncImage(url: self.detail.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: 232, height: 232)) { image in
+        let side: CGFloat = self.skin == nil ? 232 : 120
+        return CachedAsyncImage(url: self.detail.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: 232, height: 232)) { image in
             image.resizable().scaledToFill()
         } placeholder: {
             Rectangle()
@@ -56,9 +58,9 @@ struct PlaylistDetailHeader: View {
                         .foregroundStyle(.artworkSecondary)
                 }
         }
-        .frame(width: 232, height: 232)
-        .clipShape(.rect(cornerRadius: 10))
-        .shadow(color: .black.opacity(0.3), radius: 14, y: 6)
+        .frame(width: side, height: side)
+        .artworkShape(cornerRadius: 10)
+        .shadow(color: .black.opacity(self.skin == nil ? 0.3 : 0), radius: 14, y: 6)
     }
 
     @ViewBuilder

@@ -69,6 +69,10 @@ final class HomeItemCell: NSView {
     func configure(_ card: HomeItemCard) {
         let previous = self.card
         self.card = card
+        if previous?.artworkBorder != card.artworkBorder {
+            HomeItemCardArt.withoutActions { self.artwork.setBorder(card.artworkBorder) }
+            self.noteFocusRingMaskChanged()
+        }
         if previous?.isRightToLeft != card.isRightToLeft {
             self.needsLayout = true
             self.needsDisplay = true
@@ -231,7 +235,8 @@ final class HomeItemCell: NSView {
     }
 
     override func drawFocusRingMask() {
-        NSBezierPath(roundedRect: self.focusRingMaskBounds, xRadius: Self.cornerRadius, yRadius: Self.cornerRadius).fill()
+        let radius = self.artwork.cornerRadius
+        NSBezierPath(roundedRect: self.focusRingMaskBounds, xRadius: radius, yRadius: radius).fill()
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {

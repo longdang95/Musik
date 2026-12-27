@@ -621,6 +621,7 @@
 "Next Song" = "Morceau suivant";
 "Previous Song" = "Morceau précédent";
 "Like Song" = "J'aime";
+"Time" = "Durée";
 "Title" = "Titre";
 "Author" = "Auteur";
 "Play ${query}" = "Lire ${query}";

@@ -17,7 +17,7 @@ struct LikeButton: View {
             } label: {
                 Image(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup")
                     .font(.system(size: 13))
-                    .foregroundStyle(isLiked ? AnyShapeStyle(.artworkAccent) : AnyShapeStyle(.artworkSecondary))
+                    .foregroundStyle(isLiked ? AnyShapeStyle(.songTable(\.currentText, else: .artworkAccent)) : AnyShapeStyle(.songTable(\.secondaryText, else: .artworkSecondary)))
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             })

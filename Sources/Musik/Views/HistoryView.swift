@@ -4,6 +4,7 @@ struct HistoryView: View {
     @State private var viewModel: HistoryViewModel
     @Binding private var path: NavigationPath
     @Environment(PlayerService.self) private var playerService
+    @Environment(\.winampSkin) private var skin
 
     init(viewModel: HistoryViewModel, path: Binding<NavigationPath>) {
         self._path = path
@@ -57,7 +58,7 @@ struct HistoryView: View {
 
     private var header: some View {
         HStack(spacing: 16) {
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: self.skin == nil ? 8 : 0)
                 .fill(.skin(\.accent, else: LinearGradient(colors: [.blue, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)))
                 .frame(width: 80, height: 80)
                 .overlay {
@@ -82,9 +83,11 @@ struct HistoryView: View {
 
     private var content: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
                 self.header
-                ForEach(self.viewModel.items, content: self.section)
+                SongTable(SongTableColumns(self.viewModel.items.flatMap(\.songs))) {
+                    ForEach(self.viewModel.items, content: self.section)
+                }
                 if self.viewModel.hasMore || self.viewModel.loadingState == .loadingMore {
                     LoadMoreFooter(
                         isLoading: self.viewModel.loadingState == .loadingMore || self.viewModel.isRefreshingHistory,
@@ -107,63 +110,75 @@ struct HistoryView: View {
     @ViewBuilder
     private func section(_ section: HomeSection) -> some View {
         Text(section.title)
-            .font(.title3)
+            .font(self.skin == nil ? .title3 : .system(size: 12))
             .fontWeight(.semibold)
-            .padding(.horizontal, 24)
-            .padding(.top, 20)
-            .padding(.bottom, 8)
-        let songs = section.items.compactMap { item -> Song? in
-            if case let .song(song) = item {
-                song
-            } else {
-                nil
-            }
-        }
+            .padding(.horizontal, self.skin == nil ? 24 : 6)
+            .padding(.top, self.skin == nil ? 20 : 10)
+            .padding(.bottom, self.skin == nil ? 8 : 4)
+            .accessibilityAddTraits(self.skin == nil ? [] : .isHeader)
+        let songs = section.songs
         ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
             self.row(song, queue: songs, index: index)
                 .id("\(section.id)-\(index)")
             if index < songs.count - 1 {
-                ArtworkDivider().padding(.leading, 72)
+                SongRowDivider(inset: 72)
             }
         }
     }
 
     private func row(_ song: Song, queue: [Song], index: Int) -> some View {
         HoverObservingRow { isHovered in
+            let like = LikeButton(song: song, isRowHovered: isHovered)
             Button {
                 self.play(queue, at: index)
             } label: {
-                HStack(spacing: 12) {
-                    SongThumbnailView(song: song)
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
-                            Text(song.title).font(.system(size: 14)).lineLimit(1)
-                            if song.isExplicit {
-                                ExplicitBadge()
-                            }
-                        }
-                        Text(song.artistsDisplay).foregroundStyle(.artworkSecondary).lineLimit(1)
-                    }
-                    Spacer()
-                    Text(song.durationDisplay).foregroundStyle(.artworkSecondary)
-                    LikeButton(song: song, isRowHovered: isHovered)
-                    Image(systemName: "play.circle")
-                        .font(.title2)
-                        .foregroundStyle(.artworkSecondary)
-                }
-                .font(.system(size: 12))
-                .padding(.horizontal, 24)
-                .padding(.vertical, 8)
-                .contentShape(Rectangle())
+                SongTableLabel(song: song, number: index + 1, like: like) { Self.standardLabel(song, like: like) }
             }
             .buttonStyle(.plain)
+            .songTableHighlight(isShown: isHovered)
         }
         .contextMenu {
             SongContextMenu(song: song, client: self.viewModel.client, play: { self.play(queue, at: index) })
         }
     }
 
+    private static func standardLabel(_ song: Song, like: LikeButton) -> some View {
+        HStack(spacing: 12) {
+            SongThumbnailView(song: song)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(song.title).font(.system(size: 14)).lineLimit(1)
+                    if song.isExplicit {
+                        ExplicitBadge()
+                    }
+                }
+                Text(song.artistsDisplay).foregroundStyle(.artworkSecondary).lineLimit(1)
+            }
+            Spacer()
+            Text(song.durationDisplay).foregroundStyle(.artworkSecondary)
+            like
+            Image(systemName: "play.circle")
+                .font(.title2)
+                .foregroundStyle(.artworkSecondary)
+        }
+        .font(.system(size: 12))
+        .padding(.horizontal, 24)
+        .padding(.vertical, 8)
+    }
+
     private func play(_ queue: [Song], at index: Int) {
         Task { await self.playerService.playQueue(queue, startingAt: index) }
+    }
+}
+
+private extension HomeSection {
+    var songs: [Song] {
+        self.items.compactMap { item in
+            if case let .song(song) = item {
+                song
+            } else {
+                nil
+            }
+        }
     }
 }
