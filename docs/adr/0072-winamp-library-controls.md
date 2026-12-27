@@ -32,7 +32,8 @@ value in the path now, so Back sees it like any other page.
 **The toolbar row holds what the window toolbar did.** It has Back, Forward, one search field, Search, Refresh
 in Listening History and Ask AI where the command bar exists. The Search page hides its own field, because two
 fields for one query would compete for the focus. The field gives the focus up when another page opens;
-otherwise Space would type into it instead of playing or pausing.
+otherwise Space would type into it instead of playing or pausing. AppKit also focuses the first text field when a
+window first becomes key, so the toolbar row sets an invisible `InitialFocus` view as the window's first responder.
 
 **Pages report a line for the status row.** `pageTitle(_:summary:)` sets the navigation title and passes the
 title, or a playlist's songs and length, to `PageSummary`. The topmost page wins, and any opened page

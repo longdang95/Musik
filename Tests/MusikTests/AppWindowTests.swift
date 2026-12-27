@@ -139,6 +139,8 @@ struct AppWindowTests {
     func searchFocus() async {
         await AppWindowScene.run { scene in
             #expect(await scene.settles { scene.shows(WinampScrollBarView.self) })
+            scene.selectInitialFocus()
+            await scene.draws()
             #expect(!scene.isSearching)
             for depth in 1 ... 2 {
                 scene.model.searchFocusTrigger = true
@@ -148,6 +150,9 @@ struct AppWindowTests {
             }
             scene.model.activateSearch()
             #expect(await scene.settles { scene.isSearching })
+            scene.selectInitialFocus()
+            await scene.draws()
+            #expect(scene.isSearching)
         }
     }
 

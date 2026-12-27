@@ -78,7 +78,7 @@ struct AppWindowPageTests {
             #expect(await scene.settles { SongLikeStatusManager.shared.isLiked(songs[1]) })
 
             await scene.draws()
-            try #require(scene.hitView(at: scene.window.convertPoint(fromScreen: like)) as? NSButton).performClick(nil)
+            scene.press(at: scene.window.convertPoint(fromScreen: like))
             #expect(await scene.settles { !SongLikeStatusManager.shared.isLiked(songs[1]) })
             #expect(scene.player.currentTrack == nil)
         }

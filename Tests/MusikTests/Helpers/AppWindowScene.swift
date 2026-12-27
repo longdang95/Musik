@@ -208,6 +208,10 @@ struct AppWindowScene {
         self.window.firstResponder is NSText
     }
 
+    func selectInitialFocus() {
+        self.window.perform(NSSelectorFromString("_setUpFirstResponder"))
+    }
+
     func openedMenu(fromButton id: String, in area: WinampPlaylistPointerView) -> NSMenu? {
         let frame = area.playlist?.controls.first { $0.id == id }?.frame ?? .zero
         return self.openedMenu(from: area, at: CGPoint(x: frame.midX, y: frame.midY))
@@ -253,8 +257,12 @@ struct AppWindowScene {
         }
     }
 
-    func hitView(at point: NSPoint) -> NSView? {
-        self.host.hitTest(point)
+    func press(at point: NSPoint) {
+        if let button = self.host.hitTest(point) as? NSButton {
+            button.performClick(nil)
+        } else {
+            self.click(at: point)
+        }
     }
 
     private func click(at point: NSPoint, count: Int = 1) {

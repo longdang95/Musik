@@ -29,6 +29,7 @@ struct WinampLibraryToolbar: View {
             }
         }
         .frame(height: 20)
+        .background { InitialFocus().accessibilityHidden(true) }
         .onChange(of: self.model.musicRoute, initial: true) { _, route in
             self.isSearching = route == .item(.search)
         }
