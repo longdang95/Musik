@@ -1,6 +1,14 @@
 import AppKit
 import SwiftUI
 
+struct MiniPlayerServices {
+    let player: PlayerService
+    let youtubePlayer: YouTubePlayerService
+    let client: any YTMusicClientProtocol
+    let syncedLyrics: SyncedLyricsService
+    let auth: AuthService
+}
+
 @MainActor
 final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
     static let shared = MiniPlayerWindowController()
@@ -22,27 +30,27 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         return controller
     }
 
-    func show(
-        playerService: PlayerService,
-        client: any YTMusicClientProtocol,
-        syncedLyricsService: SyncedLyricsService,
-        authService: AuthService,
-        links: WinampPlayer.AppLinks
-    ) {
+    func rootView(_ services: MiniPlayerServices, links: WinampPlayer.AppLinks) -> AnyView {
         let actions = WinampPlayer.Actions(
             minimize: { [weak self] in self?.miniaturizeFromUserAction() },
             close: { [weak self] in self?.closeFromUserAction() },
             app: links
         )
-        let rootView = AnyView(
-            MiniPlayerWindow(client: client, themes: self.themes, winampActions: actions)
-                .environment(playerService)
+        return AnyView(
+            MiniPlayerWindow(client: services.client, themes: self.themes, winampActions: actions)
+                .environment(services.player)
+                .environment(services.youtubePlayer)
                 .environment(WebKitManager.shared)
-                .environment(authService)
+                .environment(services.auth)
                 .environment(FavoritesManager.shared)
                 .environment(SongLikeStatusManager.shared)
-                .environment(syncedLyricsService)
+                .environment(services.syncedLyrics)
         )
+    }
+
+    func show(_ services: MiniPlayerServices, links: WinampPlayer.AppLinks) {
+        let playerService = services.player
+        let rootView = self.rootView(services, links: links)
         if let hostingView {
             hostingView.rootView = rootView
         } else {

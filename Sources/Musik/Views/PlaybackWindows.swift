@@ -105,11 +105,15 @@ struct PlaybackWindows: ViewModifier {
             }
             return
         }
-        MiniPlayerWindowController.shared.show(
-            playerService: self.player,
+        let services = MiniPlayerServices(
+            player: self.player,
+            youtubePlayer: self.youtube,
             client: self.services.client,
-            syncedLyricsService: self.services.syncedLyrics,
-            authService: self.services.auth,
+            syncedLyrics: self.services.syncedLyrics,
+            auth: self.services.auth
+        )
+        MiniPlayerWindowController.shared.show(
+            services,
             links: WinampPlayer.AppLinks(showSearch: self.showSearch, showEqualizer: self.showEqualizer, showLyrics: self.showLyrics)
         )
         guard self.player.miniPlayerMode == .switchFromMainWindow else { return }
