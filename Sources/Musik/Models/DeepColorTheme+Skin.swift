@@ -42,8 +42,11 @@ extension WinampSkin {
     }
 }
 
-private struct SkinTones {
+struct SkinTones {
+    static let minimumDistance = 0.08
+
     let isDark: Bool
+    var surfaceOpacity = DeepColorTheme.surfaceOpacity
 
     private func allowsText(_ color: OKLabColor) -> Bool {
         color.contrast(with: OKLabColor(lightness: self.isDark ? 1 : 0, greenRed: 0, blueYellow: 0)) >= 6.24
@@ -62,23 +65,36 @@ private struct SkinTones {
         let shifted = [step, -step].map { base.toned(lightness: base.lightness + $0, chroma: base.chroma) }
         let blends = stride(from: 0, through: 0.9, by: 0.05).map { source.mixed(with: base, amount: $0) }
         return (blends + shifted).first { color in
-            color.distance(to: base) >= 0.08 && self.allowsText(color.composited(over: base, opacity: DeepColorTheme.surfaceOpacity))
+            color.distance(to: base) >= Self.minimumDistance && self.allowsText(color.composited(over: base, opacity: self.surfaceOpacity))
         } ?? base
     }
 }
 
-private extension OKLabColor {
-    init(_ color: SkinColor) {
-        self.init(red: Double(color.red) / 255, green: Double(color.green) / 255, blue: Double(color.blue) / 255)
+extension SkinColor {
+    init(_ color: OKLabColor) {
+        let rgb = (color.displayRGB * 255).rounded(.toNearestOrEven)
+        self.init(red: UInt8(rgb.x), green: UInt8(rgb.y), blue: UInt8(rgb.z))
     }
 
-    func tintDistance(to other: OKLabColor) -> Double {
-        hypot(self.greenRed - other.greenRed, self.blueYellow - other.blueYellow)
+    func readable(on background: SkinColor, ratio: Double) -> SkinColor {
+        SkinColor(OKLabColor(self).readable(on: OKLabColor(background), ratio: ratio))
+    }
+}
+
+extension OKLabColor {
+    init(_ color: SkinColor) {
+        self.init(red: Double(color.red) / 255, green: Double(color.green) / 255, blue: Double(color.blue) / 255)
     }
 
     func distance(to other: OKLabColor) -> Double {
         let difference = self.vector - other.vector
         return (difference * difference).sum().squareRoot()
+    }
+}
+
+private extension OKLabColor {
+    func tintDistance(to other: OKLabColor) -> Double {
+        hypot(self.greenRed - other.greenRed, self.blueYellow - other.blueYellow)
     }
 
     func composited(over background: OKLabColor, opacity: Double) -> OKLabColor {

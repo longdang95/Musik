@@ -4,15 +4,17 @@ struct WinampSprite: Hashable {
     private(set) var sheet: WinampSkin.Sheet
     private(set) var source: CGRect
     private(set) var position: CGPoint
+    private(set) var size: CGSize
 
     init(_ sheet: WinampSkin.Sheet, _ source: (x: Int, y: Int), _ size: (width: Int, height: Int), at position: (x: Int, y: Int)) {
         self.sheet = sheet
         self.source = CGRect(x: source.x, y: source.y, width: size.width, height: size.height)
         self.position = CGPoint(x: position.x, y: position.y)
+        self.size = self.source.size
     }
 
     var frame: CGRect {
-        CGRect(origin: self.position, size: self.source.size)
+        CGRect(origin: self.position, size: self.size)
     }
 
     func movingSource(x: Int = 0, y: Int = 0) -> WinampSprite {
@@ -31,6 +33,12 @@ struct WinampSprite: Hashable {
         var sprite = self
         sprite.position.x += x
         sprite.position.y += y
+        return sprite
+    }
+
+    func stretched(width: Int? = nil, height: Int? = nil) -> WinampSprite {
+        var sprite = self
+        sprite.size = CGSize(width: width.map(CGFloat.init) ?? self.size.width, height: height.map(CGFloat.init) ?? self.size.height)
         return sprite
     }
 
@@ -77,10 +85,13 @@ extension WinampSprite {
 extension WinampSkin {
     func draw(_ sprites: [WinampSprite], in frame: CGRect) -> CGImage? {
         let context = CGContext.skinCanvas(size: frame.size)
+        context?.interpolationQuality = .none
         for sprite in sprites {
             guard let image = self.image(sprite) else { continue }
-            let bottom = frame.maxY - sprite.position.y - CGFloat(image.height)
-            context?.draw(image, in: CGRect(x: sprite.position.x - frame.minX, y: bottom, width: CGFloat(image.width), height: CGFloat(image.height)))
+            let isStretched = sprite.size != sprite.source.size
+            let size = isStretched ? sprite.size : CGSize(width: image.width, height: image.height)
+            let origin = CGPoint(x: sprite.position.x - frame.minX, y: frame.maxY - sprite.position.y - size.height)
+            context?.draw(image, in: CGRect(origin: origin, size: size))
         }
         return context?.makeImage()
     }
