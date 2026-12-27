@@ -70,14 +70,19 @@ extension WinampPlayer {
     }
 
     var digitSprites: [WinampSprite] {
-        guard self.player.currentTrack != nil else {
+        guard let clock = self.clock else {
             return Self.digitColumns.map { .digit(nil, x: $0) }
         }
-        let seconds = Int(min(self.elapsed.isFinite ? max(self.elapsed, 0) : 0, 59999))
-        let minutes = seconds / 60
-        let digits = [minutes / 10 % 10, minutes % 10, seconds % 60 / 10, seconds % 10]
+        let minutes = clock.minutes
+        let digits = [minutes / 10 % 10, minutes % 10, clock.seconds / 10, clock.seconds % 10]
         let hundreds: [WinampSprite] = minutes < 100 ? [] : [.digit(minutes / 100, x: 36)]
         return hundreds + zip(digits, Self.digitColumns).map { .digit($0, x: $1) }
+    }
+
+    var clock: WinampClock? {
+        guard self.player.currentTrack != nil else { return nil }
+        let seconds = Int(min(self.elapsed.isFinite ? max(self.elapsed, 0) : 0, 59999))
+        return WinampClock(minutes: seconds / 60, seconds: seconds % 60)
     }
 
     private static let digitColumns = [48, 60, 78, 90]

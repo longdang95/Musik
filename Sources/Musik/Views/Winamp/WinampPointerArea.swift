@@ -24,16 +24,19 @@ struct WinampPlaylistPointerArea: NSViewRepresentable {
         WinampPlaylistPointerView()
     }
 
-    func updateNSView(_ view: WinampPlaylistPointerView, context _: Context) {
+    func updateNSView(_ view: WinampPlaylistPointerView, context: Context) {
         view.model = self.playlist
         view.playlist = self.playlist
+        view.environment = context.environment
         view.scale = self.scale
+        self.playlist.openSongMenu = { [weak view] in view?.openSongMenu() }
     }
 }
 
 class WinampPointerView: NSView {
     var model: (any WinampPointerModel)?
     var scale: CGFloat = 1
+    var popUp: (NSMenu, NSPoint, NSView) -> Void = { $0.popUp(positioning: nil, at: $1, in: $2) }
 
     override var isFlipped: Bool {
         true
@@ -66,9 +69,11 @@ class WinampPointerView: NSView {
 
     func openMenu() {
         guard let model else { return }
-        let button = WinampSprite.menu.frame
-        let corner = NSPoint(x: button.minX * self.scale, y: button.maxY * self.scale)
-        WinampNativeMenu(model.menu).popUp(positioning: nil, at: corner, in: self)
+        self.open(WinampNativeMenu(model.menu), under: WinampSprite.menu.frame)
+    }
+
+    func open(_ menu: NSMenu, under button: CGRect) {
+        self.popUp(menu, NSPoint(x: button.minX * self.scale, y: button.maxY * self.scale), self)
     }
 
     private func skinPoint(of event: NSEvent) -> CGPoint {
@@ -79,6 +84,12 @@ class WinampPointerView: NSView {
 
 final class WinampPlaylistPointerView: WinampPointerView {
     var playlist: WinampPlaylist?
+    var environment = EnvironmentValues()
+
+    func openSongMenu() {
+        let menu = CurrentSongMenu(client: self.playlist?.player.ytMusicClient).environment(\.self, self.environment)
+        self.open(NSHostingMenu(rootView: menu), under: WinampButton.more.frame)
+    }
 
     override func scrollWheel(with event: NSEvent) {
         let unit = event.hasPreciseScrollingDeltas ? 1 / self.scale : WinampPlaylistRow.height

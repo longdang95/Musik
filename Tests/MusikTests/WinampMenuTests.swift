@@ -54,7 +54,7 @@ struct WinampMenuTests {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         let winamp = harness.makeWinamp()
-        self.signIn(harness)
+        harness.signIn()
         await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
 
         try self.choose("Like", in: winamp)
@@ -161,15 +161,8 @@ struct WinampMenuTests {
     private func withPlayer(_ body: (WinampPlayer, PlayerHarness) throws -> Void) throws {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        self.signIn(harness)
+        harness.signIn()
         try body(harness.makeWinamp(), harness)
-    }
-
-    private func signIn(_ harness: PlayerHarness) {
-        let auth = AuthService(webKitManager: MockWebKitManager())
-        auth.completeLogin(sapisid: "REDACTED")
-        harness.player.setAuthService(auth)
-        harness.player.setSongLikeStatusManager(SongLikeStatusManager())
     }
 
     private func item(_ title: String, in winamp: WinampPlayer) throws -> WinampMenuItem {
