@@ -42,7 +42,6 @@ struct WinampSkin {
     }
 
     static let playerSize = CGSize(width: 275, height: 116)
-    private static let maximumImageSide = 1024
 
     let playlistColors: PlaylistColors
     let visualizerColors: [SkinColor]
@@ -54,7 +53,7 @@ struct WinampSkin {
         var sheets = fallback?.sheets ?? [:]
         sheets[.main] = nil
         for sheet in Sheet.allCases {
-            let images = try sheet.fileNames.compactMap(archive.file(named:)).compactMap(Self.decode)
+            let images = sheet.fileNames.compactMap(archive.file(named:)).compactMap(Self.decode)
             sheets[sheet] = images.first ?? sheets[sheet]
         }
         guard sheets[.main] != nil else { throw SkinError.missingMainWindow }
@@ -73,30 +72,15 @@ struct WinampSkin {
         self.sheets[sprite.sheet]?.cropping(to: sprite.source)
     }
 
-    private static func decode(_ data: Data) throws -> CGImage? {
-        guard let declared = self.bitmapSize(data) else { return nil }
-        guard max(declared.width, declared.height) <= self.maximumImageSide else { throw SkinError.imageTooLarge }
+    private static func decode(_ data: Data) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
-              max(image.width, image.height) <= self.maximumImageSide
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
         else { return nil }
         let size = CGSize(width: image.width, height: image.height)
         return CGContext.skinCanvas(size: size).flatMap { context in
             context.draw(image, in: CGRect(origin: .zero, size: size))
             return context.makeImage()
         }
-    }
-
-    private static func bitmapSize(_ data: Data) -> (width: Int, height: Int)? {
-        let header = Array(data.prefix(26))
-        guard header.count == 26, header.starts(with: Array("BM".utf8)) else { return nil }
-        let isCoreHeader = header[14 ..< 18].elementsEqual([12, 0, 0, 0])
-        let length = isCoreHeader ? 2 : 4
-        let sides = [18, 18 + length].map { offset in
-            header[offset ..< offset + length].reversed().reduce(UInt32(0)) { $0 << 8 | UInt32($1) }
-        }
-        let height = isCoreHeader ? Int(sides[1]) : Int(Int32(bitPattern: sides[1]).magnitude)
-        return (Int(sides[0]), height)
     }
 }
 

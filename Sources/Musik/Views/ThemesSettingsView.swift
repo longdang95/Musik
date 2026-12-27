@@ -1,92 +1,20 @@
-import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct ThemesSettingsView: View {
-    private struct Failure {
-        let title: String
-        let message: String
-    }
-
     @State private var store = ThemeStore.shared
-    @State private var isAdding = false
-    @State private var removal: Theme?
-    @State private var failure: Failure?
 
     var body: some View {
         Form {
             Section {
                 ForEach(self.store.themes, content: self.row)
-                Button(String(localized: "Add Skin…"), systemImage: "plus.circle") { Task { await self.addSkin() } }
-                    .buttonStyle(.link)
-                    .disabled(self.isAdding)
-                    .accessibilityIdentifier("theme.add")
-            } footer: {
-                Text(String(localized: "Musicc supports classic Winamp skins (.wsz). Modern skins (.wal) don't work."))
             }
         }
         .formStyle(.grouped)
         .localizedNavigationTitle("Themes")
         .task { await self.store.loadPreviews() }
-        .confirmationDialog(self.removalTitle, isPresented: self.isPresent(self.$removal), presenting: self.removal) { theme in
-            Button(String(localized: "Remove Skin"), role: .destructive) { self.remove(theme) }
-            Button(String(localized: "Cancel"), role: .cancel) { self.removal = nil }
-        }
-        .alert(self.failure?.title ?? "", isPresented: self.isPresent(self.$failure), presenting: self.failure) { _ in
-            Button(String(localized: "OK")) { self.failure = nil }
-        } message: { failure in
-            Text(verbatim: failure.message)
-        }
-    }
-
-    private var removalTitle: String {
-        self.removal.map { String(localized: "Remove “\($0.name)”?") } ?? ""
-    }
-
-    private func isPresent(_ value: Binding<(some Any)?>) -> Binding<Bool> {
-        Binding(get: { value.wrappedValue != nil }, set: { isPresented in
-            if !isPresented {
-                value.wrappedValue = nil
-            }
-        })
-    }
-
-    private func addSkin() async {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = ["wsz", "wal"].compactMap { UTType(filenameExtension: $0) }
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        self.isAdding = true
-        defer { self.isAdding = false }
-        do {
-            try await self.store.add(url)
-        } catch {
-            self.failure = Failure(title: String(localized: "Couldn't Add Skin"), message: error.localizedDescription)
-        }
-    }
-
-    private func remove(_ theme: Theme) {
-        do {
-            try self.store.remove(theme)
-        } catch {
-            self.failure = Failure(title: String(localized: "Couldn't Remove Skin"), message: error.localizedDescription)
-        }
     }
 
     private func row(_ theme: Theme) -> some View {
-        HStack(spacing: 12) {
-            self.choice(theme)
-            if theme.isAdded {
-                let label = String(localized: "Remove “\(theme.name)”")
-                Button(role: .destructive) { self.removal = theme } label: { Image(systemName: "trash").foregroundStyle(.red) }
-                    .buttonStyle(.plain)
-                    .help(label)
-                    .accessibilityLabel(label)
-                    .accessibilityIdentifier("theme.remove.\(theme.id)")
-            }
-        }
-    }
-
-    private func choice(_ theme: Theme) -> some View {
         let isSelected = self.store.selected == theme
         let detail = self.detail(of: theme)
         let select = { _ = Task { await self.store.select(theme) } }
@@ -117,13 +45,10 @@ struct ThemesSettingsView: View {
     }
 
     private func detail(of theme: Theme) -> String {
-        if case let .unusable(reason) = self.store.previews[theme.id] {
-            return reason
+        guard self.store.isUsable(theme) else {
+            return String(localized: "This file is damaged or isn't a Winamp skin.")
         }
-        if let credit = theme.credit {
-            return String(localized: "By \(credit)")
-        }
-        return theme == .standard ? String(localized: "The original Musicc look") : String(localized: "Added by you")
+        return theme.credit.map { String(localized: "By \($0)") } ?? String(localized: "The original Musicc look")
     }
 
     @ViewBuilder private func preview(of theme: Theme) -> some View {
