@@ -159,6 +159,8 @@ struct WinampPlaylistButtonTests {
         #expect(playlist.press(at: Self.timeBox) == .nothing)
 
         await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
+        harness.confirm(progress: 6605, duration: 7200)
+        #expect(playlist.clock == WinampClock(minutes: 110, seconds: 5))
         harness.confirm(progress: 83.9)
         #expect(playlist.clock == WinampClock(minutes: 1, seconds: 23))
 
@@ -166,9 +168,6 @@ struct WinampPlaylistButtonTests {
         winamp.drag(to: CGPoint(x: 85.25, y: 77))
         #expect(playlist.clock == WinampClock(minutes: 0, seconds: 50))
         winamp.release(at: CGPoint(x: 85.25, y: 77))
-
-        harness.confirm(progress: 6605, duration: 7200)
-        #expect(playlist.clock == WinampClock(minutes: 110, seconds: 5))
     }
 
     @Test("Every control in the window has its own identifier and a label")
