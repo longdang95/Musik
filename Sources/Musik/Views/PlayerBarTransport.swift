@@ -10,7 +10,7 @@ struct PlayerBarTransport: View {
     var body: some View {
         ZStack(alignment: .top) {
             if case let .error(message) = self.playerService.state {
-                self.errorView(message: message)
+                PlaybackErrorNotice(message: message)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if self.playerService.isShowingAd {
                 PlayerBarAdIndicator()
@@ -28,8 +28,7 @@ struct PlayerBarTransport: View {
     }
 
     private var segments: [PlayerBarProgressSegment] {
-        guard !self.playerService.isCurrentItemLive else { return [] }
-        return PlayerBarProgressSegment.mixTracks(self.tracklistProvider?.tracklist, duration: self.playerService.duration)
+        PlayerBarProgressSegment.mixTracks(self.tracklistProvider, player: self.playerService)
     }
 
     private var buttons: some View {
@@ -65,29 +64,6 @@ struct PlayerBarTransport: View {
     private func isVisible(_ control: PlayerBarControl) -> Bool {
         !self.settings.hiddenPlayerBarControls.contains(control)
     }
-
-    private func errorView(message: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .font(.system(size: 14))
-            Text(message)
-                .font(.system(size: 12))
-                .lineLimit(1)
-                .foregroundStyle(.artworkSecondary)
-            Button {
-                guard let track = self.playerService.currentTrack else { return }
-                Task { await self.playerService.play(song: track) }
-            } label: {
-                Text("Retry", comment: "Button to retry failed playback")
-                    .font(.system(size: 11, weight: .medium))
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(.quaternary, in: .capsule)
-        }
-    }
 }
 
 private struct PlayerBarMusicTimeline: View {
@@ -110,40 +86,5 @@ private struct PlayerBarMusicTimeline: View {
         ) { target in
             Task { await player.seek(to: target) }
         }
-    }
-}
-
-private struct PlayerBarMixTracksMenu: View {
-    @Binding var scrub: SeekScrub
-    let segments: [PlayerBarProgressSegment]
-
-    @Environment(PlayerService.self) private var playerService
-
-    var body: some View {
-        let player = self.playerService
-        let current = self.segments.segment(at: self.scrub.fraction(progress: player.progress, duration: player.duration))
-        PlayerBarIconMenu(
-            accessibilityID: AccessibilityID.PlayerBar.mixTracksButton,
-            accessibilityLabel: String(localized: "Mix tracks")
-        ) {
-            ForEach(self.segments) { segment in
-                Toggle(segment.accessibilityDescription, isOn: Binding(
-                    get: { segment.id == current?.id },
-                    set: { _ in self.seek(to: segment) }
-                ))
-                .disabled(!SeekScrub.canSeek(player))
-            }
-        } icon: {
-            Image(systemName: "list.number")
-                .font(.system(size: 16))
-        }
-    }
-
-    private func seek(to segment: PlayerBarProgressSegment) {
-        let player = self.playerService
-        guard SeekScrub.canSeek(player) else { return }
-        let target = segment.start * player.duration
-        self.scrub = .settling(target, since: .now)
-        Task { await player.seek(to: target) }
     }
 }

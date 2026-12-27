@@ -3,7 +3,7 @@ import SwiftUI
 struct TopSongsView: View {
     @State private var viewModel: PagedViewModel<Song>
     @Environment(PlayerService.self) private var playerService
-    @Environment(\.winampSkin) private var skin
+    @Environment(\.pageMetrics) private var metrics
 
     init(viewModel: PagedViewModel<Song>) {
         self._viewModel = State(initialValue: viewModel)
@@ -24,8 +24,8 @@ struct TopSongsView: View {
                         }
                     }
                 }
-                .padding(.vertical, self.skin == nil ? 16 : 0)
-                .padding(.horizontal, self.skin == nil ? DetailContentLayout.horizontalInset : 0)
+                .padding(.vertical, self.metrics.listVertical)
+                .padding(.horizontal, self.metrics.inset)
             }
             .winampScrollBar()
         }

@@ -118,7 +118,7 @@ extension WinampPlayer {
     }
 
     private var windowControl: WinampControl {
-        let label = self.place == .miniPlayer ? String(localized: "Return to Musicc") : String(localized: "Switch to Mini Player")
+        let label = self.place == .miniPlayer ? String(localized: "Return to Musicc") : PlayerControl.miniPlayer(self.player).label
         return WinampControl(
             id: AccessibilityID.MiniPlayer.mainWindowButton, button: .mainWindow,
             control: PlayerControl(symbol: "macwindow", label: label, action: self.actions.switchWindow)

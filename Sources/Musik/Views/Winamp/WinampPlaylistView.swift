@@ -78,6 +78,13 @@ private struct WinampPlaylistRows: View {
             }
             ForEach(self.playlist.rows) { row in
                 WinampPlaylistRowView(row: row, skin: self.skin, scale: self.scale) { self.playlist.play(row.id) }
+                    .accessibilityActions {
+                        if self.playlist.winamp.place == .mainWindow {
+                            ForEach(self.playlist.rowMenu(at: row.index).dropFirst().filter(\.isEnabled), id: \.title) { item in
+                                Button(item.title) { item.action?() }
+                            }
+                        }
+                    }
                     .offset(y: CGFloat(row.index) * WinampPlaylistRow.height * self.scale - offset)
             }
         }

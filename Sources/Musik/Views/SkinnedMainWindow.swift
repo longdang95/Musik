@@ -17,11 +17,10 @@ struct SkinnedMainWindow<Library: View>: View {
             WinampMainWindow(skin: self.skin, winamp: self.makeWinamp()) {
                 self.library().background(self.theme?.base.color)
             }
-            FullScreenPlayerLayer(isPresented: self.player.showFullScreenPlayer)
+            FullScreenPlayerLayer(isPresented: self.player.showFullScreenPlayer, isWindowTitled: false)
                 .zIndex(1)
         }
         .background { self.videoShortcut }
-        .environment(\.isWinampMainWindow, true)
         .toolbar(.hidden, for: .windowToolbar)
         .ignoresSafeArea()
         .onChange(of: self.player.artistNavigationRequest) { _, request in
@@ -49,9 +48,11 @@ struct SkinnedMainWindow<Library: View>: View {
         let actions = WinampPlayer.Actions(
             minimize: style.minimize,
             close: style.close,
-            switchWindow: { player.presentation.openMiniPlayer(mode: .switchFromMainWindow) },
+            switchWindow: { PlayerControl.miniPlayer(player).action() },
             app: links,
-            menuItems: { WinampMenuItem.mainWindow(player: player, style: style) }
+            menuItems: { WinampMenuItem.mainWindow(player: player, style: style) },
+            isWindowVisible: { style.isVisible },
+            openPage: { model.openPath.append($0) }
         )
         return WinampPlayer(
             player: player, actions: actions, themes: .shared,
@@ -63,10 +64,11 @@ struct SkinnedMainWindow<Library: View>: View {
 
 struct FullScreenPlayerLayer: View {
     let isPresented: Bool
+    var isWindowTitled = true
 
     var body: some View {
         if self.isPresented {
-            FullScreenPlayerView()
+            FullScreenPlayerView(isWindowTitled: self.isWindowTitled)
                 .deepColorScope(.nowPlaying)
                 .ignoresSafeArea()
                 .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -90,8 +92,4 @@ extension WinampMenuItem {
             WinampMenuItem(title: String(localized: "Full Screen"), isOn: style.isFullScreen, action: style.toggleFullScreen),
         ]
     }
-}
-
-extension EnvironmentValues {
-    @Entry var isWinampMainWindow = false
 }

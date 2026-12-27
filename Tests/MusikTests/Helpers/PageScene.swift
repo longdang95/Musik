@@ -28,7 +28,6 @@ struct PageScene {
         let content = page(self.harness, Binding { [path = self.path] in path.value } set: { [path = self.path] in path.value = $0 })
         let root = PageRoot(path: self.path, content: content)
             .environment(\.winampSkin, skin)
-            .environment(\.isWinampMainWindow, skin != nil)
             .environment(\.deepColorTheme, skin.map { DeepColorTheme(skin: $0, colorScheme: $0.colorScheme) })
             .environment(\.layoutDirection, direction)
             .environment(self.harness.player)
@@ -112,6 +111,14 @@ struct PageElement {
         return label.isEmpty && self.role == NSAccessibility.Role.staticText.rawValue ? self.read("accessibilityValue") ?? "" : label
     }
 
+    var identifier: String {
+        self.read("accessibilityIdentifier") ?? ""
+    }
+
+    var isEnabled: Bool {
+        self.object.value(forKey: "accessibilityEnabled") as? Bool ?? false
+    }
+
     var role: String {
         self.read("accessibilityRole") ?? ""
     }
@@ -129,5 +136,11 @@ struct PageElement {
         let selector = NSSelectorFromString(name)
         guard self.object.responds(to: selector) else { return nil }
         return self.object.perform(selector)?.takeUnretainedValue() as? Value
+    }
+}
+
+extension PageElement: CustomReflectable {
+    nonisolated var customMirror: Mirror {
+        Mirror(self, children: [])
     }
 }

@@ -2,6 +2,11 @@ import SwiftUI
 
 @MainActor
 struct AppServices {
+    struct Mocks {
+        let client: any YTMusicClientProtocol
+        let youtubeClient: any YouTubeClientProtocol
+    }
+
     let auth = AuthService()
     let player = PlayerService()
     let client: any YTMusicClientProtocol
@@ -14,26 +19,36 @@ struct AppServices {
     let syncedLyrics: SyncedLyricsService
     let songCounts: SongCountsService
     let notifications: NotificationService
-    let updater = UpdaterService()
+    let updater: UpdaterService
     let podcasts = PodcastsAvailabilityService()
 
-    init() {
+    init(mocks: Mocks? = nil) {
         let realClient = YTMusicClient(authService: self.auth, webKitManager: .shared)
         let mockClient = UITestConfig.isUITestMode ? MockUITestYTMusicClient() : nil
-        self.client = mockClient ?? realClient
-        self.accounts = AccountService(ytMusicClient: self.client, authService: self.auth, webKitManager: WebKitManager.shared)
-        self.youtubeClient = UITestConfig.isUITestMode ? MockUITestYouTubeClient() : Self.youtubeClient(self.auth, self.accounts)
+        let musicClient: any YTMusicClientProtocol = mockClient ?? realClient
+        self.client = mocks?.client ?? musicClient
+        self.accounts = AccountService(ytMusicClient: self.client, authService: self.auth, webKitManager: mocks == nil ? WebKitManager.shared : nil)
+        let videoClient: any YouTubeClientProtocol = UITestConfig.isUITestMode ? MockUITestYouTubeClient() : Self.youtubeClient(self.auth, self.accounts)
+        self.youtubeClient = mocks?.youtubeClient ?? videoClient
         self.arbiter = PlaybackArbiter(playerService: self.player, youtubePlayerService: self.youtubePlayer)
-        self.syncedLyrics = SyncedLyricsService(providers: [YTMusicSyncedProvider(client: self.client), LRCLibProvider()])
+        self.syncedLyrics = SyncedLyricsService(providers: [YTMusicSyncedProvider(client: self.client)] + (mocks == nil ? [LRCLibProvider()] : []))
         self.songCounts = SongCountsService(client: self.youtubeClient)
         self.notifications = NotificationService(playerService: self.player)
         let mixParser = MixTracklistParser(youTubeClient: self.youtubeClient)
         self.tracklist = NowPlayingTracklistProvider(parser: mixParser)
+        let scrobblers: [any ScrobbleServiceProtocol] = mocks == nil ? [LastFMService(credentialStore: KeychainCredentialStore())] : []
         self.scrobbling = ScrobblingCoordinator(
             playerService: self.player,
-            services: [LastFMService(credentialStore: KeychainCredentialStore())],
+            services: scrobblers,
             mixTracklistParser: mixParser
         )
+        self.updater = UpdaterService(isStarted: mocks == nil)
+        self.connect(realClient)
+        mockClient?.activeAccountIdProvider = { [weak accounts = self.accounts] in accounts?.currentAccount?.id }
+        self.wire()
+    }
+
+    private func connect(_ realClient: YTMusicClient) {
         let accounts = self.accounts
         realClient.brandIdProvider = { [weak accounts] in accounts?.currentBrandId }
         realClient.accountScopeProvider = { [weak accounts] in accounts?.currentAccountScopeID }
@@ -54,8 +69,6 @@ struct AppServices {
                 return nil
             }
         }
-        mockClient?.activeAccountIdProvider = { [weak accounts] in accounts?.currentAccount?.id }
-        self.wire()
     }
 
     private func wire() {

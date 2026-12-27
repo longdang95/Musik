@@ -30,17 +30,35 @@ list or lyrics choice is saved under its own key. The bottom controls are the mi
 
 **State that must survive a switch lives in `MainWindowModel`.** The two layouts are different view trees, and a
 style change also detaches and re-attaches the content view. SwiftUI then restarts every `.task`. The navigation
-path of each page is in the model, and `StartupRun` runs the startup work once per sign-in state.
+path of each page is in the model, so are the Library filter and whether a slow account request may be skipped,
+and `StartupRun` runs the startup work once per sign-in state. An account switch clears every page history, so
+Back and Forward never reach the previous account's pages.
 `PersistentPlayerView` stays outside both layouts, so the web player is never rebuilt.
 
 **The standard player bar hides itself.** Pages still attach `PlayerBar`, which draws nothing when
-`isWinampMainWindow` is set. The layout takes over what only the bar offered: the artist link of the
-full-screen player, Video with its shortcut, the Dynamic Island and Now Playing.
+`\.winampSkin` is set. The layout takes over what only the bar and the side panels offered:
+
+- The artist link of the full-screen player, Video with its shortcut, the Dynamic Island and Now Playing are in
+  the Winamp menu.
+- A failed song shows its message and Retry in the library's status row, in place of the page summary, on every
+  page. VoiceOver announces it. `PlaybackErrorNotice` is the bar's own view.
+- More adds Go to Artist, Go to Album and the mix tracks, and works for guests.
+- Right-clicking a song in the playlist selects it and offers Play, Remove from Queue, Move Up and Move Down. The
+  List button shows the list. When the list is already showing, it opens a menu with Undo, Redo, Remove
+  Duplicates, Save to Playlist and Clear Queue. `QueueActions` and `QueuePlaylistSaver` hold the side panel's
+  rules, so the current song can't be moved or removed here either.
+- The Mini Player button is Default's. With the mini player already open it closes it and returns to the main
+  window, and the next press opens it again.
+
+These additions belong to the main window. The mini player keeps its menus.
 
 ## Consequences
 
-- Scroll positions, the Library filter and other view state are lost when the layout changes. The open page is not,
-  but a playlist or artist page loads again.
+- Scroll positions and other view state are lost when the layout changes, and an open playlist or artist page loads
+  again. This is accepted: the page stays open, and keeping either would mean moving every page's state out of its
+  view.
+- Default changes in one way: returning from YouTube to Music shows the page that was open, with its Library
+  filter, instead of the root of the sidebar row. Choosing another row still starts at its root with no filter.
 - A skinned window is at least 652 points high. That is the 600 points of the standard content plus its title bar,
   so switching never changes the size.
 - The overrides depend on SwiftUI's window being an ordinary `NSWindow` subclass. The alternative is hosting the

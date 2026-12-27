@@ -4,7 +4,11 @@ import Sparkle
 @MainActor
 @Observable
 final class UpdaterService {
-    private let updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+    private let updaterController: SPUStandardUpdaterController
+
+    init(isStarted: Bool = true) {
+        self.updaterController = SPUStandardUpdaterController(startingUpdater: isStarted, updaterDelegate: nil, userDriverDelegate: nil)
+    }
 
     var automaticChecksEnabled: Bool {
         get { self.updaterController.updater.automaticallyChecksForUpdates }

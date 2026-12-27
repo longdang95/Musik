@@ -19,12 +19,14 @@ one implementation. The YouTube side never has the value.
 **The scroll bar is an AppKit view that drives the page's own scroll view.** `winampScrollBar()` reserves a
 column beside a page. `WinampScrollBarView` finds the scroll view next to it, hides the system scroller and
 follows the clip view's and document's notifications. Trackpad, wheel and keyboard scrolling stay AppKit's, and
-no SwiftUI view updates while scrolling. SwiftUI's own scroll position API would need a view update per frame
+no SwiftUI view updates while scrolling. Only the thumb moves then; the images are drawn again when the size,
+the press or the skin changes. SwiftUI's own scroll position API would need a view update per frame
 and doesn't cover `List`.
 
 **The pages have a history, not only a path.** SwiftUI's stack knows how to go back but not forward. `PageHistory`
 keeps the paths that were left. Swipes, Back and selecting the open row all go through it. Opening another page
-clears Forward, and so does choosing another sidebar row, because each row starts at its root. "All Episodes" is a
+clears Forward, and so does choosing another sidebar row. Each row starts at its root, except Liked Music, which
+keeps its open page as before. "All Episodes" is a
 value in the path now, so Back sees it like any other page.
 
 **The toolbar row holds what the window toolbar did.** It has Back, Forward, one search field, Search, Refresh

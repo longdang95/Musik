@@ -20,16 +20,19 @@ final class WindowDragNSView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         if event.clickCount == 2 {
-            switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
-            case "Minimize":
-                self.window?.miniaturize(nil)
-            case "None":
-                break
-            default:
-                self.window?.performZoom(nil)
-            }
+            self.window?.performTitleBarDoubleClick()
         } else {
             self.window?.performDrag(with: event)
+        }
+    }
+}
+
+extension NSWindow {
+    func performTitleBarDoubleClick() {
+        switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+        case "Minimize": self.miniaturize(nil)
+        case "None": break
+        default: self.performZoom(nil)
         }
     }
 }

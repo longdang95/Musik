@@ -1,6 +1,11 @@
 import CoreGraphics
 
 struct WinampFrame: Hashable {
+    struct Piece: Identifiable {
+        let id: Int
+        let sprite: WinampSprite
+    }
+
     static let minimumSize = CGSize(width: 250, height: 34)
     private static let capWidth = 25
     private static let top = 20
@@ -30,9 +35,13 @@ struct WinampFrame: Hashable {
         )
     }
 
+    var pieces: [Piece] {
+        let close = self.isClosePressed ? [WinampSprite(.frame, (148, 42), (9, 9), at: (Int(self.closeFrame.minX), 3))] : []
+        return (self.titleBar + self.sides + close).enumerated().map(Piece.init).filter { !$0.sprite.frame.isEmpty }
+    }
+
     var sprites: [WinampSprite] {
-        let edges = (self.titleBar + self.sides).filter { !$0.frame.isEmpty }
-        return self.isClosePressed ? edges + [WinampSprite(.frame, (148, 42), (9, 9), at: (Int(self.closeFrame.minX), 3))] : edges
+        self.pieces.map(\.sprite)
     }
 
     private var titleBar: [WinampSprite] {

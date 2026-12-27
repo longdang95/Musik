@@ -21,13 +21,17 @@ struct QueueList: View {
         }
     }
 
+    private var actions: QueueActions {
+        QueueActions(player: self.playerService)
+    }
+
     private func row(_ entry: QueueEntry, index: Int, isCurrent: Bool) -> some View {
         QueueRow(entry: entry, index: index, isCurrent: isCurrent)
             .moveDisabled(!self.isEditable || isCurrent)
             .swipeActions {
                 if self.isEditable, !isCurrent {
                     Button(role: .destructive) {
-                        self.playerService.queueEditor.removeFromQueue(entryIDs: [entry.id])
+                        self.actions.remove(entry.id)
                     } label: {
                         Label(String(localized: "Remove from Queue"), systemImage: "minus.circle")
                     }
@@ -63,18 +67,7 @@ struct QueueList: View {
     }
 
     private func move(_ source: IndexSet, to destination: Int) {
-        let entries = self.playerService.queueEntries
-        guard source.count == 1, let from = source.first, let entry = entries[safe: from],
-              destination != from, destination != from + 1
-        else { return }
-        self.playerService.queueEditor.reorderQueue(entryID: entry.id, before: entries[safe: destination]?.id)
-    }
-
-    static func play(_ entryID: UUID, on player: PlayerService) {
-        let reservation = player.reserveMusicPlaybackIntent()
-        Task {
-            guard let intent = player.claimMusicPlaybackIntent(reservation, queueEntryID: entryID) else { return }
-            await player.playFromQueue(entryID: entryID, intent: intent)
-        }
+        guard source.count == 1, let index = source.first else { return }
+        self.actions.move(from: index, to: destination)
     }
 }

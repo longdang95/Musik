@@ -7,7 +7,9 @@ final class SkinWindowStyle {
     static let skinnedMask: NSWindow.StyleMask = [.borderless, .resizable, .closable, .miniaturizable]
 
     private(set) var isFullScreen = false
+    private(set) var isVisible = false
     @ObservationIgnored private weak var window: NSWindow?
+    @ObservationIgnored private var visibility: NSKeyValueObservation?
     @ObservationIgnored private var standardMask: NSWindow.StyleMask = []
     @ObservationIgnored private var isSkinned = false
 
@@ -16,6 +18,9 @@ final class SkinWindowStyle {
         self.window = window
         self.standardMask = window.styleMask.subtracting(.fullScreen)
         self.isFullScreen = window.styleMask.contains(.fullScreen)
+        self.visibility = window.observe(\.isVisible, options: [.initial, .new]) { [weak self] window, _ in
+            MainActor.assumeIsolated { self?.isVisible = window.isVisible }
+        }
         BorderlessWindowSupport.install(on: type(of: window))
         self.apply()
     }

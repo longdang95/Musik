@@ -33,14 +33,30 @@ struct WinampLibrary: View {
                 SourceToggleView()
                     .frame(width: Self.sidebarWidth)
             }
-            Text(self.summary.text ?? self.model.selectedItem?.displayName ?? "")
-                .font(.system(size: 11.5))
-                .foregroundStyle(Color(cgColor: self.skin.windowColors.text.cgColor))
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier(AccessibilityID.MainWindow.pageSummary)
+            Group {
+                if let playbackError {
+                    PlaybackErrorNotice(message: playbackError)
+                } else {
+                    Text(self.summary.text ?? self.model.selectedItem?.displayName ?? "")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Color(cgColor: self.skin.windowColors.text.cgColor))
+                        .lineLimit(1)
+                        .accessibilityIdentifier(AccessibilityID.MainWindow.pageSummary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(height: 18)
+        .onChange(of: self.playbackError, initial: true) { _, message in
+            if let message {
+                AccessibilityNotification.Announcement(message).post()
+            }
+        }
+    }
+
+    private var playbackError: String? {
+        guard case let .error(message) = self.model.services.player.state else { return nil }
+        return message
     }
 }
 

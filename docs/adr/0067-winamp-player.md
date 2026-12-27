@@ -91,7 +91,7 @@ an open list: they are there again after a relaunch or a visit to Default.
 
 **Lyrics come from the same source as elsewhere.** `WinampLyrics` reads `SyncedLyricsService` and the current
 line from `PlayerService`, and `WinampLyricsView` uses the `followsLyrics()` lease. The lease is held only while the lyrics are open
-and the window isn't minimized, so the timer for the next line stops otherwise. Each visible synced line is a
+and the window isn't minimized (in the main window: is on screen, which `SkinWindowStyle.isVisible` observes), so the timer for the next line stops otherwise. Each visible synced line is a
 control, which gives it the press, release and VoiceOver behavior of a button. Unsynced lyrics are one
 VoiceOver text.
 
@@ -173,5 +173,6 @@ SwiftUI would misplace the title and the VoiceOver elements in Arabic.
   at its start.
 - The playlist's scroll arrows, resize corner and shade button do nothing, and its large time field stays
   empty.
-- Double-clicking the title bar does nothing, since windowshade mode isn't supported.
+- Double-clicking the title bar does nothing in the mini player, since windowshade mode isn't supported. In the
+  main window it follows the system's title bar setting, which zooms by default.
 - The Winamp player never touches the YouTube Experience.

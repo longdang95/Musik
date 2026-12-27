@@ -98,9 +98,13 @@ final class MockYTMusicClient: YTMusicClientProtocol {
         try await self.catalog.podcastSections(continuation: continuation)
     }
 
+    var podcastShowContinuation: String?
+
     func getPodcastShow(browseId: String) async throws -> PodcastShowDetail {
         try self.failure.check()
-        return PodcastShowDetail(show: TestFixtures.makePodcastShow(id: browseId), episodes: [], continuationToken: nil, isSubscribed: false)
+        return PodcastShowDetail(
+            show: TestFixtures.makePodcastShow(id: browseId), episodes: [], continuationToken: self.podcastShowContinuation, isSubscribed: false
+        )
     }
 
     func getPodcastEpisodesContinuation(token _: String) async throws -> PodcastEpisodesContinuation {

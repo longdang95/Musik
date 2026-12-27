@@ -5,6 +5,7 @@ struct HistoryView: View {
     @Binding private var path: NavigationPath
     @Environment(PlayerService.self) private var playerService
     @Environment(\.winampSkin) private var skin
+    @Environment(\.pageMetrics) private var metrics
 
     init(viewModel: HistoryViewModel, path: Binding<NavigationPath>) {
         self._path = path
@@ -58,7 +59,7 @@ struct HistoryView: View {
 
     private var header: some View {
         HStack(spacing: 16) {
-            RoundedRectangle(cornerRadius: self.skin == nil ? 8 : 0)
+            RoundedRectangle(cornerRadius: self.metrics.history.iconRadius)
                 .fill(.skin(\.accent, else: LinearGradient(colors: [.blue, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)))
                 .frame(width: 80, height: 80)
                 .overlay {
@@ -112,9 +113,9 @@ struct HistoryView: View {
         Text(section.title)
             .font(self.skin == nil ? .title3 : .system(size: 12))
             .fontWeight(.semibold)
-            .padding(.horizontal, self.skin == nil ? 24 : 6)
-            .padding(.top, self.skin == nil ? 20 : 10)
-            .padding(.bottom, self.skin == nil ? 8 : 4)
+            .padding(.horizontal, self.metrics.history.inset)
+            .padding(.top, self.metrics.history.top)
+            .padding(.bottom, self.metrics.history.bottom)
             .accessibilityAddTraits(self.skin == nil ? [] : .isHeader)
         let songs = section.songs
         ForEach(Array(songs.enumerated()), id: \.offset) { index, song in

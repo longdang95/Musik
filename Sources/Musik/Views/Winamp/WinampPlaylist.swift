@@ -8,7 +8,9 @@ final class WinampPlaylist: WinampPointerModel {
     @ObservationIgnored let lyrics: WinampLyrics
     @ObservationIgnored let winamp: WinampPlayer
     @ObservationIgnored let airPlayAnchor = AirPlayPickerAnchor()
+    @ObservationIgnored let saver = QueuePlaylistSaver()
     @ObservationIgnored var openSongMenu: (() -> Void)?
+    @ObservationIgnored var openQueueMenu: (() -> Void)?
     private var selection: QueueEntry.ID?
     private var position: CGFloat = 0
 
@@ -23,6 +25,10 @@ final class WinampPlaylist: WinampPointerModel {
 
     var menu: [WinampMenuItem] {
         self.winamp.menu
+    }
+
+    var actions: QueueActions {
+        QueueActions(player: self.player)
     }
 
     var isShowingLyrics: Bool {
@@ -82,7 +88,7 @@ final class WinampPlaylist: WinampPointerModel {
     }
 
     func play(_ id: QueueEntry.ID) {
-        QueueList.play(id, on: self.player)
+        self.actions.play(id)
     }
 
     @discardableResult
@@ -96,7 +102,15 @@ final class WinampPlaylist: WinampPointerModel {
             }
             return .control
         }
-        return point.y < WinampSprite.playlistTitle.frame.maxY ? .windowDrag : .nothing
+        return point.y < WinampSprite.playlistTitle.frame.maxY ? .titleBar(clickCount: clickCount, in: self.winamp.place) : .nothing
+    }
+
+    func menu(at point: CGPoint) -> [WinampMenuItem] {
+        guard self.winamp.place == .mainWindow, !self.isShowingLyrics, self.listFrame.contains(point),
+              let entry = self.player.queueEntries[safe: self.index(at: point.y)]
+        else { return self.menu }
+        self.selection = entry.id
+        return self.rowMenu(at: self.index(at: point.y))
     }
 
     private var listFrame: CGRect {
@@ -133,9 +147,12 @@ final class WinampPlaylist: WinampPointerModel {
         self.position = position
     }
 
+    private func index(at y: CGFloat) -> Int {
+        Int((y - self.listFrame.minY + self.offset) / WinampPlaylistRow.height)
+    }
+
     private func clickRow(at y: CGFloat, clickCount: Int) {
-        let index = Int((y - self.listFrame.minY + self.offset) / WinampPlaylistRow.height)
-        let id = self.player.queueEntries[safe: index]?.id
+        let id = self.player.queueEntries[safe: self.index(at: y)]?.id
         if clickCount == 2, let id, id == self.selection {
             self.play(id)
         }

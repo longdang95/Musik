@@ -58,6 +58,22 @@ struct WinampScrollBarTests {
         #expect(scene.offset == offset)
     }
 
+    @Test("Scrolling only moves the thumb and draws nothing again")
+    func movesOnlyTheThumb() async throws {
+        let scene = try await ScrollScene()
+        defer { scene.window.close() }
+        let bar = try #require(await scene.bar())
+        let scrollView = try #require(bar.scrollView)
+        let start = bar.geometry.thumbStart
+        let images = bar.images
+
+        scrollView.contentView.scroll(to: NSPoint(x: 0, y: 1200))
+        #expect(await eventually { bar.geometry.thumbStart > start })
+        #expect(images.count == 3)
+        #expect(bar.images == images)
+        #expect(bar.layer?.sublayers?.contains { $0.frame.minY == bar.geometry.thumbStart } == true)
+    }
+
     @Test("Without more rows than fit there is no thumb and nothing scrolls")
     func shortPage() async throws {
         let scene = try await ScrollScene(rows: 3)
@@ -186,5 +202,11 @@ private struct ScrollScene {
 
     private static func first<Kind: NSView>(_ type: Kind.Type, in view: NSView) -> Kind? {
         view as? Kind ?? view.subviews.lazy.compactMap { self.first(type, in: $0) }.first
+    }
+}
+
+private extension WinampScrollBarView {
+    var images: [ObjectIdentifier] {
+        (self.layer?.sublayers ?? []).compactMap { $0.contents.map { ObjectIdentifier($0 as AnyObject) } }
     }
 }

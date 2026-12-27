@@ -16,7 +16,6 @@ struct MainWindow: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var settings = SettingsManager.shared
     @State private var themes = ThemeStore.shared
-    @State private var failOpenIdentity: UInt64?
 
     private var auth: AuthService {
         self.model.services.auth
@@ -73,11 +72,14 @@ struct MainWindow: View {
         .deepColorScope(.window(self.settings.appSource))
         .environment(\.sidebarNavigationReselectGenerations, self.$model.reselectGenerations)
         .task(id: self.accountResolutionGate) {
-            self.failOpenIdentity = nil
-            guard let identity = self.accountResolutionGate else { return }
+            guard let identity = self.accountResolutionGate else {
+                self.model.failOpenIdentity = nil
+                return
+            }
+            guard self.model.failOpenIdentity != identity else { return }
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
-            self.failOpenIdentity = identity
+            self.model.failOpenIdentity = identity
         }
         .onChange(of: self.isReady && self.auth.hasPersonalAccount, initial: true) { _, rendered in
             if rendered {
@@ -114,7 +116,7 @@ struct MainWindow: View {
         guard self.auth.hasPersonalAccount else { return self.model.isStartupComplete }
         return UITestConfig.isUITestMode
             || self.model.services.accounts.didCompleteAccountResolution
-            || self.failOpenIdentity == self.auth.accountIdentityGeneration
+            || self.model.failOpenIdentity == self.auth.accountIdentityGeneration
     }
 
     private var accountResolutionGate: UInt64? {

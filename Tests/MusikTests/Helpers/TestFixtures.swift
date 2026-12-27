@@ -120,7 +120,9 @@ enum TestFixtures {
         playlistCount: Int = 0,
         featuredOnPlaylistCount: Int = 0,
         similarArtistCount: Int = 0,
-        monthlyAudience: String? = nil
+        monthlyAudience: String? = nil,
+        moreEndpoints: [ArtistShelfKind: ShelfMoreEndpoint] = [:],
+        hasMoreSongs: Bool = false
     ) -> ArtistDetail {
         let a = artist ?? self.makeArtist()
         let playlists = (0 ..< playlistCount).map { index in
@@ -129,9 +131,7 @@ enum TestFixtures {
         let featuredOnSectionPlaylists = (0 ..< featuredOnPlaylistCount).map { index in
             self.makePlaylist(id: "VL-featured-\(index)", title: "Featured Playlist \(index)", author: Artist.inline(name: "Various Artists", namespace: "playlist-author"))
         }
-        let albums = (0 ..< albumCount).map { index in
-            self.makeAlbum(id: "MPRE-\(index)", title: "Album \(index)")
-        }
+        let albums = (0 ..< albumCount).map { self.makeAlbum(id: "MPRE-\($0)", title: "Album \($0)") }
         return ArtistDetail(
             artist: a,
             description: "A test artist description",
@@ -158,8 +158,10 @@ enum TestFixtures {
                     )
                     : nil,
             ].compactMap(\.self),
+            moreEndpoints: moreEndpoints,
             thumbnailURL: a.thumbnailURL,
-            monthlyAudience: monthlyAudience
+            monthlyAudience: monthlyAudience,
+            hasMoreSongs: hasMoreSongs
         )
     }
 

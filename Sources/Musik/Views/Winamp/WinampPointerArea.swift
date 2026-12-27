@@ -30,6 +30,7 @@ struct WinampPlaylistPointerArea: NSViewRepresentable {
         view.environment = context.environment
         view.scale = self.scale
         self.playlist.openSongMenu = { [weak view] in view?.openSongMenu() }
+        self.playlist.openQueueMenu = { [weak view] in view?.openQueueMenu() }
     }
 }
 
@@ -51,8 +52,11 @@ class WinampPointerView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard self.model?.press(at: self.skinPoint(of: event), clickCount: event.clickCount) == .windowDrag else { return }
-        self.window?.performDrag(with: event)
+        switch self.model?.press(at: self.skinPoint(of: event), clickCount: event.clickCount) {
+        case .windowDrag: self.window?.performDrag(with: event)
+        case .titleBarDoubleClick: self.window?.performTitleBarDoubleClick()
+        case .control, .nothing, nil: break
+        }
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -63,8 +67,8 @@ class WinampPointerView: NSView {
         self.model?.release(at: self.skinPoint(of: event))
     }
 
-    override func menu(for _: NSEvent) -> NSMenu? {
-        self.model.map { WinampNativeMenu($0.menu) }
+    override func menu(for event: NSEvent) -> NSMenu? {
+        self.model.map { WinampNativeMenu($0.menu(at: self.skinPoint(of: event))) }
     }
 
     func openMenu() {
@@ -88,8 +92,13 @@ final class WinampPlaylistPointerView: WinampPointerView {
 
     func openSongMenu() {
         guard let playlist else { return }
-        let menu = CurrentSongMenu(client: playlist.player.ytMusicClient).environment(\.self, self.environment)
+        let menu = WinampSongMenu(winamp: playlist.winamp).environment(\.self, self.environment)
         self.open(NSHostingMenu(rootView: menu), under: WinampButton.more.frame.offsetBy(dx: 0, dy: playlist.layout.lowerStretch))
+    }
+
+    func openQueueMenu() {
+        guard let playlist else { return }
+        self.open(WinampNativeMenu(playlist.queueMenu), under: WinampSprite.pressedList.frame.offsetBy(dx: 0, dy: playlist.layout.lowerStretch))
     }
 
     override func scrollWheel(with event: NSEvent) {
