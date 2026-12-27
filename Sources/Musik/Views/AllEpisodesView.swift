@@ -29,6 +29,7 @@ struct AllEpisodesView: View {
             .deepColorText()
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
         .accentBackground(from: self.show.thumbnailURL)
         .localizedNavigationTitle("All Episodes")
         .playerBarSafeArea {

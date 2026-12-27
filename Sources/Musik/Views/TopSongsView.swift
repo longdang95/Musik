@@ -24,6 +24,7 @@ struct TopSongsView: View {
                 .padding(.vertical, 16)
                 .detailScrollContentInset()
             }
+            .winampScrollBar()
         }
     }
 }

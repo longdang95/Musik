@@ -87,6 +87,7 @@ struct SearchView: View {
             .padding(.vertical, 8)
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
     }
 
     @ViewBuilder

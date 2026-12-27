@@ -2,7 +2,7 @@ import SwiftUI
 
 extension EnvironmentValues {
     var themedTopFadeHeight: CGFloat {
-        self.deepColorTheme == nil || self.usesProgressiveBlur ? 0 : TopFadeMask.themedHeight
+        self.deepColorTheme == nil || self.usesProgressiveBlur || self.winampSkin != nil ? 0 : TopFadeMask.themedHeight
     }
 }
 
@@ -23,13 +23,16 @@ private struct TopFade: ViewModifier {
     @Environment(\.usesProgressiveBlur) private var usesProgressiveBlur
     @Environment(\.deepColorTheme) private var theme
     @Environment(\.hasAccentBackground) private var hasAccentBackground
+    @Environment(\.winampSkin) private var skin
 
     private var fadesContent: Bool {
         self.hasAccentBackground && self.theme == nil
     }
 
     func body(content: Content) -> some View {
-        if self.usesProgressiveBlur {
+        if self.skin != nil {
+            content
+        } else if self.usesProgressiveBlur {
             content.modifier(ScrollTopBlur(fadesContent: self.fadesContent, showsGradient: !self.fadesContent))
         } else {
             self.gradient(content)

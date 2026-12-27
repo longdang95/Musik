@@ -72,6 +72,7 @@ struct ArtistDetailView: View {
             .deepColorText()
         }
         .topFade(style: .contentMask)
+        .winampScrollBar()
     }
 
     private func episodesShelf(_ detail: ArtistDetail) -> some View {

@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 @testable import Musik
 
 @MainActor
@@ -37,5 +38,16 @@ extension PlayerHarness {
 extension WinampPlayer {
     var sprites: [WinampSprite] {
         self.frameSprites + self.timeSprites + self.positionSprites
+    }
+}
+
+@MainActor
+extension SkinFixture {
+    static func bundled(_ name: String = "Winamp Classic") async throws -> WinampSkin {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        let themes = ThemeStore(settings: isolated.make())
+        try await themes.select(#require(themes.themes.first { $0.name == name }))
+        return try #require(themes.activeSkin)
     }
 }

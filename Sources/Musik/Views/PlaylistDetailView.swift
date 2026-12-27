@@ -153,6 +153,7 @@ struct PlaylistDetailView: View {
             .deepColorText()
         }
         .topFade(style: .contentMask)
+        .winampScrollBar()
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }
 

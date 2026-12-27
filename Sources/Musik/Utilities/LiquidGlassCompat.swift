@@ -105,9 +105,12 @@ private struct CompatGlassTransitionModifier: ViewModifier {
 private struct CompatGlassProminentButtonModifier: ViewModifier {
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
     @Environment(\.deepColorTheme) private var theme
+    @Environment(\.winampSkin) private var skin
 
     func body(content: Content) -> some View {
-        if let theme {
+        if let skin {
+            content.buttonStyle(WinampButtonStyle(skin: skin))
+        } else if let theme {
             content.buttonStyle(DeepColorButtonStyle(theme: theme, isProminent: true))
         } else if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
             content.buttonStyle(.glassProminent)

@@ -118,6 +118,7 @@ struct LibraryView: View {
             .detailScrollContentInset()
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
     }
 
     private var filterChips: some View {

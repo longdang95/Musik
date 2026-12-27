@@ -61,6 +61,7 @@ struct SimplePlaylistDetailView: View {
             .padding(.bottom, 100)
             .deepColorText()
         }
+        .winampScrollBar()
     }
 
     private func header(_ detail: PlaylistDetail) -> some View {
@@ -77,14 +78,14 @@ struct SimplePlaylistDetailView: View {
                     Button(String(localized: "Play"), systemImage: "play.fill") {
                         Task { await self.playerService.playQueue(playable, startingAt: 0) }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .winampButton(else: .borderedProminent)
                     Button(String(localized: "Shuffle"), systemImage: "shuffle") {
                         if !self.playerService.shuffleEnabled {
                             self.playerService.toggleShuffle()
                         }
                         Task { await self.playerService.playQueue(playable, startingAt: 0) }
                     }
-                    .buttonStyle(.bordered)
+                    .winampButton(else: .bordered)
                 }
                 .disabled(playable.isEmpty)
                 .padding(.top, 6)

@@ -43,6 +43,7 @@ struct PodcastShowView: View {
             .deepColorText()
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
         .accentBackground(from: self.show.thumbnailURL)
         .navigationTitle(self.show.title)
         .navigationDestination(isPresented: self.$showAllEpisodes) {
@@ -123,7 +124,7 @@ struct PodcastShowView: View {
                         Label(String(localized: "Add to Library"), systemImage: "plus")
                     }
                 }
-                .buttonStyle(.bordered)
+                .winampButton(else: .bordered)
                 .disabled(self.isSubscribing)
             }
         }

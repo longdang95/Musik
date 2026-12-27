@@ -20,6 +20,7 @@ struct ArtistEpisodesListView: View {
                 .padding(.vertical, 16)
                 .detailScrollContentInset()
             }
+            .winampScrollBar()
         }
     }
 

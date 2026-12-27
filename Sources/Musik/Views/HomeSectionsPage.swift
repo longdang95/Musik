@@ -108,6 +108,7 @@ struct HomeSectionsPage: View {
             .padding(.vertical, 20)
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
         .accessibilityIdentifier(self.kind.scrollViewIdentifier)
     }
 
