@@ -267,6 +267,6 @@ struct MiniPlayerWindowControllerTests {
 }
 
 @MainActor
-private final class MiniPlayerTestWindow: NSWindow {
+final class MiniPlayerTestWindow: NSWindow {
     override func saveFrame(usingName _: NSWindow.FrameAutosaveName) {}
 }

@@ -11,7 +11,9 @@ extension PlayerHarness {
         let links = WinampPlayer.AppLinks(
             showSearch: { perform("search") }, showEqualizer: { perform("equalizer") }, showLyrics: { perform("lyrics") }
         )
-        let actions = WinampPlayer.Actions(minimize: { perform("minimize") }, close: { perform("close") }, app: links)
+        let actions = WinampPlayer.Actions(
+            minimize: { perform("minimize") }, close: { perform("close") }, showMainWindow: { perform("main window") }, app: links
+        )
         let winamp = WinampPlayer(player: self.player, actions: actions, themes: themes ?? self.makeThemes())
         winamp.hasCapturePermission = { true }
         return winamp

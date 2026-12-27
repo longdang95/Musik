@@ -7,6 +7,7 @@ final class WinampPlayer: WinampPointerModel {
     struct Actions {
         let minimize: () -> Void
         let close: () -> Void
+        let showMainWindow: () -> Void
         let app: AppLinks
     }
 
@@ -16,7 +17,7 @@ final class WinampPlayer: WinampPointerModel {
         let showLyrics: () -> Void
     }
 
-    private static let fixedSprites: [WinampSprite] = [.window, .titleBar, .clutterBar, .mono, .balanceTrack, .balanceThumb]
+    private static let fixedSprites: [WinampSprite] = [.window, .titleBar, .clutterBar, .balanceTrack, .balanceThumb]
 
     let hold = WinampHold()
     @ObservationIgnored let player: PlayerService
@@ -46,8 +47,7 @@ final class WinampPlayer: WinampPointerModel {
     }
 
     var frameSprites: [WinampSprite] {
-        let stereo = WinampSprite.stereo.movingSource(y: self.player.currentTrack == nil ? 0 : -12)
-        return Self.fixedSprites + [stereo] + self.hold.sprites(of: self.controlsBeforePosition + self.controlsAfterPosition)
+        Self.fixedSprites + self.hold.sprites(of: self.controlsBeforePosition + self.controlsAfterPosition)
     }
 
     var timeSprites: [WinampSprite] {

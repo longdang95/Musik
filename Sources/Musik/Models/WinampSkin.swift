@@ -21,7 +21,7 @@ extension SkinColor {
 
 struct WinampSkin {
     enum Sheet: CaseIterable {
-        case main, titleBar, transport, position, volume, balance, shuffleRepeat, channels, playState, digits, text, playlist
+        case main, titleBar, transport, position, volume, balance, shuffleRepeat, playState, digits, text, playlist, faces
 
         fileprivate var fileNames: [String] {
             switch self {
@@ -32,11 +32,11 @@ struct WinampSkin {
             case .volume: ["volume.bmp"]
             case .balance: ["balance.bmp", "volume.bmp"]
             case .shuffleRepeat: ["shufrep.bmp"]
-            case .channels: ["monoster.bmp"]
             case .playState: ["playpaus.bmp"]
             case .digits: ["nums_ex.bmp", "numbers.bmp"]
             case .text: ["text.bmp"]
             case .playlist: ["pledit.bmp"]
+            case .faces: []
             }
         }
     }
@@ -47,7 +47,7 @@ struct WinampSkin {
     let visualizerColors: [SkinColor]
     let font: WinampSkinFont?
     private(set) var preview: CGImage?
-    private let sheets: [Sheet: CGImage]
+    private var sheets: [Sheet: CGImage]
 
     init(archive: SkinArchive, fallback: WinampSkin?) throws {
         var sheets = fallback?.sheets ?? [:]
@@ -61,6 +61,7 @@ struct WinampSkin {
         self.font = sheets[.text].flatMap(WinampSkinFont.init)
         self.playlistColors = PlaylistColors(file: archive.file(named: "pledit.txt"))
         self.visualizerColors = Self.visualizerColors(file: archive.file(named: "viscolor.txt"))
+        self.sheets[.faces] = WinampButtonFaces(self).sheet
         self.preview = self.draw(WinampSprite.idlePlayer, in: CGRect(origin: .zero, size: Self.playerSize))
     }
 
