@@ -7,6 +7,15 @@ extension PlayerHarness {
         ThemeStore(settings: SettingsManager(defaults: self.defaults, applyLocalization: { _ = $0 }))
     }
 
+    @discardableResult
+    func signIn() -> AuthService {
+        let auth = AuthService(webKitManager: MockWebKitManager())
+        auth.completeLogin(sapisid: "REDACTED")
+        self.player.setAuthService(auth)
+        self.player.setSongLikeStatusManager(SongLikeStatusManager())
+        return auth
+    }
+
     func makeWinamp(themes: ThemeStore? = nil, lyrics: SyncedLyricsService? = nil, perform: @escaping (String) -> Void = { _ = $0 }) -> WinampPlayer {
         let links = WinampPlayer.AppLinks(
             showSearch: { perform("search") }, showEqualizer: { perform("equalizer") }

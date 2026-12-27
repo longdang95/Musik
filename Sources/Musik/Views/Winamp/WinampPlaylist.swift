@@ -8,7 +8,9 @@ final class WinampPlaylist: WinampPointerModel {
 
     let hold = WinampHold()
     @ObservationIgnored let lyrics: WinampLyrics
-    @ObservationIgnored private let winamp: WinampPlayer
+    @ObservationIgnored let winamp: WinampPlayer
+    @ObservationIgnored let airPlayAnchor = AirPlayPickerAnchor()
+    @ObservationIgnored var openSongMenu: (() -> Void)?
     private var selection: QueueEntry.ID?
     private var position: CGFloat = 0
 
@@ -27,6 +29,10 @@ final class WinampPlaylist: WinampPointerModel {
 
     var isShowingLyrics: Bool {
         self.winamp.themes.winampLayout.isLyricsOpen
+    }
+
+    var clock: WinampClock? {
+        self.winamp.clock
     }
 
     var isEmpty: Bool {
@@ -49,7 +55,8 @@ final class WinampPlaylist: WinampPointerModel {
     }
 
     var controls: [WinampControl] {
-        (self.isShowingLyrics ? self.lyrics.lineControls + [self.lyrics.scrollControl] : [self.scrollControl]) + [self.closeControl]
+        (self.isShowingLyrics ? self.lyrics.lineControls + [self.lyrics.scrollControl] : [self.scrollControl])
+            + [self.closeControl] + self.bottomControls
     }
 
     var sprites: [WinampSprite] {

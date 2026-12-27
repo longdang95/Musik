@@ -13,7 +13,7 @@ struct WinampPlayerView: View {
             ForEach(self.winamp.controlsBeforePosition) { WinampControlElement(item: $0, scale: self.layout.scale) }
             WinampProgressView(winamp: self.winamp, skin: self.skin, scale: self.layout.scale)
             ForEach(self.winamp.controlsAfterPosition) { WinampControlElement(item: $0, scale: self.layout.scale) }
-            self.airPlayAnchor
+            WinampAirPlayAnchor(anchor: self.winamp.airPlayAnchor, button: WinampSprite.menu.frame, scale: self.layout.scale)
             WinampPointerArea(winamp: self.winamp, scale: self.layout.scale)
         }
         .frame(width: self.layout.playerSize.width, height: self.layout.playerSize.height)
@@ -21,15 +21,6 @@ struct WinampPlayerView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Mini Player"))
         .accessibilityIdentifier(AccessibilityID.MiniPlayer.container)
-    }
-
-    private var airPlayAnchor: some View {
-        let button = WinampSprite.menu.frame
-        let scale = self.layout.scale
-        return AirPlayPickerAnchorView(anchor: self.winamp.airPlayAnchor)
-            .frame(width: button.width * scale, height: button.height * scale)
-            .offset(x: button.minX * scale, y: button.minY * scale)
-            .accessibilityHidden(true)
     }
 
     private var visualizer: some View {
@@ -41,6 +32,19 @@ struct WinampPlayerView: View {
         .frame(width: frame.width * scale, height: frame.height * scale)
         .offset(x: frame.minX * scale, y: frame.minY * scale)
         .accessibilityHidden(true)
+    }
+}
+
+struct WinampAirPlayAnchor: View {
+    let anchor: AirPlayPickerAnchor
+    let button: CGRect
+    let scale: CGFloat
+
+    var body: some View {
+        AirPlayPickerAnchorView(anchor: self.anchor)
+            .frame(width: self.button.width * self.scale, height: self.button.height * self.scale)
+            .offset(x: self.button.minX * self.scale, y: self.button.minY * self.scale)
+            .accessibilityHidden(true)
     }
 }
 

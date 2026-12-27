@@ -17,7 +17,9 @@ struct WinampPlaylistView: View {
         ZStack(alignment: .topLeading) {
             WinampPlaylistFrame(playlist: self.playlist, skin: self.skin)
             self.content.winampList(background: self.skin.playlistColors.background, scale: scale)
+            WinampPlaylistTime(playlist: self.playlist, skin: self.skin, scale: scale)
             WinampPlaylistControls(playlist: self.playlist, scale: scale)
+            WinampAirPlayAnchor(anchor: self.playlist.airPlayAnchor, button: WinampButton.airPlay.frame, scale: scale)
             WinampPlaylistPointerArea(playlist: self.playlist, scale: scale)
         }
         .frame(width: size.width, height: size.height)

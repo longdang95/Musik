@@ -50,7 +50,8 @@ struct WinampLyricsTests {
         winamp.showList()
         self.click(winamp, Self.lyricsButton)
         let playlist = WinampPlaylist(winamp)
-        #expect(playlist.controls.last?.control.label == "Hide Lyrics")
+        let close = playlist.controls.first { $0.id == AccessibilityID.MiniPlayer.queueCloseButton }
+        #expect(close?.control.label == "Hide Lyrics")
 
         self.click(playlist, Self.close)
         #expect(!winamp.themes.winampLayout.isLowerWindowOpen)
@@ -127,7 +128,7 @@ struct WinampLyricsTests {
         let playlist = WinampPlaylist(winamp)
         let lyrics = playlist.lyrics
         #expect(lyrics.visibleLines.first?.text == "Line 0")
-        #expect(playlist.controls.map(\.control.label) == ["Scroll Lyrics", "Hide Lyrics"])
+        #expect(playlist.controls.prefix(2).map(\.control.label) == ["Scroll Lyrics", "Hide Lyrics"])
 
         playlist.scroll(by: 1_000_000)
         #expect(lyrics.visibleLines.last?.text == "Source: Someone")

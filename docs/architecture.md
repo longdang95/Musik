@@ -396,7 +396,7 @@ Owns the themes, the selection and the active classic Winamp skin. The skin save
 
 **File**: `Sources/Musik/Views/Winamp/WinampPlayer.swift`
 
-Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which control is held and the position being dragged to. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md). `WinampPlaylist` does the same for the queue shown below the player, and `WinampLyrics` for the lyrics that can take the queue's place. `WinampButtonFaces` makes the buttons Winamp never had, such as Lyrics, from the skin's own. `WinampVisualizerView` draws the bars and oscilloscope; it and the Dynamic Island equalizer each follow the music through their own `AudioSpectrumMonitor` ([ADR-0068](adr/0068-winamp-visualizer.md)).
+Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which control is held and the position being dragged to. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md). `WinampPlaylist` does the same for the queue and the buttons below the player, and `WinampLyrics` for the lyrics that can take the queue's place. `WinampButtonFaces` makes the buttons Winamp never had, such as Lyrics, from the skin's own. `WinampVisualizerView` draws the bars and oscilloscope; it and the Dynamic Island equalizer each follow the music through their own `AudioSpectrumMonitor` ([ADR-0068](adr/0068-winamp-visualizer.md)).
 
 ### SettingsManager
 
@@ -978,7 +978,7 @@ PlayerBarMusicTimeline(scrub: $scrub, segments: segments)
 PlayerBarProgressLane(scrub: $scrub, progress: playerService.progress, duration: playerService.duration, ...)
 ```
 
-- `PlayerBarMusicTimeline`, `PlayerBarMixTracksMenu`, `SeekSlider`, `WinampProgressView`, and `YouTubePlayerBarTimelineLane` are the only player views that read progress. Don't add progress reads to `PlayerBar`, `MiniPlayerWindow`, `DynamicIslandView`, `FullScreenPlayerView`, `WinampPlayerView`, or `YouTubePlayerBar`.
+- `PlayerBarMusicTimeline`, `PlayerBarMixTracksMenu`, `SeekSlider`, `WinampProgressView`, `WinampPlaylistTime`, and `YouTubePlayerBarTimelineLane` are the only player views that read progress. Don't add progress reads to `PlayerBar`, `MiniPlayerWindow`, `DynamicIslandView`, `FullScreenPlayerView`, `WinampPlayerView`, or `YouTubePlayerBar`.
 - Compute values that don't depend on progress, such as mix segments, in the parent and pass them in.
 - `SeekScrub` is a value-type state (`idle`, `scrubbing`, `settling`). Per-tick reconciliation assigns it back only when it changes (`seekScrubbing(_:progress:identity:canSeek:)`), so a steady tick never invalidates the views that own it.
 

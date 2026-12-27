@@ -98,6 +98,21 @@ skin's font is used only if it can draw the whole song, otherwise the system fon
 the skin's selection color behind it, because the current-song text color is hard to tell apart in Winamp3 and
 Winamp5. The view jumps from line to line instead of animating, as the song list does.
 
+**The playlist's bottom bar works.** Like, AirPlay, Mute and More take the places of Add, Rem, Sel and Misc.
+The small transport row uses the large row's `PlayerControl` values, and List shows the song list. The
+default mini player hides Like and More without a personal account. The skin has nothing to show in
+their place, so here they stay visible and are disabled.
+
+**More hosts the default player's menu.** `CurrentSongMenu` holds the items for `PlayerMoreMenu` and, through
+`NSHostingMenu`, for this button. The menu gets the whole SwiftUI environment of the playlist view, so an
+object that a menu item starts to need arrives without a change here. The AirPlay button has its own
+picker anchor; the menu's AirPlay item keeps the one at the top-left button.
+
+**Pressed faces for painted buttons are shaded copies.** The skin has no pressed images for List and the small
+transport row. `WinampPressedCorner` copies the playlist's bottom-right corner into a sheet when the skin is
+read and darkens the light pixels of those buttons. That is the whole key where a skin draws keys, and only
+the symbol where it draws bare symbols.
+
 **Only visible rows exist.** The model lists the rows in view, about eleven at any queue length. Names
 come from the network, so a row keeps at most 300 Unicode scalars. The number, name and duration are
 separate pieces of text, so a right-to-left name can't move the other two.
@@ -106,8 +121,9 @@ separate pieces of text, so a right-to-left name can't move the other two.
 twice that size or at its original size with nearest-neighbor scaling. The skin's D button switches
 between them. `WinampLayout` holds the choice and is saved as part of `SettingsManager.winamp`.
 
-**Playback ticks redraw two small regions.** `WinampProgressView` draws the time and the position slider
-over the player's image and is the only view here that reads progress. The rest of the player redraws
+**Playback ticks redraw small regions.** `WinampProgressView` draws the time and the position slider over
+the player's image. `WinampPlaylistTime` writes the time in the playlist's small time box in the skin's font,
+around the colon painted there. These are the only views here that read progress. The rest of the player redraws
 only when a control or the song changes.
 
 **Titles never mix fonts.** `WinampSkin.lettering(_:color:)` picks the skin's font only if it can draw
@@ -136,7 +152,7 @@ SwiftUI would misplace the title and the VoiceOver elements in Arabic.
   apart.
 - The stop image is shown when nothing is loaded, when playback has ended and when a paused song is
   at its start.
-- The buttons painted into the playlist's bottom edge (Add, Rem, Sel, Misc, List, the small transport
-  and scroll arrows), its resize corner and its shade button do nothing. The time fields stay empty.
+- The playlist's scroll arrows, resize corner and shade button do nothing, and its large time field stays
+  empty.
 - Double-clicking the title bar does nothing, since windowshade mode isn't supported.
 - The Winamp player never touches the YouTube Experience.
