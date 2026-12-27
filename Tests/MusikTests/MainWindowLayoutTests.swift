@@ -8,7 +8,7 @@ struct MainWindowLayoutTests {
     @Test("Layout constants match the SwiftUI content floor")
     func constants() {
         #expect(MainWindowLayout.aiTaskSurfaceTopPadding == 72)
-        #expect(MainWindowLayout.minimumContentSize == NSSize(width: MainWindowLayout.minimumWidth, height: MainWindowLayout.minimumHeight))
+        #expect(MainWindowLayout.minimumContentSize(isSkinned: false) == NSSize(width: MainWindowLayout.minimumWidth, height: MainWindowLayout.minimumHeight))
     }
 
     @Test("Primary window identity survives title changes and excludes other windows")
@@ -37,7 +37,7 @@ struct MainWindowLayoutTests {
         let size = window.contentRect(forFrameRect: window.frame).size
         #expect(size.width >= MainWindowLayout.minimumWidth)
         #expect(size.height >= MainWindowLayout.minimumHeight)
-        #expect(window.contentMinSize == MainWindowLayout.minimumContentSize)
+        #expect(window.contentMinSize == MainWindowLayout.minimumContentSize(isSkinned: false))
     }
 
     @Test("Persistent player mounts for authenticated preload or guest playback")

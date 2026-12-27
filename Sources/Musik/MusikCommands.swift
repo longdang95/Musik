@@ -36,8 +36,8 @@ struct MusikCommands: Commands {
                 Button(self.repeatTitle) { self.player.cycleRepeatMode() }
                     .keyboardShortcut("r", modifiers: .command)
                 Divider()
-                Button(self.player.showLyrics ? "Hide Lyrics" : "Show Lyrics") {
-                    withAnimation(.easeInOut(duration: 0.2)) { self.player.showLyrics.toggle() }
+                Button(self.model.isShowingLyrics ? "Hide Lyrics" : "Show Lyrics") {
+                    withAnimation(.easeInOut(duration: 0.2)) { self.model.isShowingLyrics.toggle() }
                 }
                 .keyboardShortcut("l", modifiers: .command)
                 .disabled(self.settings.appSource != .music)

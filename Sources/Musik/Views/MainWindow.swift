@@ -32,8 +32,14 @@ struct MainWindow: View {
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            self.content
-                .toolbarBackgroundVisibility(self.hidesToolbarBackground ? .hidden : .automatic, for: .windowToolbar)
+            if let skin = self.model.skin {
+                SkinnedMainWindow(model: self.model, skin: skin) {
+                    self.whenReady { WinampLibrary(model: self.model, skin: skin) }
+                }
+            } else {
+                self.whenReady { self.mainContent }
+                    .toolbarBackgroundVisibility(self.hidesToolbarBackground ? .hidden : .automatic, for: .windowToolbar)
+            }
             if self.mountsPersistentPlayer {
                 PersistentPlayerView(videoId: self.player.pendingPlayVideoId, isExpanded: false)
                     .frame(width: 1, height: 1)
@@ -59,7 +65,11 @@ struct MainWindow: View {
             AccountErrorToast()
                 .padding(.top, 60)
         }
-        .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
+        .frame(
+            minWidth: MainWindowLayout.minimumWidth,
+            minHeight: MainWindowLayout.minimumContentSize(isSkinned: self.model.skin != nil).height
+        )
+        .onChange(of: self.model.skin != nil, initial: true) { self.model.windowStyle.setSkinned($1) }
         .deepColorScope(.window(self.settings.appSource))
         .environment(\.sidebarNavigationReselectGenerations, self.$model.reselectGenerations)
         .task(id: self.accountResolutionGate) {
@@ -77,14 +87,14 @@ struct MainWindow: View {
         .modifier(SessionLifecycle(model: self.model))
     }
 
-    @ViewBuilder private var content: some View {
+    @ViewBuilder private func whenReady(@ViewBuilder _ content: () -> some View) -> some View {
         if self.auth.isCookieRestoreUnavailable {
             SignInRequiredView(
                 title: String(localized: "Sign-In Temporarily Unavailable"),
                 message: String(localized: "Musicc could not read saved sign-in data. Retry to restore your session.")
             )
         } else if self.isReady {
-            self.mainContent
+            content()
         } else {
             VStack(spacing: 16) {
                 CassetteIcon(size: 60)
@@ -165,13 +175,8 @@ struct MainWindow: View {
 
             self.sidePanel
 
-            if self.isShowingFullScreenPlayer {
-                FullScreenPlayerView()
-                    .deepColorScope(.nowPlaying)
-                    .ignoresSafeArea()
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .zIndex(1)
-            }
+            FullScreenPlayerLayer(isPresented: self.isShowingFullScreenPlayer)
+                .zIndex(1)
         }
         .animation(.easeInOut(duration: 0.25), value: self.player.showLyrics)
         .animation(.easeInOut(duration: 0.25), value: self.player.showQueue)

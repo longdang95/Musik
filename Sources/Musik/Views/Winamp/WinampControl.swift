@@ -41,6 +41,15 @@ struct WinampControl: Identifiable {
         return [self.slider?.track, state ?? self.sprite].compactMap(\.self)
     }
 
+    func moved(y: CGFloat) -> WinampControl {
+        var item = self
+        item.frame.origin.y += y
+        item.sprite = self.sprite?.moved(y: y)
+        item.pressedSprite = self.pressedSprite?.moved(y: y)
+        item.disabledSprite = self.disabledSprite?.moved(y: y)
+        return item
+    }
+
     func adjust(by delta: Double) {
         guard self.control.isEnabled, let slider else { return }
         slider.adjust(by: delta)

@@ -6,14 +6,15 @@ struct LibraryView: View {
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
     @State private var networkMonitor = NetworkMonitor.shared
 
-    @State private var navigationPath = NavigationPath()
+    @Binding private var navigationPath: NavigationPath
     @State private var selectedFilter: LibraryFilter = .all
 
     private let libraryItemSize: CGFloat = 160
     private let libraryItemSpacing: CGFloat = 18
     private let libraryItemCardHeight: CGFloat = 222
 
-    init(viewModel: LibraryViewModel) {
+    init(viewModel: LibraryViewModel, path: Binding<NavigationPath>) {
+        self._navigationPath = path
         _viewModel = State(initialValue: viewModel)
     }
 
@@ -256,7 +257,7 @@ struct LibraryView: View {
 #Preview {
     let authService = AuthService()
     let client = YTMusicClient(authService: authService, webKitManager: .shared)
-    LibraryView(viewModel: LibraryViewModel(client: client))
+    LibraryView(viewModel: LibraryViewModel(client: client), path: .constant(NavigationPath()))
         .environment(PlayerService())
         .environment(FavoritesManager.shared)
 }

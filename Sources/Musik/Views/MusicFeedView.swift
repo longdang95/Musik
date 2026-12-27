@@ -31,14 +31,18 @@ enum MusicFeedRoot {
 struct MusicFeedView: View {
     let root: MusicFeedRoot
     @State private var viewModel: PagedViewModel<HomeSection>
+    @Binding private var path: NavigationPath
 
-    init(_ root: MusicFeedRoot, viewModel: PagedViewModel<HomeSection>) {
+    init(_ root: MusicFeedRoot, viewModel: PagedViewModel<HomeSection>, path: Binding<NavigationPath>) {
         self.root = root
+        self._path = path
         self._viewModel = State(initialValue: viewModel)
     }
 
     var body: some View {
-        MusicRootStack(item: self.root.navigationItem, title: self.root.navigationItem.rawValue, client: self.viewModel.client) { navigate in
+        MusicRootStack(
+            item: self.root.navigationItem, title: self.root.navigationItem.rawValue, client: self.viewModel.client, navigationPath: self.$path
+        ) { navigate in
             HomeSectionsPage(kind: .feed(self.root), viewModel: self.viewModel, navigate: navigate)
         }
         .task {

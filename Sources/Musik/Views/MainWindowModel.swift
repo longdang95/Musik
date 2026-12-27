@@ -21,12 +21,15 @@ enum MainWindowSheet: Identifiable {
 @Observable
 final class MainWindowModel {
     @ObservationIgnored let services: AppServices
+    @ObservationIgnored let startup = StartupRun<AuthService.State>()
+    let windowStyle = SkinWindowStyle()
     private(set) var pages: MusicPages
     private(set) var youtube: YouTubeViewModelStore
     var musicRoute: MusicRoute? {
         didSet {
             if oldValue != self.musicRoute {
                 self.pinnedPath = NavigationPath()
+                self.pagePath = NavigationPath()
             }
         }
     }
@@ -39,6 +42,7 @@ final class MainWindowModel {
     var reselectGenerations: [NavigationItem: Int] = [:]
     var likedMusicPath = NavigationPath()
     var pinnedPath = NavigationPath()
+    var pagePath = NavigationPath()
     var isStartupComplete = false
     var hasRenderedAuthenticatedContent = false
 
@@ -139,6 +143,7 @@ final class MainWindowModel {
         self.pages = pages
         self.likedMusicPath = NavigationPath()
         self.pinnedPath = NavigationPath()
+        self.pagePath = NavigationPath()
     }
 
     func rebuildForLanguageChange() {

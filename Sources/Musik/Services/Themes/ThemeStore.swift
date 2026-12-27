@@ -38,6 +38,11 @@ final class ThemeStore {
         set { self.settings.winamp.layout = newValue }
     }
 
+    var mainWindowShowsLyrics: Bool {
+        get { self.settings.winamp.mainWindowShowsLyrics }
+        set { self.settings.winamp.mainWindowShowsLyrics = newValue }
+    }
+
     var winampVisualizerMode: WinampVisualizerMode {
         get { self.settings.winamp.visualizerMode }
         set { self.settings.winamp.visualizerMode = newValue }

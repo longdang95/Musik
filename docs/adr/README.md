@@ -105,3 +105,4 @@ What becomes easier or more difficult because of this change?
 | [0068](0068-winamp-visualizer.md) | Winamp visualizer | Accepted |
 | [0069](0069-self-signed-releases.md) | Self-signed releases keep macOS permissions | Accepted |
 | [0070](0070-winamp-window-art.md) | Window art from Winamp skins | Accepted |
+| [0071](0071-winamp-main-window-layout.md) | Winamp layout and window style of the main window | Accepted |

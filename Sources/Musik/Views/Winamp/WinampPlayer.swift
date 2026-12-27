@@ -4,11 +4,17 @@ import Observation
 @MainActor
 @Observable
 final class WinampPlayer: WinampPointerModel {
+    enum Place {
+        case miniPlayer
+        case mainWindow
+    }
+
     struct Actions {
         let minimize: () -> Void
         let close: () -> Void
-        let showMainWindow: () -> Void
+        let switchWindow: () -> Void
         let app: AppLinks
+        var menuItems: () -> [WinampMenuItem] = { [] }
     }
 
     struct AppLinks {
@@ -19,6 +25,7 @@ final class WinampPlayer: WinampPointerModel {
     private static let fixedSprites: [WinampSprite] = [.window, .titleBar, .clutterBar, .balanceTrack, .balanceThumb]
 
     let hold = WinampHold()
+    let place: Place
     @ObservationIgnored let player: PlayerService
     @ObservationIgnored let actions: Actions
     @ObservationIgnored let themes: ThemeStore
@@ -27,8 +34,10 @@ final class WinampPlayer: WinampPointerModel {
     @ObservationIgnored var openMenu: (() -> Void)?
     @ObservationIgnored var hasCapturePermission: () -> Bool = { CGPreflightScreenCaptureAccess() }
     var scrub = SeekScrub.idle
+    var mainWindowLowerHeight = WinampLayout.playlistHeight
 
-    init(player: PlayerService, actions: Actions, themes: ThemeStore, lyrics: WinampLyricsSource) {
+    init(player: PlayerService, actions: Actions, themes: ThemeStore, lyrics: WinampLyricsSource, place: Place = .miniPlayer) {
+        self.place = place
         self.player = player
         self.actions = actions
         self.themes = themes
@@ -60,8 +69,18 @@ final class WinampPlayer: WinampPointerModel {
     }
 
     var layout: WinampLayout {
-        get { self.themes.winampLayout }
-        set { self.themes.winampLayout = newValue }
+        get {
+            switch self.place {
+            case .miniPlayer: self.themes.winampLayout
+            case .mainWindow: .mainWindow(showsLyrics: self.themes.mainWindowShowsLyrics, lowerHeight: self.mainWindowLowerHeight)
+            }
+        }
+        set {
+            switch self.place {
+            case .miniPlayer: self.themes.winampLayout = newValue
+            case .mainWindow: self.themes.mainWindowShowsLyrics = newValue.isLyricsOpen
+            }
+        }
     }
 
     func showList() {

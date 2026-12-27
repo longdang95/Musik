@@ -20,8 +20,6 @@ final class WinampLyrics {
         let offset: CGFloat
     }
 
-    private static let frame = WinampPlaylist.listFrame
-
     @ObservationIgnored private let winamp: WinampPlayer
     @ObservationIgnored private var cachedLayout: WinampLyricsLayout?
     private var position: Position?
@@ -32,6 +30,10 @@ final class WinampLyrics {
 
     var player: PlayerService {
         self.winamp.player
+    }
+
+    var holdsPlaybackClock: Bool {
+        self.winamp.place == .mainWindow || !self.player.isMiniPlayerMiniaturized
     }
 
     var client: any YTMusicClientProtocol {
@@ -74,11 +76,11 @@ final class WinampLyrics {
 
     var visibleLines: [WinampLyricsLayout.Line] {
         let top = self.top
-        return self.layout.lines.filter { $0.bottom + top > 0 && $0.top + top < Self.frame.height }
+        return self.layout.lines.filter { $0.bottom + top > 0 && $0.top + top < self.frame.height }
     }
 
     var top: CGFloat {
-        max(0, (Self.frame.height - self.layout.height) / 2) - self.offset
+        max(0, (self.frame.height - self.layout.height) / 2) - self.offset
     }
 
     var lineControls: [WinampControl] {
@@ -90,8 +92,8 @@ final class WinampLyrics {
             let control = PlayerControl(symbol: "quote.bubble", label: line.text, isActive: line.id == current, isEnabled: SeekScrub.canSeek(player)) {
                 Task { await player.seek(to: Double(lyrics.lines[line.id].timeInMs) / 1000) }
             }
-            let frame = CGRect(x: Self.frame.minX, y: Self.frame.minY + top + line.top, width: Self.frame.width, height: line.height)
-            var item = WinampControl(id: AccessibilityID.MiniPlayer.lyricsLine(index: line.id), frame: frame.intersection(Self.frame), control: control)
+            let frame = CGRect(x: self.frame.minX, y: self.frame.minY + top + line.top, width: self.frame.width, height: line.height)
+            var item = WinampControl(id: AccessibilityID.MiniPlayer.lyricsLine(index: line.id), frame: frame.intersection(self.frame), control: control)
             item.isSelected = control.isActive
             return item
         }
@@ -100,8 +102,8 @@ final class WinampLyrics {
     var scrollControl: WinampControl {
         let maximum = self.maximumOffset
         let value = maximum > 0 ? self.offset / maximum : 0
-        let page = Self.frame.height - WinampLyricsLayout.rowHeight
-        return .playlistScroller(
+        let page = self.frame.height - WinampLyricsLayout.rowHeight
+        return self.winamp.layout.scroller(
             label: String(localized: "Scroll Lyrics"), text: maximum > 0 ? "\(Int((value * 100).rounded()))%" : nil,
             value: value, step: maximum > 0 ? page / maximum : 0
         ) { self.scroll(to: $0 * maximum) }
@@ -113,7 +115,11 @@ final class WinampLyrics {
 
     func showCurrentLine() {
         guard let line = self.currentLine.flatMap({ self.layout.lines[safe: $0] }) else { return }
-        self.scroll(to: (line.top + line.bottom - Self.frame.height) / 2)
+        self.scroll(to: (line.top + line.bottom - self.frame.height) / 2)
+    }
+
+    private var frame: CGRect {
+        self.winamp.layout.listFrame
     }
 
     private var isRomanized: Bool {
@@ -126,7 +132,7 @@ final class WinampLyrics {
     }
 
     private var maximumOffset: CGFloat {
-        max(0, self.layout.height - Self.frame.height)
+        max(0, self.layout.height - self.frame.height)
     }
 
     private func scroll(to offset: CGFloat) {

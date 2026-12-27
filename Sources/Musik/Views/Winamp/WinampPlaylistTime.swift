@@ -29,6 +29,6 @@ struct WinampPlaylistTime: View {
     private func text(_ text: String, x: CGFloat) -> some View {
         WinampText(lettering: self.skin.lettering(text), scale: self.scale)
             .frame(width: CGFloat(text.count) * Self.letter.width * self.scale, height: Self.letter.height * self.scale)
-            .offset(x: x * self.scale, y: Self.top * self.scale)
+            .offset(x: x * self.scale, y: (Self.top + self.playlist.layout.lowerStretch) * self.scale)
     }
 }

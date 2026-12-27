@@ -176,7 +176,7 @@ struct WinampControlsTests {
         #expect(opened.isEmpty)
         winamp.release(at: point)
         #expect(winamp.sprites.contains(.face(button)))
-        #expect(opened == ["main window"])
+        #expect(opened == ["switch window"])
     }
 
     @Test("Shuffle and repeat match the player, including changes made elsewhere")
