@@ -87,8 +87,9 @@ final class WinampPlaylistPointerView: WinampPointerView {
     var environment = EnvironmentValues()
 
     func openSongMenu() {
-        let menu = CurrentSongMenu(client: self.playlist?.player.ytMusicClient).environment(\.self, self.environment)
-        self.open(NSHostingMenu(rootView: menu), under: WinampButton.more.frame)
+        guard let playlist else { return }
+        let menu = CurrentSongMenu(client: playlist.player.ytMusicClient).environment(\.self, self.environment)
+        self.open(NSHostingMenu(rootView: menu), under: WinampButton.more.frame.offsetBy(dx: 0, dy: playlist.layout.lowerStretch))
     }
 
     override func scrollWheel(with event: NSEvent) {

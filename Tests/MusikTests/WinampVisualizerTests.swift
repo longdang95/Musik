@@ -248,7 +248,7 @@ struct WinampVisualizerControlTests {
     private static let windowActions = WinampPlayer.Actions(
         minimize: { Issue.record("Minimized the window") },
         close: { Issue.record("Closed the window") },
-        showMainWindow: { Issue.record("Showed the main window") },
+        switchWindow: { Issue.record("Showed the main window") },
         app: .init(
             showSearch: { Issue.record("Opened search") },
             showEqualizer: { Issue.record("Opened the equalizer") }

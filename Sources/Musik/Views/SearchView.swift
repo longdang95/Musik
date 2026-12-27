@@ -3,17 +3,19 @@ import SwiftUI
 struct SearchView: View {
     @State private var viewModel: SearchViewModel
     @Binding var focusTrigger: Bool
+    @Binding private var path: NavigationPath
     @Environment(PlayerService.self) private var playerService
     @FocusState private var isSearchFieldFocused: Bool
     @State private var networkMonitor = NetworkMonitor.shared
 
-    init(viewModel: SearchViewModel, focusTrigger: Binding<Bool> = .constant(false)) {
+    init(viewModel: SearchViewModel, path: Binding<NavigationPath>, focusTrigger: Binding<Bool>) {
+        self._path = path
         self._viewModel = State(initialValue: viewModel)
         self._focusTrigger = focusTrigger
     }
 
     var body: some View {
-        MusicRootStack(item: .search, title: "Search", client: self.viewModel.client) { navigate in
+        MusicRootStack(item: .search, title: "Search", client: self.viewModel.client, navigationPath: self.$path) { navigate in
             VStack(spacing: 0) {
                 SearchBar(viewModel: self.viewModel, isFocused: self.$isSearchFieldFocused)
                     .zIndex(1)

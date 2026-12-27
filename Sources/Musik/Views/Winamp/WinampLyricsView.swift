@@ -8,7 +8,7 @@ struct WinampLyricsView: View {
     var body: some View {
         WinampLyricsLines(lyrics: self.lyrics, skin: self.skin, scale: self.scale)
             .background {
-                if !self.lyrics.player.isMiniPlayerMiniaturized {
+                if self.lyrics.holdsPlaybackClock {
                     Color.clear.followsLyrics()
                 }
             }
@@ -50,7 +50,7 @@ private struct WinampLyricsLineView: View {
     let scale: CGFloat
 
     var body: some View {
-        let width = WinampPlaylist.listFrame.width
+        let width = WinampLayout.listWidth
         let colors = self.skin.playlistColors
         let background = self.isCurrent ? colors.selectedBackground : colors.background
         ZStack(alignment: .topLeading) {

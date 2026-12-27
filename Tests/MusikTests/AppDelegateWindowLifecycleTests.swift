@@ -28,7 +28,7 @@ struct AppDelegateWindowLifecycleTests {
 
         window.contentView = accessor
         #expect(window.delegate === delegate)
-        #expect(window.contentMinSize == MainWindowLayout.minimumContentSize)
+        #expect(window.contentMinSize == MainWindowLayout.minimumContentSize(isSkinned: false))
         #expect(window.contentRect(forFrameRect: window.frame).width >= MainWindowLayout.minimumWidth)
 
         #expect(!delegate.windowShouldClose(window))

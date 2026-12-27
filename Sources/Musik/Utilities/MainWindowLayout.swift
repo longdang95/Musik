@@ -8,7 +8,11 @@ enum MainWindowLayout {
     static let defaultWidth: CGFloat = 1100
     static let defaultHeight: CGFloat = 760
     static let aiTaskSurfaceTopPadding: CGFloat = 72
-    static let minimumContentSize = NSSize(width: minimumWidth, height: minimumHeight)
+    static let skinnedMinimumHeight: CGFloat = 652
+
+    static func minimumContentSize(isSkinned: Bool) -> NSSize {
+        NSSize(width: self.minimumWidth, height: isSkinned ? self.skinnedMinimumHeight : self.minimumHeight)
+    }
 
     @MainActor
     static func isPrimaryWindow(_ window: NSWindow) -> Bool {
@@ -29,11 +33,12 @@ enum MainWindowLayout {
         if window.frameAutosaveName.isEmpty {
             window.setFrameAutosaveName(self.autosaveName)
         }
-        window.contentMinSize = self.minimumContentSize
+        let minimum = self.minimumContentSize(isSkinned: !window.styleMask.contains(.titled))
+        window.contentMinSize = minimum
         let frame = window.frame
         let contentSize = window.contentRect(forFrameRect: frame).size
-        guard contentSize.width < self.minimumWidth || contentSize.height < self.minimumHeight else { return }
-        let clamped = NSSize(width: max(contentSize.width, self.minimumWidth), height: max(contentSize.height, self.minimumHeight))
+        guard contentSize.width < minimum.width || contentSize.height < minimum.height else { return }
+        let clamped = NSSize(width: max(contentSize.width, minimum.width), height: max(contentSize.height, minimum.height))
         var expanded = frame
         expanded.size = window.frameRect(forContentRect: NSRect(origin: .zero, size: clamped)).size
         expanded.origin.y = frame.maxY - expanded.height

@@ -5,6 +5,7 @@ import UserNotifications
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     weak var playerService: PlayerService?
     weak var scrobblingCoordinator: ScrobblingCoordinator?
+    weak var mainWindowStyle: SkinWindowStyle?
     var urlHandler: (@MainActor (URL) -> Void)? {
         didSet { self.deliverPendingURLs() }
     }
@@ -92,6 +93,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.delegate = self
         MainWindowLayout.configureKnownPrimaryWindow(window)
         self.mainWindow = window
+        self.mainWindowStyle?.attach(window)
+    }
+
+    func windowWillEnterFullScreen(_: Notification) {
+        self.mainWindowStyle?.fullScreenWillBegin()
+    }
+
+    func windowDidFailToEnterFullScreen(_: NSWindow) {
+        self.mainWindowStyle?.fullScreenDidEnd()
+    }
+
+    func windowDidExitFullScreen(_: Notification) {
+        self.mainWindowStyle?.fullScreenDidEnd()
     }
 
     @discardableResult

@@ -4,8 +4,8 @@ struct MusicRootStack<Content: View>: View {
     let item: NavigationItem
     let title: String
     let client: any YTMusicClientProtocol
+    @Binding var navigationPath: NavigationPath
     @ViewBuilder let content: (_ navigate: @escaping ContextMenuNavigate) -> Content
-    @State private var navigationPath = NavigationPath()
 
     var body: some View {
         NavigationStack(path: self.$navigationPath) {
