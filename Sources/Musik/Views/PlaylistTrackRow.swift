@@ -39,6 +39,7 @@ struct PlaylistTrackRow<Menu: View>: View {
     private var rowContent: some View {
         if let table {
             SongTableCells(table: table, song: self.track, number: self.index + 1, like: self.likeButton) { self.artistLine }
+                .opacity(self.track.isPlayable ? 1 : 0.5)
         } else {
             self.standardContent
         }

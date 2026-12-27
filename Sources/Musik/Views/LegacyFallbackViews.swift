@@ -93,7 +93,7 @@ struct SimplePlaylistDetailView: View {
     private func header(_ detail: PlaylistDetail) -> some View {
         let playable = detail.tracks.filter(\.isPlayable)
         return HStack(alignment: .top, spacing: 20) {
-            Self.artwork(detail.thumbnailURL, size: 220, radius: 8)
+            Self.artwork(detail.thumbnailURL, size: self.skin == nil ? 220 : 120, radius: 8)
             VStack(alignment: .leading, spacing: 8) {
                 Text(detail.title).font(.largeTitle.bold())
                 if let author = detail.author?.name {

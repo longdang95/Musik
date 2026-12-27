@@ -21,7 +21,6 @@ struct SongTableCells<ArtistCell: View>: View {
         }
         .font(.system(size: 12))
         .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
-        .opacity(self.song.isPlayable ? 1 : 0.5)
     }
 
     @ViewBuilder

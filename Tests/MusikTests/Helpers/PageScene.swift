@@ -21,7 +21,7 @@ struct PageScene {
     private let host: NSView
 
     init(
-        skin: WinampSkin?, width: CGFloat = Self.narrowWidth, direction: LayoutDirection = .leftToRight,
+        skin: WinampSkin?, width: CGFloat = Self.narrowWidth, height: CGFloat = 600, direction: LayoutDirection = .leftToRight,
         page: (PlayerHarness, Binding<NavigationPath>) -> some View
     ) {
         self.auth = self.harness.signIn()
@@ -35,7 +35,7 @@ struct PageScene {
             .environment(self.auth)
             .environment(SongLikeStatusManager.shared)
             .environment(FavoritesManager.shared)
-        self.window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: 600), styleMask: .borderless, backing: .buffered, defer: false)
+        self.window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: .borderless, backing: .buffered, defer: false)
         self.window.isReleasedWhenClosed = false
         let host = NSHostingView(rootView: root)
         host.sizingOptions = []
