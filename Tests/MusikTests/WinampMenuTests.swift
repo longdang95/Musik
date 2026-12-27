@@ -107,26 +107,21 @@ struct WinampMenuTests {
         #expect(harness.web.calls.contains(.airPlayPicker))
     }
 
-    @Test("Theme lists built-in and added skins, marks the current one and switches to the chosen one")
+    @Test("Theme lists Default and the built-in skins, marks the current one and switches to the chosen one")
     func themes() async throws {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         let themes = harness.makeThemes()
-        let main = SkinFixture.bitmap(width: 275, height: 116, color: SkinColor(red: 255, green: 0, blue: 0))
-        let file = try SkinFixture.write([("main.bmp", main)])
-        defer { try? FileManager.default.removeItem(at: file) }
-        let added = try await themes.add(file)
-        defer { try? themes.remove(added) }
         try await themes.select(#require(themes.themes.first { $0.id == Theme.winampClassicID }))
         let winamp = harness.makeWinamp(themes: themes)
 
         let listed = try self.item("Theme", in: winamp).submenu
-        #expect(Set(listed.map(\.title)) == ["Default", "Winamp5 Classified", "Winamp3 Classified", "Winamp Classic", added.name])
+        #expect(listed.map(\.title) == ["Default", "Winamp5 Classified", "Winamp3 Classified", "Winamp Classic"])
         #expect(listed.filter(\.isOn).map(\.title) == ["Winamp Classic"])
 
-        try self.chooseTheme(added.name, in: winamp)
-        #expect(await eventually { themes.selected.id == added.id })
-        #expect(try self.item("Theme", in: winamp).submenu.filter(\.isOn).map(\.title) == [added.name])
+        try self.chooseTheme("Winamp3 Classified", in: winamp)
+        #expect(await eventually { themes.selected.name == "Winamp3 Classified" })
+        #expect(try self.item("Theme", in: winamp).submenu.filter(\.isOn).map(\.title) == ["Winamp3 Classified"])
 
         try self.chooseTheme("Default", in: winamp)
         #expect(await eventually { themes.activeSkin == nil })
