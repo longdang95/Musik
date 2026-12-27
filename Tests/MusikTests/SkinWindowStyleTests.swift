@@ -60,7 +60,7 @@ struct SkinWindowStyleTests {
         let note = Notification(name: NSWindow.willEnterFullScreenNotification, object: fixture.window)
         fixture.style.setSkinned(true)
 
-        fixture.window.toggleFullScreen(nil)
+        NSApplication.shared.sendAction(#selector(NSWindow.toggleFullScreen(_:)), to: fixture.window, from: nil)
         #expect(fixture.window.styleMask.contains(.titled))
         #expect(fixture.window.calls == ["full screen"])
         fixture.app.windowWillEnterFullScreen(note)
