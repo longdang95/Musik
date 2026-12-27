@@ -7,12 +7,14 @@ final class WinampPlaylist: WinampPointerModel {
     static let listFrame = CGRect(x: 12, y: 23, width: 243, height: WinampLayout.playlistHeight - 64)
 
     let hold = WinampHold()
+    @ObservationIgnored let lyrics: WinampLyrics
     @ObservationIgnored private let winamp: WinampPlayer
     private var selection: QueueEntry.ID?
     private var position: CGFloat = 0
 
     init(_ winamp: WinampPlayer) {
         self.winamp = winamp
+        self.lyrics = WinampLyrics(winamp)
     }
 
     var player: PlayerService {
@@ -21,6 +23,10 @@ final class WinampPlaylist: WinampPointerModel {
 
     var menu: [WinampMenuItem] {
         self.winamp.menu
+    }
+
+    var isShowingLyrics: Bool {
+        self.winamp.themes.winampLayout.isLyricsOpen
     }
 
     var isEmpty: Bool {
@@ -43,7 +49,7 @@ final class WinampPlaylist: WinampPointerModel {
     }
 
     var controls: [WinampControl] {
-        [self.scrollControl, self.closeControl]
+        (self.isShowingLyrics ? self.lyrics.lineControls + [self.lyrics.scrollControl] : [self.scrollControl]) + [self.closeControl]
     }
 
     var sprites: [WinampSprite] {
@@ -51,7 +57,11 @@ final class WinampPlaylist: WinampPointerModel {
     }
 
     func scroll(by distance: CGFloat) {
-        self.scroll(to: self.offset + distance)
+        if self.isShowingLyrics {
+            self.lyrics.scroll(by: distance)
+        } else {
+            self.scroll(to: self.offset + distance)
+        }
     }
 
     func showCurrentSong() {
@@ -72,7 +82,9 @@ final class WinampPlaylist: WinampPointerModel {
             return press
         }
         if Self.listFrame.contains(point) {
-            self.clickRow(at: point.y, clickCount: clickCount)
+            if !self.isShowingLyrics {
+                self.clickRow(at: point.y, clickCount: clickCount)
+            }
             return .control
         }
         return point.y < WinampSprite.playlistTitle.frame.maxY ? .windowDrag : .nothing
@@ -86,28 +98,17 @@ final class WinampPlaylist: WinampPointerModel {
         let maximum = self.maximumOffset
         let offset = self.offset
         let page = Self.listFrame.height - WinampPlaylistRow.height
-        let slider = WinampSlider(
-            track: .playlistRightEdge, thumb: .playlistHandle, travel: WinampLayout.playlistHeight - 76, isVertical: true,
-            step: maximum > 0 ? page / maximum : 0, value: maximum > 0 ? offset / maximum : 0
-        ) { self.scroll(to: $0 * maximum) }
         let first = Int((offset / WinampPlaylistRow.height).rounded(.up)) + 1
-        let control = PlayerControl(
-            symbol: "arrow.up.arrow.down", label: String(localized: "Scroll Queue"),
-            value: self.isEmpty ? nil : "\(first) / \(self.player.queueEntries.count)", isEnabled: maximum > 0
-        ) {
-            if [0, maximum].contains(self.offset) {
-                HapticService.sliderBoundary()
-            }
-        }
-        var item = WinampControl(id: AccessibilityID.MiniPlayer.queueScroller, slider: slider, pressedOffset: 9, control: control)
-        item.frame = CGRect(x: 260, y: 20, width: 8, height: WinampLayout.playlistHeight - 58)
-        return item
+        return .playlistScroller(
+            label: String(localized: "Scroll Queue"), text: self.isEmpty ? nil : "\(first) / \(self.player.queueEntries.count)",
+            value: maximum > 0 ? offset / maximum : 0, step: maximum > 0 ? page / maximum : 0
+        ) { self.scroll(to: $0 * maximum) }
     }
 
     private var closeControl: WinampControl {
         let pressed = WinampSprite.playlistClosePressed
-        let control = PlayerControl(symbol: "xmark", label: String(localized: "Hide Queue")) { [themes = self.winamp.themes] in
-            themes.winampLayout.isPlaylistOpen = false
+        let control = PlayerControl(symbol: "xmark", label: self.isShowingLyrics ? String(localized: "Hide Lyrics") : String(localized: "Hide Queue")) { [themes = self.winamp.themes] in
+            themes.winampLayout.closeLowerWindow()
         }
         return WinampControl(id: AccessibilityID.MiniPlayer.queueCloseButton, frame: pressed.frame, pressedSprite: pressed, control: control)
     }
@@ -125,5 +126,23 @@ final class WinampPlaylist: WinampPointerModel {
             self.play(id)
         }
         self.selection = id
+    }
+}
+
+@MainActor
+extension WinampControl {
+    static func playlistScroller(label: String, text: String?, value: Double, step: Double, change: @escaping @MainActor (Double) -> Void) -> WinampControl {
+        let slider = WinampSlider(
+            track: .playlistRightEdge, thumb: .playlistHandle, travel: WinampLayout.playlistHeight - 76, isVertical: true,
+            step: step, value: value, change: change
+        )
+        let control = PlayerControl(symbol: "arrow.up.arrow.down", label: label, value: text, isEnabled: step > 0) {
+            if [0, 1].contains(value) {
+                HapticService.sliderBoundary()
+            }
+        }
+        var item = WinampControl(id: AccessibilityID.MiniPlayer.queueScroller, slider: slider, pressedOffset: 9, control: control)
+        item.frame = CGRect(x: 260, y: 20, width: 8, height: WinampLayout.playlistHeight - 58)
+        return item
     }
 }

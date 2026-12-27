@@ -101,11 +101,16 @@ extension WinampPlayer {
         )
     }
 
-    private var lyricsControl: WinampControl {
-        WinampControl(
-            id: AccessibilityID.MiniPlayer.lyricsButton, button: .lyrics,
-            control: PlayerControl(symbol: "quote.bubble", label: String(localized: "Lyrics"), action: self.actions.app.showLyrics)
-        )
+    var lyricsControl: WinampControl {
+        let isOpen = self.themes.winampLayout.isLyricsOpen
+        let control = PlayerControl(
+            symbol: "quote.bubble", label: String(localized: "Lyrics"),
+            value: isOpen ? String(localized: "On") : String(localized: "Off"), isActive: isOpen
+        ) {
+            HapticService.toggle()
+            self.themes.winampLayout.isLyricsOpen.toggle()
+        }
+        return WinampControl(id: AccessibilityID.MiniPlayer.lyricsButton, button: .lyrics, control: control)
     }
 
     private var mainWindowControl: WinampControl {
@@ -124,14 +129,18 @@ extension WinampPlayer {
     }
 
     private var playlistControl: WinampControl {
-        let isOpen = self.themes.winampLayout.isPlaylistOpen
+        let isOpen = self.themes.winampLayout.isShowingList
         let sprite = WinampSprite.playlist.movingSource(y: isOpen ? 12 : 0)
         let control = PlayerControl(
             symbol: "list.bullet", label: String(localized: "Queue"),
             value: isOpen ? String(localized: "On") : String(localized: "Off"), isActive: isOpen
         ) {
             HapticService.toggle()
-            self.themes.winampLayout.isPlaylistOpen.toggle()
+            if isOpen {
+                self.themes.winampLayout.closeLowerWindow()
+            } else {
+                self.showList()
+            }
         }
         return WinampControl(
             id: AccessibilityID.MiniPlayer.queueButton, frame: sprite.frame, sprite: sprite, pressedSprite: sprite.movingSource(x: 46), control: control

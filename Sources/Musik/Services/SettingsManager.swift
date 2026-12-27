@@ -10,7 +10,7 @@ final class SettingsManager {
         case appearance, appSource, appExperience, showNowPlayingNotifications, defaultLaunchPage
         case hapticFeedbackEnabled, rememberPlaybackSettings, lastFMEnabled, enabledServices
         case scrobblePercentThreshold, scrobbleMinSeconds, mediaControlStyle, playbackAudioQuality
-        case syncedLyricsEnabled, romanizationEnabled, contentLanguage, keepMiniPlayerOnTop, keepYouTubeVideoOnTop, showDynamicIsland, winampDoubleSize, winampPlaylistOpen
+        case syncedLyricsEnabled, romanizationEnabled, contentLanguage, keepMiniPlayerOnTop, keepYouTubeVideoOnTop, showDynamicIsland, winampDoubleSize, winampPlaylistOpen, winampLyricsOpen
         case smartShuffleEnabled, smartShuffleSuggestEveryN, smartShuffleBurst, smartShuffleSuggestionsAhead
         case ambientBackdropEnabled, ambientBackdropStyle, popOutVideoOnNavigateAway, autoAdvanceShorts
         case showYouTubeControlsOnVideo, swipeToGoBackEnabled, hiddenPlayerBarControls, hiddenYouTubePlayerBarControls
@@ -43,9 +43,7 @@ final class SettingsManager {
     var winamp = WinampSettings() {
         didSet {
             guard self.winamp != oldValue else { return }
-            self.save(self.winamp.layout.isDoubleSize, .winampDoubleSize)
-            self.save(self.winamp.layout.isPlaylistOpen, .winampPlaylistOpen)
-            self.save(self.winamp.visualizerMode.rawValue, .winampVisualizerMode)
+            self.saveWinamp()
         }
     }
 
@@ -302,5 +300,14 @@ final class SettingsManager {
             self[keyPath: keyPath] = clamped
         }
         self.save(clamped, key)
+    }
+}
+
+extension SettingsManager {
+    private func saveWinamp() {
+        self.save(self.winamp.layout.isDoubleSize, .winampDoubleSize)
+        self.save(self.winamp.layout.isPlaylistOpen, .winampPlaylistOpen)
+        self.save(self.winamp.layout.isLyricsOpen, .winampLyricsOpen)
+        self.save(self.winamp.visualizerMode.rawValue, .winampVisualizerMode)
     }
 }

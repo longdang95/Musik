@@ -62,6 +62,42 @@ struct MiniPlayerRootViewTests {
         #expect(!window.isVisible)
     }
 
+    @Test("The Winamp window draws the song list and lyrics, and follows the lyrics only while they can be seen")
+    func lyrics() async throws {
+        let harness = PlayerHarness()
+        defer { harness.tearDown() }
+        let player = harness.player
+        await player.playQueue([TestFixtures.makeSong(id: "a", title: "Song")], startingAt: 0)
+        harness.confirm()
+        let themes = harness.makeThemes()
+        try await themes.select(#require(themes.themes.last))
+        themes.winampLayout.isPlaylistOpen = true
+        let window = Self.makeWindow()
+        let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: player, themes: themes)
+        let service = SyncedLyricsService(providers: [StubLyricsProvider(["Song": "[00:00.00]One\n[00:05.00]Two"])])
+        let services = Self.makeServices(player: player, lyrics: service)
+        let host = NSHostingView(rootView: controller.rootView(services, links: harness.makeWinamp().actions.app))
+        window.contentView = host
+        window.orderFrontRegardless()
+        defer { controller.close() }
+        #expect(await Self.draws(standard: false, in: host))
+        #expect(await eventually { Self.first(WinampPlaylistPointerView.self, in: host)?.playlist?.isShowingLyrics == false })
+        #expect(!player.lyricsTimeline.isActive)
+
+        themes.winampLayout.isLyricsOpen = true
+        #expect(await eventually { player.lyricsTimeline.isActive && player.currentLyricsLineIndex == 0 })
+        let area = try #require(Self.first(WinampPlaylistPointerView.self, in: host))
+        #expect(await eventually { area.playlist?.lyrics.lineControls.map(\.control.label) == ["One", "Two"] })
+
+        player.isMiniPlayerMiniaturized = true
+        #expect(await eventually { !player.lyricsTimeline.isActive })
+        player.isMiniPlayerMiniaturized = false
+        #expect(await eventually { player.lyricsTimeline.isActive })
+
+        themes.winampLayout.showList()
+        #expect(await eventually { !player.lyricsTimeline.isActive })
+    }
+
     @Test("Returning to the main window works in both modes and keeps the music playing", arguments: [
         PlayerPresentation.MiniPlayerMode.auxiliary,
         .switchFromMainWindow,
@@ -96,12 +132,12 @@ struct MiniPlayerRootViewTests {
         return window
     }
 
-    private static func makeServices(player: PlayerService) -> MiniPlayerServices {
+    private static func makeServices(player: PlayerService, lyrics: SyncedLyricsService = SyncedLyricsService(providers: [])) -> MiniPlayerServices {
         MiniPlayerServices(
             player: player,
             youtubePlayer: YouTubePlayerService(playbackController: MockYouTubeWatchPlaybackController()),
             client: MockYTMusicClient(),
-            syncedLyrics: SyncedLyricsService(providers: []),
+            syncedLyrics: lyrics,
             auth: AuthService(webKitManager: MockWebKitManager())
         )
     }

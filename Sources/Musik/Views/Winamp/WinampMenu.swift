@@ -26,11 +26,12 @@ extension WinampPlayer {
         let canRate = self.player.library.canPerformAccountMutation
         let like = PlayerControl.like(self.player)
         let dislike = PlayerControl.dislike(self.player)
+        let lyrics = self.lyricsControl.control
         let airPlay = PlayerControl.airPlay(self.player, anchor: self.airPlayAnchor)
         return self.permissionItems + [
             WinampMenuItem(like, isOn: like.isActive, isEnabled: canRate),
             WinampMenuItem(dislike, isOn: dislike.isActive, isEnabled: canRate),
-            WinampMenuItem(title: String(localized: "Lyrics"), action: self.actions.app.showLyrics),
+            WinampMenuItem(lyrics, isOn: lyrics.isActive),
             WinampMenuItem(airPlay, isOn: airPlay.isActive),
             WinampMenuItem(title: String(localized: "Theme"), submenu: self.themeItems),
         ]

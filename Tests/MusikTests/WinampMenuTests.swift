@@ -82,15 +82,17 @@ struct WinampMenuTests {
         #expect(try !self.item("Dislike", in: winamp).isEnabled)
     }
 
-    @Test("Lyrics asks the app to show the lyrics")
+    @Test("Lyrics opens and closes the lyrics, and is checked while they are open")
     func lyrics() throws {
-        let harness = PlayerHarness()
-        defer { harness.tearDown() }
-        var requests: [String] = []
-        let winamp = harness.makeWinamp { requests.append($0) }
+        try self.withPlayer { winamp, _ in
+            try self.choose("Lyrics", in: winamp)
+            #expect(winamp.themes.winampLayout.isLyricsOpen)
+            #expect(try self.item("Lyrics", in: winamp).isOn)
 
-        try self.choose("Lyrics", in: winamp)
-        #expect(requests == ["lyrics"])
+            try self.choose("Lyrics", in: winamp)
+            #expect(!winamp.themes.winampLayout.isLyricsOpen)
+            #expect(try !self.item("Lyrics", in: winamp).isOn)
+        }
     }
 
     @Test("AirPlay opens the player's own output picker")
@@ -143,14 +145,13 @@ struct WinampMenuTests {
     func playlistMenu() throws {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        var requests: [String] = []
-        let winamp = harness.makeWinamp { requests.append($0) }
+        let winamp = harness.makeWinamp()
         let playlist = WinampPlaylist(winamp)
         #expect(playlist.menu.map(\.title) == ["Like", "Dislike", "Lyrics", "AirPlay", "Theme"])
 
         let lyrics = try #require(playlist.menu.first { $0.title == "Lyrics" }?.action)
         lyrics()
-        #expect(requests == ["lyrics"])
+        #expect(winamp.themes.winampLayout.isLyricsOpen)
     }
 
     private func withPlayer(_ body: (WinampPlayer, PlayerHarness) throws -> Void) throws {

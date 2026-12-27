@@ -160,10 +160,10 @@ struct WinampControlsTests {
         #expect(self.digits(winamp) == [0, 0, 1, 1])
     }
 
-    @Test("Lyrics and Main Window show a pressed face and act when let go", arguments: [
-        (CGPoint(x: 230, y: 49), WinampButton.lyrics, "lyrics"), (CGPoint(x: 253, y: 49), .mainWindow, "main window"),
-    ])
-    func upperButtons(point: CGPoint, button: WinampButton, action: String) {
+    @Test("Main Window shows a pressed face and acts when let go")
+    func mainWindow() {
+        let point = CGPoint(x: 253, y: 49)
+        let button = WinampButton.mainWindow
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         var opened: [String] = []
@@ -176,7 +176,7 @@ struct WinampControlsTests {
         #expect(opened.isEmpty)
         winamp.release(at: point)
         #expect(winamp.sprites.contains(.face(button)))
-        #expect(opened == [action])
+        #expect(opened == ["main window"])
     }
 
     @Test("Shuffle and repeat match the player, including changes made elsewhere")

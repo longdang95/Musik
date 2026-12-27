@@ -6,11 +6,15 @@ struct MiniPlayerWindow: View {
     let winampActions: WinampPlayer.Actions
 
     @Environment(PlayerService.self) private var playerService
+    @Environment(SyncedLyricsService.self) private var syncedLyrics
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             if let skin = self.themes.activeSkin, case let .winamp(layout) = MiniPlayerContent(player: self.playerService, themes: self.themes) {
-                WinampWindow(skin: skin, layout: layout, player: self.playerService, actions: self.winampActions, themes: self.themes)
+                WinampWindow(skin: skin, layout: layout, winamp: WinampPlayer(
+                    player: self.playerService, actions: self.winampActions, themes: self.themes,
+                    lyrics: WinampLyricsSource(service: self.syncedLyrics, client: self.client)
+                ))
             } else {
                 StandardMiniPlayer(client: self.client)
             }

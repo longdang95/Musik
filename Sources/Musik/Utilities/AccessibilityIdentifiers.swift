@@ -70,6 +70,10 @@ enum AccessibilityID {
         static let queueScroller = "miniPlayer.queueScroller"
         static let queueCloseButton = "miniPlayer.queueClose"
 
+        static func lyricsLine(index: Int) -> String {
+            "miniPlayer.lyricsLine.\(index)"
+        }
+
         static func queueRow(index: Int) -> String {
             "miniPlayer.queueRow.\(index)"
         }

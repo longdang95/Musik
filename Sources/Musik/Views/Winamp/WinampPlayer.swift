@@ -14,7 +14,6 @@ final class WinampPlayer: WinampPointerModel {
     struct AppLinks {
         let showSearch: () -> Void
         let showEqualizer: () -> Void
-        let showLyrics: () -> Void
     }
 
     private static let fixedSprites: [WinampSprite] = [.window, .titleBar, .clutterBar, .balanceTrack, .balanceThumb]
@@ -23,15 +22,17 @@ final class WinampPlayer: WinampPointerModel {
     @ObservationIgnored let player: PlayerService
     @ObservationIgnored let actions: Actions
     @ObservationIgnored let themes: ThemeStore
+    @ObservationIgnored let lyrics: WinampLyricsSource
     @ObservationIgnored let airPlayAnchor = AirPlayPickerAnchor()
     @ObservationIgnored var openMenu: (() -> Void)?
     @ObservationIgnored var hasCapturePermission: () -> Bool = { CGPreflightScreenCaptureAccess() }
     var scrub = SeekScrub.idle
 
-    init(player: PlayerService, actions: Actions, themes: ThemeStore) {
+    init(player: PlayerService, actions: Actions, themes: ThemeStore, lyrics: WinampLyricsSource) {
         self.player = player
         self.actions = actions
         self.themes = themes
+        self.lyrics = lyrics
     }
 
     var controls: [WinampControl] {
@@ -56,6 +57,10 @@ final class WinampPlayer: WinampPointerModel {
 
     var positionSprites: [WinampSprite] {
         self.hold.sprites(of: [self.positionControl])
+    }
+
+    func showList() {
+        self.themes.winampLayout.showList()
     }
 
     @discardableResult

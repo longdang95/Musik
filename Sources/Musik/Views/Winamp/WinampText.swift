@@ -23,6 +23,12 @@ struct WinampText: NSViewRepresentable {
     }
 }
 
+extension WinampLettering {
+    static func systemFont(scale: CGFloat) -> NSFont {
+        .systemFont(ofSize: 3 + 6 * scale, weight: .medium)
+    }
+}
+
 final class WinampTextView: NSView {
     struct Configuration: Equatable {
         let lettering: WinampLettering
@@ -146,7 +152,7 @@ final class WinampTextView: NSView {
 
     private func makeSystemCopy(_ text: String, color: SkinColor, scale: CGFloat) -> CALayer {
         let line = NSAttributedString(string: text.split(whereSeparator: \.isNewline).joined(separator: " "), attributes: [
-            .font: NSFont.systemFont(ofSize: 3 + 6 * scale, weight: .medium),
+            .font: WinampLettering.systemFont(scale: scale),
             .foregroundColor: NSColor(cgColor: color.cgColor) ?? .labelColor,
         ])
         let size = line.size()

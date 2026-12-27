@@ -16,16 +16,25 @@ struct WinampPlaylistView: View {
         let scale = self.layout.scale
         ZStack(alignment: .topLeading) {
             WinampPlaylistFrame(playlist: self.playlist, skin: self.skin)
-            WinampPlaylistRows(playlist: self.playlist, skin: self.skin, scale: scale)
+            self.content.winampList(background: self.skin.playlistColors.background, scale: scale)
             WinampPlaylistControls(playlist: self.playlist, scale: scale)
             WinampPlaylistPointerArea(playlist: self.playlist, scale: scale)
         }
         .frame(width: size.width, height: size.height)
-        .onChange(of: self.playlist.player.queueEntryIDOwningCurrentPlayback, initial: true) { self.playlist.showCurrentSong() }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(String(localized: "Queue"))
-        .accessibilityIdentifier(AccessibilityID.MiniPlayer.queueView)
+        .accessibilityLabel(self.playlist.isShowingLyrics ? String(localized: "Lyrics") : String(localized: "Queue"))
+        .accessibilityIdentifier(self.playlist.isShowingLyrics ? AccessibilityID.MiniPlayer.lyricsView : AccessibilityID.MiniPlayer.queueView)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if self.playlist.isShowingLyrics {
+            WinampLyricsView(lyrics: self.playlist.lyrics, skin: self.skin, scale: self.layout.scale)
+        } else {
+            WinampPlaylistRows(playlist: self.playlist, skin: self.skin, scale: self.layout.scale)
+                .onChange(of: self.playlist.player.queueEntryIDOwningCurrentPlayback, initial: true) { self.playlist.showCurrentSong() }
+        }
     }
 }
 
@@ -70,11 +79,18 @@ private struct WinampPlaylistRows: View {
                     .offset(y: CGFloat(row.index) * WinampPlaylistRow.height * self.scale - offset)
             }
         }
-        .frame(width: frame.width * self.scale, height: frame.height * self.scale, alignment: .topLeading)
-        .clipped()
-        .padding(.vertical, 3 * self.scale)
-        .background(Color(cgColor: colors.background.cgColor))
-        .offset(x: frame.minX * self.scale, y: (frame.minY - 3) * self.scale)
+    }
+}
+
+private extension View {
+    func winampList(background: SkinColor, scale: CGFloat) -> some View {
+        let frame = WinampPlaylist.listFrame
+        return self
+            .frame(width: frame.width * scale, height: frame.height * scale, alignment: .topLeading)
+            .clipped()
+            .padding(.vertical, 3 * scale)
+            .background(Color(cgColor: background.cgColor))
+            .offset(x: frame.minX * scale, y: (frame.minY - 3) * scale)
     }
 }
 

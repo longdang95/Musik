@@ -396,7 +396,7 @@ Owns the themes, the selection and the active classic Winamp skin. The skin save
 
 **File**: `Sources/Musik/Views/Winamp/WinampPlayer.swift`
 
-Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which control is held and the position being dragged to. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md). `WinampPlaylist` does the same for the queue shown below the player. `WinampButtonFaces` makes the buttons Winamp never had, such as Lyrics, from the skin's own. `WinampVisualizerView` draws the bars and oscilloscope; it and the Dynamic Island equalizer each follow the music through their own `AudioSpectrumMonitor` ([ADR-0068](adr/0068-winamp-visualizer.md)).
+Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which control is held and the position being dragged to. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md). `WinampPlaylist` does the same for the queue shown below the player, and `WinampLyrics` for the lyrics that can take the queue's place. `WinampButtonFaces` makes the buttons Winamp never had, such as Lyrics, from the skin's own. `WinampVisualizerView` draws the bars and oscilloscope; it and the Dynamic Island equalizer each follow the music through their own `AudioSpectrumMonitor` ([ADR-0068](adr/0068-winamp-visualizer.md)).
 
 ### SettingsManager
 
@@ -412,7 +412,7 @@ Manages user preferences persisted via `UserDefaults`:
 | `hapticFeedbackEnabled` | `Bool` | `true` | Force Touch feedback |
 | `rememberPlaybackSettings` | `Bool` | `false` | Persist shuffle/repeat state |
 | `themeID` | `Theme.ID` | `default` | Selected theme |
-| `winamp` | `WinampSettings` | double size, playlist closed, spectrum | Size, playlist and visualizer of the Winamp player |
+| `winamp` | `WinampSettings` | double size, playlist and lyrics closed, spectrum | Size, playlist, lyrics and visualizer of the Winamp player |
 | `syncedLyricsEnabled` | `Bool` | `true` | Enable synced lyrics provider lookup before plain lyrics fallback |
 | `popOutVideoOnNavigateAway` | `Bool` | `true` | Pop a playing YouTube video into the floating window when navigating away; when off, playback stops |
 | `autoAdvanceShorts` | `Bool` | `true` | Move the Shorts pager to the next short when the playing one ends |
