@@ -49,7 +49,7 @@ struct MediaCard: View {
                 }
         }
         .frame(width: self.size.width, height: self.size.height)
-        .clipShape(self.isCircular ? AnyShape(.circle) : AnyShape(.rect(cornerRadius: 8)))
+        .artworkShape(self.isCircular ? AnyShape(.circle) : AnyShape(.rect(cornerRadius: 8)))
         .overlay(alignment: .topLeading) {
             if self.isLive {
                 LiveBadge().padding(8)

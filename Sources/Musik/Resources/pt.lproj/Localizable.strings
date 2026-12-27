@@ -620,6 +620,7 @@
 "Next Song" = "Música seguinte";
 "Previous Song" = "Música anterior";
 "Like Song" = "Gosto";
+"Time" = "Duração";
 "Title" = "Título";
 "Author" = "Autor";
 "Play ${query}" = "Reproduzir ${query}";

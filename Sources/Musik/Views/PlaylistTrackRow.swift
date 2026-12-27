@@ -15,25 +15,45 @@ struct PlaylistTrackRow<Menu: View>: View {
     @State private var isHovered: Bool = false
     @Environment(PlayerService.self) private var playerService
     @Environment(\.deepColorTheme) private var theme
+    @Environment(\.songTable) private var table
 
     var body: some View {
         self.rowContent
             .background { self.playbackButton }
             .background { self.nowPlayingHighlight }
+            .songTableHighlight(isShown: self.isHovered && self.track.isPlayable)
             .onHover { hovering in self.isHovered = hovering }
             .contextMenu { self.menu() }
     }
 
     @ViewBuilder
     private var nowPlayingHighlight: some View {
-        if let theme, self.playerService.currentTrack?.videoId == self.track.videoId {
+        if self.table == nil, let theme, self.playerService.currentTrack?.videoId == self.track.videoId {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(theme.surface.color.opacity(DeepColorTheme.surfaceOpacity))
                 .padding(.horizontal, -6)
         }
     }
 
+    @ViewBuilder
     private var rowContent: some View {
+        if let table {
+            SongTableCells(table: table, song: self.track, number: self.index + 1, like: self.likeButton) { self.artistLine }
+        } else {
+            self.standardContent
+        }
+    }
+
+    private var likeButton: LikeButton {
+        LikeButton(
+            song: self.track,
+            isRowHovered: self.isHovered,
+            allowsActions: self.allowsLikeActions,
+            isNestedInButton: false
+        )
+    }
+
+    private var standardContent: some View {
         HStack(spacing: 12) {
             self.indexColumn
             if !self.isAlbum {
@@ -47,14 +67,9 @@ struct PlaylistTrackRow<Menu: View>: View {
                 .allowsHitTesting(false)
             }
             self.titleColumn
-            LikeButton(
-                song: self.track,
-                isRowHovered: self.isHovered,
-                allowsActions: self.allowsLikeActions,
-                isNestedInButton: false
-            )
-            .disabled(!self.track.isPlayable)
-            .allowsHitTesting(self.allowsLikeActions && self.track.isPlayable)
+            self.likeButton
+                .disabled(!self.track.isPlayable)
+                .allowsHitTesting(self.allowsLikeActions && self.track.isPlayable)
             Text(self.track.durationDisplay)
                 .font(.system(size: 12))
                 .foregroundStyle(.artworkSecondary)
@@ -93,19 +108,26 @@ struct PlaylistTrackRow<Menu: View>: View {
                 }
             }
             .allowsHitTesting(false)
-            if self.showsArtists, let subtitle = self.subtitle {
-                if self.artists.contains(where: \.hasNavigableId) {
-                    self.artistLinksView
-                } else {
-                    Text(subtitle)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.artworkSecondary)
-                        .lineLimit(1)
-                        .allowsHitTesting(false)
-                }
+            if self.showsArtists {
+                self.artistLine
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var artistLine: some View {
+        if let subtitle = self.subtitle {
+            if self.artists.contains(where: \.hasNavigableId) {
+                self.artistLinksView
+            } else {
+                Text(subtitle)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
+                    .lineLimit(1)
+                    .allowsHitTesting(false)
+            }
+        }
     }
 
     private var playbackButton: some View {
@@ -113,7 +135,7 @@ struct PlaylistTrackRow<Menu: View>: View {
             Color.clear
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.interactiveRow(cornerRadius: 6, isHovered: self.isHovered && self.track.isPlayable))
+        .buttonStyle(.interactiveRow(cornerRadius: 6, isHovered: self.table == nil && self.isHovered && self.track.isPlayable))
         .disabled(!self.track.isPlayable)
         .accessibilityLabel(Text(verbatim: self.playbackAccessibilityLabel))
         .accessibilityHint(Text(String(localized: "Play")))
@@ -132,24 +154,27 @@ struct PlaylistTrackRow<Menu: View>: View {
         let artists = self.artists
         HStack(spacing: 0) {
             ForEach(Array(artists.enumerated()), id: \.offset) { index, artist in
-                if artist.hasNavigableId {
-                    HoverUnderlineNavigationLink(
-                        value: artist,
-                        title: artist.name,
-                        font: .system(size: 12)
-                    )
-                } else {
-                    Text(artist.name)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.artworkSecondary)
-                        .lineLimit(1)
-                        .allowsHitTesting(false)
+                Group {
+                    if artist.hasNavigableId {
+                        HoverUnderlineNavigationLink(
+                            value: artist,
+                            title: artist.name,
+                            font: .system(size: 12)
+                        )
+                    } else {
+                        Text(artist.name)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
+                            .lineLimit(1)
+                            .allowsHitTesting(false)
+                    }
                 }
+                .layoutPriority(self.table == nil ? 0 : Double(-index))
 
                 if index < artists.count - 1 {
                     Text(verbatim: ", ")
                         .font(.system(size: 12))
-                        .foregroundStyle(.artworkSecondary)
+                        .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
                         .lineLimit(1)
                         .allowsHitTesting(false)
                 }

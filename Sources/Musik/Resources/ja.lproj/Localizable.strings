@@ -618,6 +618,7 @@
 "Next Song" = "次の曲";
 "Previous Song" = "前の曲";
 "Like Song" = "高く評価";
+"Time" = "時間";
 "Title" = "タイトル";
 "Author" = "作成者";
 "Play ${query}" = "${query} を再生";

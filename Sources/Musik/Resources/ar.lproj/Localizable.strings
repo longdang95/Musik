@@ -620,6 +620,7 @@
 "Next Song" = "الأغنية التالية";
 "Previous Song" = "الأغنية السابقة";
 "Like Song" = "الإعجاب بالأغنية";
+"Time" = "المدة";
 "Title" = "العنوان";
 "Author" = "المؤلف";
 "Play ${query}" = "تشغيل ${query}";

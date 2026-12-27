@@ -620,6 +620,7 @@
 "Next Song" = "Наступна пісня";
 "Previous Song" = "Попередня пісня";
 "Like Song" = "Вподобати пісню";
+"Time" = "Час";
 "Title" = "Назва";
 "Author" = "Автор";
 "Play ${query}" = "Відтворити ${query}";

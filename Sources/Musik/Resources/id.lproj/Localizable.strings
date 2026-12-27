@@ -620,6 +620,7 @@
 "Next Song" = "Lagu Berikutnya";
 "Previous Song" = "Lagu Sebelumnya";
 "Like Song" = "Sukai Lagu";
+"Time" = "Durasi";
 "Title" = "Judul";
 "Author" = "Pembuat";
 "Play ${query}" = "Putar ${query}";

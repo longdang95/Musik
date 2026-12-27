@@ -57,7 +57,7 @@ struct PlaylistDetailHeader: View {
                 }
         }
         .frame(width: 232, height: 232)
-        .clipShape(.rect(cornerRadius: 10))
+        .artworkShape(cornerRadius: 10)
         .shadow(color: .black.opacity(0.3), radius: 14, y: 6)
     }
 

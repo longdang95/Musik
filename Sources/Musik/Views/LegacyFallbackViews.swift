@@ -4,6 +4,8 @@ struct SimplePlaylistDetailView: View {
     let playlist: Playlist
     @State private var viewModel: PlaylistDetailViewModel
     @Environment(PlayerService.self) private var playerService
+    @Environment(AuthService.self) private var authService
+    @Environment(\.winampSkin) private var skin
 
     init(playlist: Playlist, viewModel: PlaylistDetailViewModel) {
         self.playlist = playlist
@@ -45,23 +47,47 @@ struct SimplePlaylistDetailView: View {
 
     private func content(_ detail: PlaylistDetail) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                self.header(detail)
-                VStack(spacing: 0) {
-                    ForEach(Array(detail.tracks.enumerated()), id: \.offset) { index, track in
-                        self.row(track, index: index, in: detail.tracks)
-                        Divider().opacity(0.2)
+            Group {
+                if self.skin == nil {
+                    VStack(alignment: .leading, spacing: 16) {
+                        self.header(detail)
+                        VStack(spacing: 0) {
+                            ForEach(Array(detail.tracks.enumerated()), id: \.offset) { index, track in
+                                self.row(track, index: index, in: detail.tracks)
+                                Divider().opacity(0.2)
+                            }
+                            self.loadingMore
+                        }
                     }
-                    if self.viewModel.loadingState == .loadingMore {
-                        ProgressView().controlSize(.small).padding()
-                    }
+                    .padding([.horizontal, .top], 20)
+                    .padding(.bottom, 100)
+                } else {
+                    self.table(detail)
                 }
             }
-            .padding([.horizontal, .top], 20)
-            .padding(.bottom, 100)
             .deepColorText()
         }
         .winampScrollBar()
+    }
+
+    private func table(_ detail: PlaylistDetail) -> some View {
+        LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
+            self.header(detail).padding(12)
+            SongTable(SongTableColumns(detail)) {
+                ForEach(Array(detail.tracks.enumerated()), id: \.offset) { index, track in
+                    self.row(track, index: index, in: detail.tracks)
+                }
+            }
+            self.loadingMore.frame(maxWidth: .infinity)
+        }
+        .padding(.bottom, 12)
+    }
+
+    @ViewBuilder
+    private var loadingMore: some View {
+        if self.viewModel.loadingState == .loadingMore {
+            ProgressView().controlSize(.small).padding()
+        }
     }
 
     private func header(_ detail: PlaylistDetail) -> some View {
@@ -95,28 +121,20 @@ struct SimplePlaylistDetailView: View {
     }
 
     private func row(_ track: Song, index: Int, in tracks: [Song]) -> some View {
-        Button {
-            self.play(index, in: tracks)
-        } label: {
-            HStack(spacing: 12) {
-                Text("\(index + 1)").font(.callout.monospacedDigit()).foregroundStyle(.artworkSecondary).frame(width: 28, alignment: .trailing)
-                Self.artwork(track.thumbnailURL, size: 36, radius: 4)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(track.title).lineLimit(1)
-                    Text(track.artistsDisplay).font(.caption).foregroundStyle(.artworkSecondary).lineLimit(1)
-                }
-                Spacer()
-                if track.duration != nil {
-                    Text(track.durationDisplay).font(.caption.monospacedDigit()).foregroundStyle(.artworkSecondary)
+        HoverObservingRow { isHovered in
+            let like = LikeButton(song: track, isRowHovered: isHovered, allowsActions: self.authService.hasPersonalAccount)
+            let artist = self.viewModel.playlistDetail?.artistNames(of: track).joined(separator: ", ")
+            Button {
+                self.play(index, in: tracks)
+            } label: {
+                SongTableLabel(song: track, number: index + 1, like: like, artist: artist) {
+                    Self.standardLabel(track, index: index).opacity(track.isPlayable ? 1 : 0.5)
                 }
             }
-            .padding(.vertical, 6)
-            .padding(.horizontal, 8)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .disabled(!track.isPlayable)
+            .songTableHighlight(isShown: isHovered && track.isPlayable)
         }
-        .buttonStyle(.plain)
-        .disabled(!track.isPlayable)
-        .opacity(track.isPlayable ? 1 : 0.5)
         .contextMenu {
             if track.isPlayable {
                 SongContextMenu(
@@ -130,6 +148,23 @@ struct SimplePlaylistDetailView: View {
         .onAppear { self.viewModel.loadMoreIfNeeded(appearingAt: index, of: tracks.count) }
     }
 
+    private static func standardLabel(_ track: Song, index: Int) -> some View {
+        HStack(spacing: 12) {
+            Text("\(index + 1)").font(.callout.monospacedDigit()).foregroundStyle(.artworkSecondary).frame(width: 28, alignment: .trailing)
+            Self.artwork(track.thumbnailURL, size: 36, radius: 4)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(track.title).lineLimit(1)
+                Text(track.artistsDisplay).font(.caption).foregroundStyle(.artworkSecondary).lineLimit(1)
+            }
+            Spacer()
+            if track.duration != nil {
+                Text(track.durationDisplay).font(.caption.monospacedDigit()).foregroundStyle(.artworkSecondary)
+            }
+        }
+        .padding(.vertical, 6)
+        .padding(.horizontal, 8)
+    }
+
     private func play(_ index: Int, in tracks: [Song]) {
         guard tracks.indices.contains(index), tracks[index].isPlayable else { return }
         let start = tracks[...index].filter(\.isPlayable).count - 1
@@ -139,7 +174,7 @@ struct SimplePlaylistDetailView: View {
     private static func artwork(_ url: URL?, size: CGFloat, radius: CGFloat) -> some View {
         AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
             .frame(width: size, height: size)
-            .clipShape(.rect(cornerRadius: radius))
+            .artworkShape(cornerRadius: radius)
     }
 }
 

@@ -217,8 +217,23 @@ final class HomeItemArtworkLayers {
             self.iconLayer.contentsScale = scale
             self.iconLayer.contents = HomeItemCardArt.placeholderIcon(self.symbol, scale: scale)
         }
-        let radius = HomeItemCell.cornerRadius
-        self.liftLayer.shadowPath = CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        self.updateShadowPath()
+    }
+
+    var cornerRadius: CGFloat {
+        self.contentLayer.cornerRadius
+    }
+
+    func setBorder(_ color: NSColor?) {
+        self.contentLayer.cornerRadius = color == nil ? HomeItemCell.cornerRadius : 0
+        self.contentLayer.borderWidth = color == nil ? 0 : 1
+        self.contentLayer.borderColor = color?.cgColor
+        self.updateShadowPath()
+    }
+
+    private func updateShadowPath() {
+        let radius = self.cornerRadius
+        self.liftLayer.shadowPath = CGPath(roundedRect: self.liftLayer.bounds, cornerWidth: radius, cornerHeight: radius, transform: nil)
     }
 
     func configure(item: HomeSectionItem) {

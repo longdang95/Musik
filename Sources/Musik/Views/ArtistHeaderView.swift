@@ -16,7 +16,7 @@ struct ArtistHeaderView: View {
                     .overlay { Image(systemName: "person.fill").font(.system(size: 40)).foregroundStyle(.artworkSecondary) }
             }
             .frame(width: 180, height: 180)
-            .clipShape(.circle)
+            .artworkShape(.circle)
             VStack(alignment: .leading, spacing: 8) {
                 self.labels
                 Spacer()

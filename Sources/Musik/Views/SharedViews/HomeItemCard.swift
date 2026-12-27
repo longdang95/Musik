@@ -9,6 +9,7 @@ struct HomeItemCard {
     let environment: EnvironmentValues
     let heading: NSColor?
     let caption: NSColor?
+    let artworkBorder: NSColor?
 
     init(
         item: HomeSectionItem,
@@ -24,6 +25,7 @@ struct HomeItemCard {
         self.environment = environment
         self.heading = environment.deepColorTheme?.primary.nsColor
         self.caption = environment.deepColorTheme?.secondary.nsColor
+        self.artworkBorder = (environment.winampSkin?.windowColors.divider.cgColor).flatMap(NSColor.init)
     }
 
     nonisolated static func width(for item: HomeSectionItem) -> CGFloat {

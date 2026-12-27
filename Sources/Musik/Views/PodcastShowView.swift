@@ -82,7 +82,7 @@ struct PodcastShowView: View {
                 image.resizable().scaledToFill()
             }
             .frame(width: 180, height: 180)
-            .clipShape(.rect(cornerRadius: 12))
+            .artworkShape(cornerRadius: 12)
             .contextMenu { FavoritesContextMenu(item: .podcastShow(self.show)) }
             VStack(alignment: .leading, spacing: 8) {
                 Text(self.show.title)

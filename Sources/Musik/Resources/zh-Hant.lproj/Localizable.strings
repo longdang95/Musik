@@ -619,6 +619,7 @@
 "Next Song" = "下一首歌曲";
 "Previous Song" = "上一首歌曲";
 "Like Song" = "喜歡歌曲";
+"Time" = "時長";
 "Title" = "標題";
 "Author" = "作者";
 "Play ${query}" = "播放 ${query}";
