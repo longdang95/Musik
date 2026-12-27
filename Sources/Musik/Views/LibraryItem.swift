@@ -29,9 +29,9 @@ enum LibraryItem: Identifiable {
     var subtitle: String? {
         switch self {
         case let .playlist(playlist):
-            playlist.trackCount.map { String(localized: "\($0) songs", comment: "Playlist track count") }
+            playlist.trackCount.map(AppLocalization.songCount)
         case let .uploadedSongs(playlist):
-            playlist.trackCount.map { String(localized: "\($0) songs", comment: "Uploaded songs count") }
+            playlist.trackCount.map(AppLocalization.songCount)
                 ?? String(localized: "Uploads")
         case let .album(album):
             Self.albumSubtitle(album)

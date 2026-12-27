@@ -138,7 +138,7 @@ struct ArtistDetailView: View {
         if let author = playlist.author?.name, !author.isEmpty {
             return author
         }
-        return playlist.trackCount.map { $0 == 1 ? String(localized: "1 song") : String(localized: "\($0) songs") }
+        return playlist.trackCount.map(AppLocalization.songCount)
     }
 
     private static func albumShelfKind(for title: String) -> ArtistShelfKind {

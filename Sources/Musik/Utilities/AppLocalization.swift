@@ -34,6 +34,17 @@ enum AppLocalization {
         return (bundle ?? self.baseBundle).localizedString(forKey: key, value: value, table: table)
     }
 
+    static func songCount(_ count: Int) -> String {
+        String(localized: "\(count) songs", bundle: self.bundle, locale: self.locale)
+    }
+
+    private static var locale: Locale {
+        let code = self.override.withLock { $0.code } ?? self.baseBundle.preferredLocalizations.first
+        let current = Locale.current
+        guard let code, Locale(identifier: code).language.languageCode != current.language.languageCode else { return current }
+        return Locale(identifier: code)
+    }
+
     static func lookupBundle(for bundle: Bundle) -> Bundle {
         guard let override = self.override.withLock({ $0.bundle }), self.appBundleURLs.contains(Self.canonical(bundle.bundleURL))
         else { return bundle }

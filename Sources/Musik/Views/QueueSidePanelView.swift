@@ -24,7 +24,7 @@ struct QueueSidePanelView: View {
             Text(String(localized: "Up Next"))
                 .font(.headline)
             Spacer()
-            Text("\(self.playerService.queue.count) songs", comment: "Queue song count")
+            Text(AppLocalization.songCount(self.playerService.queue.count))
                 .font(.caption)
                 .foregroundStyle(.artworkSecondary)
             QueueFooterIconButton(

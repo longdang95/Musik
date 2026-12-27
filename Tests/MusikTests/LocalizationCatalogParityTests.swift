@@ -111,7 +111,8 @@ struct LocalizationCatalogParityTests {
         var catalog: [String: [String: String]] = [:]
         for (key, entry) in strings {
             for (language, localization) in entry["localizations"].object {
-                guard let value = localization["stringUnit", "value"].string else { continue }
+                let forms = localization["variations", "plural"].object.compactMapValues { $0["stringUnit", "value"].string }
+                guard let value = localization["stringUnit", "value"].string ?? Self.pluralValue(forms) else { continue }
                 catalog[language, default: [:]][key] = value
             }
         }
@@ -124,6 +125,20 @@ struct LocalizationCatalogParityTests {
             options: [],
             format: nil
         )
-        return parsed as? [String: String] ?? [:]
+        let plurals = try Self.loadPlurals(at: url.deletingPathExtension().appendingPathExtension("stringsdict"))
+        return (parsed as? [String: String] ?? [:]).merging(plurals) { "\($0) and \($1)" }
+    }
+
+    private static func loadPlurals(at url: URL) throws -> [String: String] {
+        let parsed = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), options: [], format: nil)
+        let entries = parsed as? [String: [String: NSObject]] ?? [:]
+        return entries.compactMapValues { entry in
+            let variable = entry["count"] as? [String: String] ?? [:]
+            return Self.pluralValue(variable.filter { !$0.key.hasPrefix("NSString") })
+        }
+    }
+
+    private static func pluralValue(_ forms: [String: String]) -> String? {
+        forms.isEmpty ? nil : forms.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: "\n")
     }
 }
