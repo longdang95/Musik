@@ -1,6 +1,6 @@
 # Extensions
 
-Musik can load browser extensions that work with Safari/WebKit. No extensions are included by default, so you choose what to add.
+Musicc can load browser extensions that work with Safari/WebKit. No extensions are included by default, so you choose what to add.
 
 ## Managing Extensions
 
@@ -8,7 +8,7 @@ Open **Settings** (⌘,) and navigate to the **Extensions** tab.
 
 ### uBlock Origin Lite and SponsorBlock
 
-Musik supports these two extensions directly:
+Musicc supports these two extensions directly:
 
 | Extension | App Store app | GitHub releases |
 |---|---|---|
@@ -17,39 +17,39 @@ Musik supports these two extensions directly:
 
 #### From the App Store
 
-If the extension's Mac App Store app is installed on this Mac, it appears under **Installed Extensions** on its own, turned off, the way Safari lists extensions from installed apps. Musik downloads nothing and copies nothing. The **On the App Store** section has a **View in App Store** button for each one and says **Installed** once Musik has picked it up. **Get Extensions** opens the App Store's Safari extensions page, the same one Safari's **Browse Extensions** opens. Only these two App Store extensions show up in Musik automatically; other Safari extensions from the App Store can't be added.
+If the extension's Mac App Store app is installed on this Mac, it appears under **Installed Extensions** on its own, turned off, the way Safari lists extensions from installed apps. Musicc downloads nothing and copies nothing. The **On the App Store** section has a **View in App Store** button for each one and says **Installed** once Musicc has picked it up. **Get Extensions** opens the App Store's Safari extensions page, the same one Safari's **Browse Extensions** opens. Only these two App Store extensions show up in Musicc automatically; other Safari extensions from the App Store can't be added.
 
 1. Turn on the switch next to the extension.
 2. Review the access the extension asks for, then click **Turn On**.
-3. Restart Musik to load it.
+3. Restart Musicc to load it.
 
-Musik looks for these apps whenever you open Settings › Extensions or switch back to Musik, so an app you install while Settings is open shows up when you return. The App Store keeps the extension up to date; Musik shows its current version and source, for example **Enabled · 6.1.6 · App Store**. To stop using it, turn it off. To remove it from the list, delete the App Store app: the row then says **App Store app not found**, the extension stops loading, and a remove button appears. If an App Store update asks for different access, the extension turns off at the next launch until you turn it on and review it again.
+Musicc looks for these apps whenever you open Settings › Extensions or switch back to Musicc, so an app you install while Settings is open shows up when you return. The App Store keeps the extension up to date; Musicc shows its current version and source, for example **Enabled · 6.1.6 · App Store**. To stop using it, turn it off. To remove it from the list, delete the App Store app: the row then says **App Store app not found**, the extension stops loading, and a remove button appears. If an App Store update asks for different access, the extension turns off at the next launch until you turn it on and review it again.
 
 #### From GitHub
 
 Extensions whose App Store app isn't installed are listed under **Available Extensions**.
 
-1. Click **Install**. Musik downloads the latest Safari build from the project's official GitHub release and checks it against the SHA-256 checksum GitHub publishes for it.
+1. Click **Install**. Musicc downloads the latest Safari build from the project's official GitHub release and checks it against the SHA-256 checksum GitHub publishes for it.
 2. Review the access the extension asks for, then click **Turn On**.
-3. Restart Musik to load it.
+3. Restart Musicc to load it.
 
-For copies downloaded from GitHub, Musik checks for new releases shortly after launch and then once a day. You can also click **Check for Updates** in the Installed Extensions header.
+For copies downloaded from GitHub, Musicc checks for new releases shortly after launch and then once a day. You can also click **Check for Updates** in the Installed Extensions header.
 
-- If the new version asks for the same access, Musik installs it on its own. The row says **Updated. Restart Musik to apply.** and the new version loads the next time Musik starts. Your extension settings are kept.
-- If the new version asks for different access, Musik keeps running the current version and shows **Review Version …** on the row. You also get a notification. The update is only used after you approve the new access.
+- If the new version asks for the same access, Musicc installs it on its own. The row says **Updated. Restart Musicc to apply.** and the new version loads the next time Musicc starts. Your extension settings are kept.
+- If the new version asks for different access, Musicc keeps running the current version and shows **Review Version …** on the row. You also get a notification. The update is only used after you approve the new access.
 
 ### Adding an Extension
 
 1. Click the **+** button in the Extensions tab header.
 2. Choose the extension folder that contains `manifest.json`.
-3. Musik adds the extension to the list.
-4. Restart Musik to load it.
+3. Musicc adds the extension to the list.
+4. Restart Musicc to load it.
 
 > **Compatibility:** Use a Safari/WebKit version of an extension when one is available. Chrome versions can sometimes work, but not always.
 
 ### Installing Other Extensions
 
-For extensions not in **Available Extensions**, Musik adds extension **folders**. It cannot install directly from the Safari App Store, Chrome Web Store, or a downloaded extension package. You need to choose a folder that contains a file named `manifest.json`.
+For extensions not in **Available Extensions**, Musicc adds extension **folders**. It cannot install directly from the Safari App Store, Chrome Web Store, or a downloaded extension package. You need to choose a folder that contains a file named `manifest.json`.
 
 Only use extensions from sources you trust.
 
@@ -62,7 +62,7 @@ Useful official release pages:
 - uBlock Origin Lite: <https://github.com/uBlockOrigin/uBOL-home/releases>
 - SponsorBlock: <https://github.com/ajayyy/SponsorBlock/releases>
 
-> **Note:** Apart from uBlock Origin Lite and SponsorBlock, Safari extensions from the Mac App Store are installed as apps that Musik cannot add directly. Musik needs the extension folder itself.
+> **Note:** Apart from uBlock Origin Lite and SponsorBlock, Safari extensions from the Mac App Store are installed as apps that Musicc cannot add directly. Musicc needs the extension folder itself.
 
 #### Fallback: copy the extension from Chrome, Edge, or Brave
 
@@ -90,18 +90,18 @@ Use this if you cannot find a Safari/WebKit version.
 
 4. Open the newest version folder inside it. The folder name usually looks like `2026.1.1.0_0` or similar.
 5. Make sure that folder contains `manifest.json`.
-6. In Musik, open **Settings → Extensions**, click **+**, and choose that version folder.
-7. Restart Musik when prompted.
+6. In Musicc, open **Settings → Extensions**, click **+**, and choose that version folder.
+7. Restart Musicc when prompted.
 
-> **Tip:** If Musik shows a version number instead of the extension name, copy that version folder somewhere else, rename the copy to something readable like `uBlock Origin Lite`, then add the renamed copy to Musik.
+> **Tip:** If Musicc shows a version number instead of the extension name, copy that version folder somewhere else, rename the copy to something readable like `uBlock Origin Lite`, then add the renamed copy to Musicc.
 
 ### What to expect
 
-- Extensions only affect Musik. They do not change Safari, Chrome, or other browsers. Using an App Store copy in Musik does not turn it on in Safari, and the reverse.
-- Extensions also run while you use Musik signed out. Musik plays signed-out sessions in a private web data store, and an extension you turn on is allowed there.
+- Extensions only affect Musicc. They do not change Safari, Chrome, or other browsers. Using an App Store copy in Musicc does not turn it on in Safari, and the reverse.
+- Extensions also run while you use Musicc signed out. Musicc plays signed-out sessions in a private web data store, and an extension you turn on is allowed there.
 - YouTube extensions usually affect the YouTube video player. They may not affect YouTube Music unless the extension supports `music.youtube.com`.
 - If an extension does not work, try a Safari/WebKit version if one exists.
-- Musik copies the folder you choose. If an extension you added from a folder updates later, remove it from Musik and add the newer version folder. Extensions installed from **Available Extensions** update automatically.
+- Musicc copies the folder you choose. If an extension you added from a folder updates later, remove it from Musicc and add the newer version folder. Extensions installed from **Available Extensions** update automatically.
 
 ### Enabling / Disabling an Extension
 
@@ -109,20 +109,20 @@ Toggle the switch next to any extension. The change takes effect after a restart
 
 ### Removing an Extension
 
-Click the **trash** icon next to any extension, then restart Musik.
+Click the **trash** icon next to any extension, then restart Musicc.
 
 ## Behind the Scenes
 
-- Musik keeps its extension list in `~/Library/Application Support/Musik/extensions.json`.
-- When you add an extension, Musik copies that folder into `~/Library/Application Support/Musik/ManagedExtensions/`. App Store copies are read in place from the app in `/Applications` and are not copied.
-- Musik loads enabled extensions when the app starts.
-- Extensions run inside Musik's YouTube and YouTube Music web players.
+- Musicc keeps its extension list in `~/Library/Application Support/Musik/extensions.json`.
+- When you add an extension, Musicc copies that folder into `~/Library/Application Support/Musik/ManagedExtensions/`. App Store copies are read in place from the app in `/Applications` and are not copied.
+- Musicc loads enabled extensions when the app starts.
+- Extensions run inside Musicc's YouTube and YouTube Music web players.
 
 ## Troubleshooting
 
 - **Manifest not found:** Make sure you selected the folder that contains `manifest.json`.
-- **Extension not loading:** Restart Musik after adding or enabling it.
-- **Extension updates not appearing:** For an App Store copy, update the app in the App Store, then restart Musik. For an extension downloaded from **Available Extensions**, click **Check for Updates**, then restart Musik. For one added from a folder, remove it from Musik, then add the newer version folder.
+- **Extension not loading:** Restart Musicc after adding or enabling it.
+- **Extension updates not appearing:** For an App Store copy, update the app in the App Store, then restart Musicc. For an extension downloaded from **Available Extensions**, click **Check for Updates**, then restart Musicc. For one added from a folder, remove it from Musicc, then add the newer version folder.
 - **Still stuck:** Open Console.app and filter by `com.longdang95.Musik`, then look for `Extensions` or `WebKit` messages.
 
 ## Architecture

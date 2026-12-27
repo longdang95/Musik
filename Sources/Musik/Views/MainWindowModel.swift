@@ -32,6 +32,7 @@ final class MainWindowModel {
     }
 
     var videoRoute: YouTubeNavigationItem? = .home
+    var settingsTab = SettingsTab.general
     var sheet: MainWindowSheet?
     var isCommandBarPresented = false
     var searchFocusTrigger = false

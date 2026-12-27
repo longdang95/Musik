@@ -126,7 +126,7 @@ final class FoundationModelsService {
         guard self.isAvailable else {
             let reason = switch self.availability {
             case let .unavailable(reason): String(describing: reason)
-            default: "Disabled in Musik settings"
+            default: "Disabled in Musicc settings"
             }
             throw AIError.notAvailable(reason: reason)
         }

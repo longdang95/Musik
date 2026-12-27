@@ -84,7 +84,7 @@ enum Commands {
             let (json, status) = try await api.json(probe.endpoint, probe.body, auth: credentials)
             if [401, 403].contains(status) {
                 print("❌ HTTP \(status) - Authentication required")
-                return probe.signInHint ? print("   Run the Musik app and sign in, then try again.") : ()
+                return probe.signInHint ? print("   Run the Musicc app and sign in, then try again.") : ()
             }
             print("✅ HTTP \(status)\n\n" + ResponseSummary.live(json, verbose: settings.verbose, target: settings.target, search: probe.search))
             probe.analysis.map { print($0(json)) }

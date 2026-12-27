@@ -119,7 +119,7 @@ struct YouTubePlayerBarOptionButtons: View {
             isSelected: isFloating,
             accessibilityID: AccessibilityID.YouTubeContent.watchPictureInPicture,
             accessibilityLabel: isFloating
-                ? String(localized: "Pop video back into Musik")
+                ? String(localized: "Pop video back into Musicc")
                 : String(localized: "Picture in Picture")
         ) {
             Image(systemName: isFloating ? "pip.exit" : "pip.enter")

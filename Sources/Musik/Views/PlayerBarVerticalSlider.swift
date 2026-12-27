@@ -17,6 +17,10 @@ struct PlayerBarVerticalSlider: View {
         self.accent.map(AnyShapeStyle.init) ?? AnyShapeStyle(.artworkAccent)
     }
 
+    private var trackColor: Color {
+        (self.colorScheme == .dark ? Color.white : .black).opacity(self.isDragging || self.isHovering ? 0.28 : 0.18)
+    }
+
     var body: some View {
         GeometryReader { proxy in
             let height = proxy.size.height
@@ -25,7 +29,7 @@ struct PlayerBarVerticalSlider: View {
 
             ZStack(alignment: .bottom) {
                 Capsule()
-                    .fill((self.colorScheme == .dark ? Color.white : .black).opacity(self.isDragging || self.isHovering ? 0.28 : 0.18))
+                    .fill(.skin(\.accent, opacity: self.isDragging || self.isHovering ? 0.38 : 0.28, else: self.trackColor))
                     .frame(width: PlayerBarProgressLane.trackThickness)
                 UnevenRoundedRectangle(bottomLeadingRadius: 999, bottomTrailingRadius: 999)
                     .fill(self.fill)

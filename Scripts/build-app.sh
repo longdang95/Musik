@@ -11,6 +11,7 @@ CONF=${1:-release}
 SIGNING_MODE=${MUSIK_SIGNING:-dev}
 PREBUILT_ASSETS_DIR=${MUSIK_PREBUILT_ASSETS_DIR:-}
 APP_NAME="Musik"
+APP_DISPLAY_NAME="Musicc"
 RELEASE_BUNDLE_ID="com.longdang95.Musik"
 if [[ "$(printf '%s' "$CONF" | tr '[:upper:]' '[:lower:]')" == "debug" ]]; then
   BUNDLE_ID="${RELEASE_BUNDLE_ID}.debug"
@@ -20,7 +21,7 @@ fi
 DEVELOPMENT_LOCALIZATION="en"
 MIN_MACOS_VERSION="15.4"
 BUILD_DIR="$ROOT/.build/app"
-APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
+APP_BUNDLE="$BUILD_DIR/$APP_DISPLAY_NAME.app"
 
 APP_INTENTS_PROTOCOLS="$ROOT/Scripts/app-intents-const-protocols.json"
 APP_INTENTS_SWIFT_FLAGS=(
@@ -451,9 +452,9 @@ cat > "$SAFARI_EXTENSION_BUNDLE/Contents/Info.plist" <<PLIST
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Open in Musik</string>
+    <string>Open in Musicc</string>
     <key>CFBundleDisplayName</key>
-    <string>Open in Musik</string>
+    <string>Open in Musicc</string>
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>CFBundleShortVersionString</key>
@@ -653,9 +654,9 @@ ${APP_LOCALIZATIONS_PLIST}
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>${APP_NAME}</string>
+    <string>${APP_DISPLAY_NAME}</string>
     <key>CFBundleDisplayName</key>
-    <string>${APP_NAME}</string>
+    <string>${APP_DISPLAY_NAME}</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -708,9 +709,9 @@ ${APP_LOCALIZATIONS_PLIST}
     <string>Musik.sdef</string>
 
     <key>NSAudioCaptureUsageDescription</key>
-    <string>Musik taps its own audio output to power the built-in equalizer and the Dynamic Island visualizer. This permission only covers Musik's own playback — no other app's audio is captured.</string>
+    <string>Musicc taps its own audio output to power the built-in equalizer and the Dynamic Island visualizer. This permission only covers Musicc's own playback — no other app's audio is captured.</string>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>Musik taps its own audio output (not the screen) so the built-in equalizer and Dynamic Island visualizer can respond to your music. No screen content is recorded.</string>
+    <string>Musicc taps its own audio output (not the screen) so the built-in equalizer and Dynamic Island visualizer can respond to your music. No screen content is recorded.</string>
 
     <key>MusikBuildTimestamp</key>
     <string>${BUILD_TIMESTAMP}</string>

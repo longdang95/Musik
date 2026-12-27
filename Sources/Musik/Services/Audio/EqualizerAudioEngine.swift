@@ -17,11 +17,11 @@ final class EqualizerAudioEngine: EqualizerAudioOutput {
         var userFacingMessage: String {
             switch self {
             case .noAudioSource, .permissionDenied, .tapCreation:
-                String(localized: "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Musik, then toggle the equalizer on again.")
+                String(localized: "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Musicc, then toggle the equalizer on again.")
             case .aggregateDeviceCreation:
-                String(localized: "Couldn't create the equalizer audio device. Restarting Musik usually fixes this.")
+                String(localized: "Couldn't create the equalizer audio device. Restarting Musicc usually fixes this.")
             case .invalidTapFormat:
-                String(localized: "The system didn't report a valid audio format for Musik's output. Try disabling the equalizer, starting playback, then enabling it again.")
+                String(localized: "The system didn't report a valid audio format for Musicc's output. Try disabling the equalizer, starting playback, then enabling it again.")
             case let .ioProcInstall(status):
                 String(localized: "Couldn't install the audio I/O proc (\(status)).")
             case let .engineStart(status):

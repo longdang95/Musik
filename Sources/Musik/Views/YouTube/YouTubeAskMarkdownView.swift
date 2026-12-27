@@ -33,7 +33,7 @@ struct YouTubeAskMarkdownView: View {
                     .fill(.secondary.opacity(0.45))
                     .frame(width: 3)
                 self.markdownText(text)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.skinSecondary)
             }
         case let .codeBlock(code):
             ScrollView(.horizontal) {
@@ -42,7 +42,7 @@ struct YouTubeAskMarkdownView: View {
                     .fixedSize(horizontal: true, vertical: false)
             }
             .padding(10)
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
+            .background(.skin(\.surface, opacity: 0.5, else: .quaternary.opacity(0.5)), in: .rect(cornerRadius: 8))
         case .thematicBreak:
             Divider()
         }
@@ -53,7 +53,7 @@ struct YouTubeAskMarkdownView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(verbatim: "•")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.skinSecondary)
                     self.markdownText(item)
                 }
             }
@@ -65,7 +65,7 @@ struct YouTubeAskMarkdownView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(verbatim: "\(item.number).")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.skinSecondary)
                         .monospacedDigit()
                     self.markdownText(item.text)
                 }

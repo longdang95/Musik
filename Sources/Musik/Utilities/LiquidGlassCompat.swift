@@ -141,6 +141,7 @@ private struct CompatTranslucentSidebarModifier: ViewModifier {
         } else {
             content
                 .scrollContentBackground(.hidden)
+                .background(.skin(\.base, opacity: 0.62, else: .clear))
                 .background(.ultraThinMaterial)
         }
     }

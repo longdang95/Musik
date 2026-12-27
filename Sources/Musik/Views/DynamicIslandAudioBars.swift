@@ -1,5 +1,4 @@
 import AppKit
-import CoreGraphics
 import SwiftUI
 
 struct DynamicIslandAudioBars: NSViewRepresentable {
@@ -18,18 +17,6 @@ struct DynamicIslandAudioBars: NSViewRepresentable {
 }
 
 final class DynamicIslandAudioBarsView: NSView {
-    private struct CaptureStatus {
-        var lastPublishCount: UInt64
-        var lastPublishAt: CFTimeInterval
-        var silentSince: CFTimeInterval?
-    }
-
-    private enum CaptureState {
-        case idle
-        case waiting(tap: any AudioSpectrumCapturing, startedAt: CFTimeInterval, status: CaptureStatus)
-        case live(tap: any AudioSpectrumCapturing, status: CaptureStatus)
-    }
-
     private struct LayoutState: Equatable {
         let size: CGSize
         let style: DynamicIslandEqualizerStyle
@@ -37,19 +24,13 @@ final class DynamicIslandAudioBarsView: NSView {
         let isLive: Bool
     }
 
-    private static let refreshInterval = Duration.milliseconds(33)
-    private static let retryInterval = Duration.seconds(2)
-    private static let startupTimeout: CFTimeInterval = 8
-    private static let stallTimeout: CFTimeInterval = 2.5
-    private static let silenceTimeout: CFTimeInterval = 8
-
     var style = DynamicIslandEqualizerStyle() {
         didSet {
             guard self.style != oldValue else { return }
             self.laidOut = nil
             self.renderer = nil
             if self.style.bandCount != oldValue.bandCount {
-                self.restartCaptureForBandCount()
+                self.restartCapture()
             }
             self.updatePresentation()
         }
@@ -63,12 +44,8 @@ final class DynamicIslandAudioBarsView: NSView {
         }
     }
 
-    var captureFactory: (Int) -> any AudioSpectrumCapturing = { AudioSpectrumTap(source: PlayerService.shared?.audioSource ?? .web, bandCount: $0) }
-    var hasCapturePermission: () -> Bool = { CGPreflightScreenCaptureAccess() }
+    let spectrum = AudioSpectrumMonitor()
 
-    private var captureState = CaptureState.idle
-    private var updateTask: Task<Void, Never>?
-    private var retryTask: Task<Void, Never>?
     private var displayed = AudioSpectrumLevels.still(count: DynamicIslandEqualizerStyle().bandCount)
     private var renderer: DynamicIslandLiveEqualizerRenderer?
     private var laidOut: LayoutState?
@@ -76,6 +53,7 @@ final class DynamicIslandAudioBarsView: NSView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         self.wantsLayer = true
+        self.spectrum.onUpdate = { [weak self] in self?.showSpectrum() }
         if self.bounds.width > 0, self.bounds.height > 0 {
             self.installRenderer(levels: self.stillLevels)
         }
@@ -115,183 +93,51 @@ final class DynamicIslandAudioBarsView: NSView {
         .still(count: self.style.bandCount)
     }
 
-    private var hasCapture: Bool {
-        if case .idle = self.captureState {
-            return false
-        }
-        return true
-    }
-
-    private var isLive: Bool {
-        if case .live = self.captureState {
-            return true
-        }
-        return false
-    }
-
     private func refresh() {
-        self.cancelCaptureAndTasks()
+        self.spectrum.stop()
         self.laidOut = nil
         guard self.window != nil else { return }
-        guard !self.reduceMotion else {
+        self.displayed = self.stillLevels
+        self.updatePresentation()
+        guard !self.reduceMotion else { return }
+        self.spectrum.start(bandCount: self.style.bandCount)
+    }
+
+    private func restartCapture() {
+        self.spectrum.stop()
+        self.displayed = self.stillLevels
+        guard self.window != nil, !self.reduceMotion else { return }
+        self.spectrum.start(bandCount: self.style.bandCount, afterRetryInterval: true)
+    }
+
+    private func showSpectrum() {
+        guard let levels = self.spectrum.live?.levels else {
+            self.displayed = self.stillLevels
             self.updatePresentation()
             return
         }
-        self.displayed = self.stillLevels
-        self.updatePresentation()
-        guard !UITestConfig.isUITestMode else { return }
-        self.beginCapture()
-    }
-
-    private func cancelCaptureAndTasks() {
-        self.updateTask?.cancel()
-        self.updateTask = nil
-        self.retryTask?.cancel()
-        self.retryTask = nil
-        self.stopCapture()
-    }
-
-    private func restartCaptureForBandCount() {
-        self.cancelCaptureAndTasks()
-        self.displayed = self.stillLevels
-        guard self.window != nil, !self.reduceMotion, !UITestConfig.isUITestMode else { return }
-        self.scheduleCaptureRetry()
-    }
-
-    private func beginCapture() {
-        self.attemptCapture()
-        guard !self.hasCapture else { return }
-        self.scheduleCaptureRetry()
+        if self.laidOut?.isLive == true {
+            self.displayed = self.displayed.interpolating(toward: levels, factor: 0.55)
+            self.renderer?.render(self.displayed)
+        } else {
+            self.displayed = levels
+            self.updatePresentation()
+        }
     }
 
     private func updatePresentation() {
         guard self.bounds.width > 0, self.bounds.height > 0 else { return }
-        let state = LayoutState(size: self.bounds.size, style: self.style, reduceMotion: self.reduceMotion, isLive: self.isLive)
+        let state = LayoutState(size: self.bounds.size, style: self.style, reduceMotion: self.reduceMotion, isLive: self.spectrum.live != nil)
         guard state != self.laidOut else { return }
         self.laidOut = state
         self.renderer = nil
         if self.reduceMotion {
             self.installRenderer(levels: self.stillLevels)
-        } else if self.isLive {
+        } else if state.isLive {
             self.installRenderer(levels: self.displayed)
         } else {
             self.installFallbackAnimation()
         }
-    }
-
-    private func attemptCapture() {
-        guard !self.hasCapture, self.window != nil, !self.reduceMotion, self.hasCapturePermission() else { return }
-        let tap = self.captureFactory(self.style.bandCount)
-        do {
-            try tap.start()
-            let now = CACurrentMediaTime()
-            let status = CaptureStatus(lastPublishCount: tap.snapshot.publishCount, lastPublishAt: now, silentSince: nil)
-            self.captureState = .waiting(tap: tap, startedAt: now, status: status)
-            self.startLiveTask()
-            self.liveTick()
-        } catch {
-            self.captureState = .idle
-        }
-    }
-
-    private func scheduleCaptureRetry() {
-        self.retryTask?.cancel()
-        self.retryTask = Task { @MainActor [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: Self.retryInterval)
-                guard !Task.isCancelled, let self, self.window != nil, !self.reduceMotion, !self.hasCapture else { return }
-                self.attemptCapture()
-                guard !self.hasCapture else { return }
-            }
-        }
-    }
-
-    private func startLiveTask() {
-        self.updateTask?.cancel()
-        self.updateTask = Task { @MainActor [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: Self.refreshInterval)
-                guard !Task.isCancelled, let self, self.window != nil, !self.reduceMotion else { return }
-                self.liveTick()
-            }
-        }
-    }
-
-    private func liveTick() {
-        switch self.captureState {
-        case .idle:
-            return
-        case let .waiting(tap, startedAt, status):
-            self.liveTickWaiting(tap: tap, startedAt: startedAt, status: status)
-        case let .live(tap, status):
-            self.liveTickLive(tap: tap, status: status)
-        }
-    }
-
-    private func liveTickWaiting(tap: any AudioSpectrumCapturing, startedAt: CFTimeInterval, status: CaptureStatus) {
-        let snapshot = tap.snapshot
-        let now = CACurrentMediaTime()
-        guard snapshot.hasObservedAudio else {
-            if now - startedAt > Self.startupTimeout {
-                self.recoverCapture()
-            }
-            return
-        }
-        let publishAt = snapshot.publishCount != status.lastPublishCount ? now : status.lastPublishAt
-        guard now - publishAt <= Self.stallTimeout else {
-            self.recoverCapture()
-            return
-        }
-        let silentSince = snapshot.levels.isSilent ? now : nil
-        let liveStatus = CaptureStatus(lastPublishCount: snapshot.publishCount, lastPublishAt: publishAt, silentSince: silentSince)
-        self.captureState = .live(tap: tap, status: liveStatus)
-        self.laidOut = nil
-        self.displayed = snapshot.levels
-        self.updatePresentation()
-    }
-
-    private func liveTickLive(tap: any AudioSpectrumCapturing, status: CaptureStatus) {
-        let snapshot = tap.snapshot
-        let now = CACurrentMediaTime()
-        var status = status
-        if snapshot.publishCount != status.lastPublishCount {
-            status.lastPublishCount = snapshot.publishCount
-            status.lastPublishAt = now
-        }
-        guard now - status.lastPublishAt <= Self.stallTimeout else {
-            self.recoverCapture()
-            return
-        }
-        if snapshot.levels.isSilent {
-            status.silentSince = status.silentSince ?? now
-        } else {
-            status.silentSince = nil
-        }
-        if let silentSince = status.silentSince, now - silentSince > Self.silenceTimeout {
-            self.recoverCapture()
-            return
-        }
-        self.captureState = .live(tap: tap, status: status)
-        self.displayed = self.displayed.interpolating(toward: snapshot.levels, factor: 0.55)
-        self.renderer?.render(self.displayed)
-    }
-
-    private func recoverCapture() {
-        self.cancelCaptureAndTasks()
-        self.displayed = self.stillLevels
-        self.laidOut = nil
-        self.updatePresentation()
-        self.beginCapture()
-    }
-
-    private func stopCapture() {
-        switch self.captureState {
-        case let .waiting(tap, _, _), let .live(tap, _):
-            tap.stop()
-        case .idle:
-            break
-        }
-        self.captureState = .idle
     }
 }
 

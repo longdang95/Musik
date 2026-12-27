@@ -8,12 +8,15 @@ enum SmartShuffle {
         var suggestionsAhead: Int
 
         @MainActor static var current: Config {
-            let settings = SettingsManager.shared
-            return Config(
-                isEnabled: settings.smartShuffleEnabled,
-                suggestEveryN: settings.smartShuffleSuggestEveryN,
-                burst: settings.smartShuffleBurst,
-                suggestionsAhead: settings.smartShuffleSuggestionsAhead
+            SettingsManager.shared.smartShuffle
+        }
+
+        var clamped: Config {
+            Config(
+                isEnabled: self.isEnabled,
+                suggestEveryN: self.suggestEveryN.clamped(to: 1 ... 6),
+                burst: self.burst.clamped(to: 1 ... 5),
+                suggestionsAhead: self.suggestionsAhead.clamped(to: 5 ... 100)
             )
         }
     }

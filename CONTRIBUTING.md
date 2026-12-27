@@ -1,4 +1,4 @@
-# Contributing to Musik
+# Contributing to Musicc
 
 Thank you for your interest in contributing! This document provides guidelines and information for developers.
 
@@ -97,7 +97,7 @@ The app uses a clean architecture with:
 
 ### Playback Architecture
 
-Musik has two playback paths. YouTube Music uses `PlayerService` plus the
+Musicc has two playback paths. YouTube Music uses `PlayerService` plus the
 `SingletonPlayerWebView` at `music.youtube.com`; regular YouTube uses
 `YouTubePlayerService` plus `YouTubeWatchWebView` at `www.youtube.com`.
 `PlaybackArbiter` keeps one audio source active at a time and media keys route

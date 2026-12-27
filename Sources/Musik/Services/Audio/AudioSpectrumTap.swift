@@ -4,6 +4,7 @@ import os
 
 struct AudioSpectrumState: Equatable, Sendable {
     var levels: AudioSpectrumLevels
+    var waveform = AudioWaveform()
     var hasObservedAudio = false
     var publishCount: UInt64 = 0
 }
@@ -39,9 +40,11 @@ final class AudioSpectrumTap: AudioSpectrumCapturing {
             }
             guard self.analyzer.push(left: left, right: right, frameCount: frameCount) else { return }
             let levels = self.analyzer.levels
+            let waveform = self.analyzer.waveform
             let observed = self.observedAudio
             self.state.withLockIfAvailable { state in
                 state.levels = levels
+                state.waveform = waveform
                 state.hasObservedAudio = observed
                 state.publishCount &+= 1
             }

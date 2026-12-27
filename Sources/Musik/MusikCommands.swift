@@ -23,7 +23,7 @@ struct MusikCommands: Commands {
             Button(String(localized: "Check for Updates...")) { self.services.updater.checkForUpdates() }
                 .disabled(!self.services.updater.canCheckForUpdates)
             Divider()
-            Button(String(localized: "What's New in Musik")) {
+            Button(String(localized: "What's New in Musicc")) {
                 Task { await self.model.presentWhatsNew(respectingPresentedVersions: false) }
             }
         }
@@ -56,7 +56,7 @@ struct MusikCommands: Commands {
                 .keyboardShortcut("m", modifiers: [.command, .shift])
                 Divider()
             }
-            Button(String(localized: "Musik"), action: self.showMainWindow)
+            Button(String(localized: "Musicc"), action: self.showMainWindow)
                 .keyboardShortcut("0", modifiers: .command)
         }
     }
@@ -118,6 +118,8 @@ struct MusikCommands: Commands {
             ForEach(AppAppearance.allCases) { Text($0.displayName).tag($0) }
         }
         .pickerStyle(.menu)
+        .disabled(ThemeStore.shared.controllingTheme != nil)
+        .help(ThemeStore.shared.controllingTheme?.pausedSettingsExplanation ?? "")
     }
 
     private var repeatTitle: String {

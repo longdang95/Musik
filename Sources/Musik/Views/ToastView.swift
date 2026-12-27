@@ -12,11 +12,11 @@ struct ToastView: View {
             HStack(spacing: 10) {
                 Image(systemName: self.isError ? "exclamationmark.triangle.fill" : "info.circle.fill")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(self.isError ? .red : .blue)
+                    .foregroundStyle(self.isError ? AnyShapeStyle(.red) : AnyShapeStyle(.skin(\.accent, else: .blue)))
 
                 Text(self.message)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.skinPrimary)
                     .lineLimit(2)
 
                 Spacer(minLength: 0)
@@ -27,7 +27,7 @@ struct ToastView: View {
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.skinSecondary)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(String(localized: "Dismiss"))

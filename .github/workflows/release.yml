@@ -196,7 +196,7 @@ jobs:
           if [ "$SIGNING_MODE" = "developer-id" ]; then
             VERIFY_ARGS+=(--require-developer-id)
           fi
-          Scripts/verify-release-app.sh "${VERIFY_ARGS[@]}" .build/app/Musik.app
+          Scripts/verify-release-app.sh "${VERIFY_ARGS[@]}" .build/app/Musicc.app
 
       - name: Cache Homebrew
         id: cache-homebrew
@@ -214,10 +214,10 @@ jobs:
         env:
           EXPECTED_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          APP_PATH=".build/app/Musik.app"
+          APP_PATH=".build/app/Musicc.app"
 
           if [ ! -d "$APP_PATH" ]; then
-            echo "Error: Could not find Musik.app"
+            echo "Error: Could not find Musicc.app"
             exit 1
           fi
 
@@ -244,13 +244,13 @@ jobs:
           fi
 
           create-dmg \
-            --volname "Musik" \
+            --volname "Musicc" \
             --window-pos 200 120 \
             --window-size 660 400 \
             --icon-size 100 \
-            --icon "Musik.app" 180 190 \
+            --icon "Musicc.app" 180 190 \
             --app-drop-link 480 190 \
-            --hide-extension "Musik.app" \
+            --hide-extension "Musicc.app" \
             --no-internet-enable \
             musik.dmg \
             "$APP_PATH"
@@ -454,17 +454,17 @@ jobs:
             sha256 "$SHA256"
 
             url "https://github.com/longdang95/Musik/releases/download/v#{version}/musik-v#{version}.dmg"
-            name "Musik"
+            name "Musicc"
             desc "Native YouTube Music client"
             homepage "https://github.com/longdang95/Musik"
 
             auto_updates true
             depends_on macos: :sequoia
 
-            app "Musik.app"
+            app "Musicc.app"
 
             postflight_steps do
-              run "/usr/bin/xattr", args: ["-cr", "{{appdir}}/Musik.app"], sudo: false
+              run "/usr/bin/xattr", args: ["-cr", "{{appdir}}/Musicc.app"], sudo: false
             end
 
             zap trash: [
@@ -513,9 +513,9 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
               <channel>
-                  <title>Musik Updates</title>
+                  <title>Musicc Updates</title>
                   <link>https://github.com/${RELEASES_REPO}/releases</link>
-                  <description>Most recent updates for Musik, a native macOS YouTube Music client.</description>
+                  <description>Most recent updates for Musicc, a native macOS YouTube Music client.</description>
                   <language>en</language>
 
                   <item>
@@ -544,5 +544,5 @@ jobs:
           if gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ARTIFACT_FILENAME" appcast.xml --repo "$RELEASES_REPO" --clobber
           else
-            gh release create "$TAG" "$ARTIFACT_FILENAME" appcast.xml --repo "$RELEASES_REPO" --title "$TAG" --notes "Musik ${VERSION}" $PRERELEASE_FLAG
+            gh release create "$TAG" "$ARTIFACT_FILENAME" appcast.xml --repo "$RELEASES_REPO" --title "$TAG" --notes "Musicc ${VERSION}" $PRERELEASE_FLAG
           fi

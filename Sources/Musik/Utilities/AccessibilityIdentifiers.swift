@@ -39,6 +39,12 @@ enum AccessibilityID {
     enum MiniPlayer {
         static let container = "miniPlayer"
         static let playPauseButton = "miniPlayer.playPause"
+        static let playButton = "miniPlayer.play"
+        static let pauseButton = "miniPlayer.pause"
+        static let stopButton = "miniPlayer.stop"
+        static let searchButton = "miniPlayer.search"
+        static let equalizerButton = "miniPlayer.equalizer"
+        static let sizeButton = "miniPlayer.size"
         static let previousButton = "miniPlayer.previous"
         static let nextButton = "miniPlayer.next"
         static let likeButton = "miniPlayer.like"
@@ -46,6 +52,7 @@ enum AccessibilityID {
         static let repeatButton = "miniPlayer.repeat"
         static let closeButton = "miniPlayer.close"
         static let minimizeButton = "miniPlayer.minimize"
+        static let menuButton = "miniPlayer.menu"
         static let expandButton = "miniPlayer.expand"
         static let panelToggleButton = "miniPlayer.panelToggle"
         static let lyricsButton = "miniPlayer.lyrics"
@@ -54,8 +61,17 @@ enum AccessibilityID {
         static let airplayButton = "miniPlayer.airplay"
         static let volumeButton = "miniPlayer.volumeButton"
         static let seekSlider = "miniPlayer.seekSlider"
+        static let volumeSlider = "miniPlayer.volumeSlider"
         static let trackTitle = "miniPlayer.trackTitle"
         static let trackArtist = "miniPlayer.trackArtist"
+        static let visualizerButton = "miniPlayer.visualizer"
+        static let queueView = "miniPlayer.queueView"
+        static let queueScroller = "miniPlayer.queueScroller"
+        static let queueCloseButton = "miniPlayer.queueClose"
+
+        static func queueRow(index: Int) -> String {
+            "miniPlayer.queueRow.\(index)"
+        }
     }
 
     enum DynamicIsland {

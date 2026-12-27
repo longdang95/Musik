@@ -4,6 +4,7 @@ import Foundation
 final class AudioSpectrumAnalyzer {
     static let fftSize = 1024
     static let hopSize = fftSize / 2
+    static let waveformStride = 8
     static let minimumFrequency: Float = 50
     static let maximumFrequency: Float = 12000
     static let floorDB: Float = -64
@@ -34,6 +35,7 @@ final class AudioSpectrumAnalyzer {
     private var outputReal: [Float]
     private var outputImag: [Float]
     private(set) var levels: AudioSpectrumLevels
+    private(set) var waveform = AudioWaveform()
 
     init(sampleRate: Float, bandCount: Int) {
         guard let setup = vDSP_DFT_zrop_CreateSetup(nil, vDSP_Length(Self.fftSize), .FORWARD) else {
@@ -93,6 +95,10 @@ final class AudioSpectrumAnalyzer {
             let current = self.levels[band]
             let coefficient = target > current ? Self.attack : Self.release
             self.levels[band] = current + (target - current) * coefficient
+        }
+        let oldest = start + Self.fftSize - AudioWaveform.count * Self.waveformStride
+        for index in 0 ..< AudioWaveform.count {
+            self.waveform[index] = self.ring[(oldest + index * Self.waveformStride) % Self.fftSize]
         }
     }
 

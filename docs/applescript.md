@@ -1,8 +1,8 @@
 # AppleScript Support
 
-Musik supports AppleScript for automation with tools like Raycast, Alfred, and Shortcuts.
+Musicc supports AppleScript for automation with tools like Raycast, Alfred, and Shortcuts.
 
-For Shortcuts and Siri, Musik also provides native actions that need no scripting; see [Shortcuts, Siri, and Spotlight](shortcuts.md).
+For Shortcuts and Siri, Musicc also provides native actions that need no scripting; see [Shortcuts, Siri, and Spotlight](shortcuts.md).
 
 ## Available Commands
 
@@ -32,7 +32,7 @@ For Shortcuts and Siri, Musik also provides native actions that need no scriptin
 ### Basic Playback Control
 
 ```applescript
-tell application "Musik"
+tell application "Musicc"
     play
     set volume 50
     toggle shuffle
@@ -42,15 +42,15 @@ end tell
 ### Play a YouTube Music item by video ID
 
 ```applescript
-tell application "Musik" to play video "dQw4w9WgXcQ"
+tell application "Musicc" to play video "dQw4w9WgXcQ"
 ```
 
-For regular YouTube video links, use the URL routing documented in [URL Scheme and YouTube Links](url-scheme.md), for example `open -a Musik "https://youtu.be/VIDEO_ID"`.
+For regular YouTube video links, use the URL routing documented in [URL Scheme and YouTube Links](url-scheme.md), for example `open -a Musicc "https://youtu.be/VIDEO_ID"`.
 
 ### Get Player State
 
 ```applescript
-tell application "Musik"
+tell application "Musicc"
     get player info
 end tell
 ```
@@ -112,7 +112,7 @@ When App Mode is set to **YouTube Only**, `get player info` returns only the `vi
 ### Get Play Queue
 
 ```applescript
-tell application "Musik"
+tell application "Musicc"
     get play queue
 end tell
 ```
@@ -148,7 +148,7 @@ Returns JSON with the current playing queue:
 ### Play Specific Track from Queue
 
 ```applescript
-tell application "Musik"
+tell application "Musicc"
     play track at index 2
 end tell
 ```
@@ -158,7 +158,7 @@ end tell
 ### Build the Queue by Video ID
 
 ```applescript
-tell application "Musik"
+tell application "Musicc"
     -- Replace the queue and start playing the second video
     play videos {"CLNaOxz3dr4", "SNNCW_DDAn4", "dQw4w9WgXcQ"} starting at 2
 
@@ -186,37 +186,37 @@ end tell
 
 ```bash
 # Control playback
-osascript -e 'tell application "Musik" to play'
-osascript -e 'tell application "Musik" to pause'
-osascript -e 'tell application "Musik" to next track'
+osascript -e 'tell application "Musicc" to play'
+osascript -e 'tell application "Musicc" to pause'
+osascript -e 'tell application "Musicc" to next track'
 
 # Set volume (0-100)
-osascript -e 'tell application "Musik" to set volume 75'
+osascript -e 'tell application "Musicc" to set volume 75'
 
 # Toggle modes
-osascript -e 'tell application "Musik" to toggle shuffle'
-osascript -e 'tell application "Musik" to cycle repeat'
+osascript -e 'tell application "Musicc" to toggle shuffle'
+osascript -e 'tell application "Musicc" to cycle repeat'
 
 # Get player info as JSON
-osascript -e 'tell application "Musik" to get player info'
+osascript -e 'tell application "Musicc" to get player info'
 
 # Parse with jq
-osascript -e 'tell application "Musik" to get player info' | jq '.currentTrack.name'
+osascript -e 'tell application "Musicc" to get player info' | jq '.currentTrack.name'
 
 # Get play queue as JSON
-osascript -e 'tell application "Musik" to get play queue'
+osascript -e 'tell application "Musicc" to get play queue'
 
 # Play track at index 2 (1-based index)
-osascript -e 'tell application "Musik" to play track at index 2'
+osascript -e 'tell application "Musicc" to play track at index 2'
 
 # Replace the queue by video ID and start at the second video
-osascript -e 'tell application "Musik" to play videos {"CLNaOxz3dr4", "SNNCW_DDAn4"} starting at 2'
+osascript -e 'tell application "Musicc" to play videos {"CLNaOxz3dr4", "SNNCW_DDAn4"} starting at 2'
 
 # Insert a video after the current track
-osascript -e 'tell application "Musik" to add to queue {"CLNaOxz3dr4"} with next'
+osascript -e 'tell application "Musicc" to add to queue {"CLNaOxz3dr4"} with next'
 
 # Remove a video from the queue
-osascript -e 'tell application "Musik" to remove from queue "CLNaOxz3dr4"'
+osascript -e 'tell application "Musicc" to remove from queue "CLNaOxz3dr4"'
 ```
 
 ## Error Handling
@@ -224,7 +224,7 @@ osascript -e 'tell application "Musik" to remove from queue "CLNaOxz3dr4"'
 If the player service is not yet initialized (e.g., during app launch), commands will return AppleScript error `-1728` with the message "Player service not initialized."
 
 ```applescript
-tell application "Musik"
+tell application "Musicc"
     try
         play
     on error errMsg number errNum
@@ -241,24 +241,24 @@ end tell
 #!/bin/bash
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title Play/Pause Musik
+# @raycast.title Play/Pause Musicc
 # @raycast.mode silent
 
-osascript -e 'tell application "Musik" to playpause'
+osascript -e 'tell application "Musicc" to playpause'
 ```
 
 ### Alfred Workflow
 
 Create a keyword trigger that runs:
 ```bash
-osascript -e 'tell application "Musik" to play'
+osascript -e 'tell application "Musicc" to play'
 ```
 
 ### Shortcuts
 
 Use the "Run AppleScript" action with:
 ```applescript
-tell application "Musik"
+tell application "Musicc"
     playpause
 end tell
 ```

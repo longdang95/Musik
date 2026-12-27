@@ -34,7 +34,7 @@ struct PlaybackStatisticsButton: View {
             .accessibilityValue(Text(verbatim: label))
             .help(String(localized: "Playback Details") + " · \(label)")
             .popover(isPresented: self.$isPresented) {
-                PlaybackDetails()
+                PlaybackDetails().skinPopover()
             }
         }
     }

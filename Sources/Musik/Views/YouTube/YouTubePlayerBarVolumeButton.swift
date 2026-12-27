@@ -50,7 +50,7 @@ struct YouTubePlayerBarVolumeButton: View {
             .frame(width: 46, height: 168)
             .background {
                 Capsule()
-                    .fill(self.colorScheme == .dark ? .black.opacity(0.22) : .white.opacity(0.72))
+                    .fill(.skin(\.base, opacity: 0.8, else: self.colorScheme == .dark ? Color.black.opacity(0.22) : .white.opacity(0.72)))
             }
             .compatGlass(interactive: true, tint: self.colorScheme == .dark ? .white.opacity(0.10) : .black.opacity(0.06), in: .capsule)
             .shadow(color: self.colorScheme == .dark ? .black.opacity(0.36) : .black.opacity(0.18), radius: 14, y: 5)

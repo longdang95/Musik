@@ -14,7 +14,7 @@ enum MainWindowLayout {
     static func isPrimaryWindow(_ window: NSWindow) -> Bool {
         window.identifier?.rawValue == self.sceneIdentifier
             || [self.sceneIdentifier, self.autosaveName].contains(window.frameAutosaveName)
-            || window.title == "Musik"
+            || window.title == "Musicc"
     }
 
     @MainActor

@@ -10,7 +10,7 @@ final class SettingsManager {
         case appearance, appSource, appExperience, showNowPlayingNotifications, defaultLaunchPage
         case hapticFeedbackEnabled, rememberPlaybackSettings, lastFMEnabled, enabledServices
         case scrobblePercentThreshold, scrobbleMinSeconds, mediaControlStyle, playbackAudioQuality
-        case syncedLyricsEnabled, romanizationEnabled, contentLanguage, keepMiniPlayerOnTop, keepYouTubeVideoOnTop, showDynamicIsland
+        case syncedLyricsEnabled, romanizationEnabled, contentLanguage, keepMiniPlayerOnTop, keepYouTubeVideoOnTop, showDynamicIsland, winampDoubleSize, winampPlaylistOpen
         case smartShuffleEnabled, smartShuffleSuggestEveryN, smartShuffleBurst, smartShuffleSuggestionsAhead
         case ambientBackdropEnabled, ambientBackdropStyle, popOutVideoOnNavigateAway, autoAdvanceShorts
         case showYouTubeControlsOnVideo, swipeToGoBackEnabled, hiddenPlayerBarControls, hiddenYouTubePlayerBarControls
@@ -18,16 +18,12 @@ final class SettingsManager {
         case dynamicIslandEqualizerBarCount
         case deepColorMatchEnabled, matchesHomeBackground, animatesBackground, backgroundStyle, progressiveBlurEnabled
         case useLegacyMacOS15UI, transitionStyle, crossfadeSeconds
-        case collapsedSidebarSections
+        case collapsedSidebarSections, theme, winampVisualizerMode
 
         var name: String {
             self == .useLegacyMacOS15UI ? "settings.debug.\(rawValue)" : "settings.\(rawValue)"
         }
     }
-
-    static let smartShuffleSuggestEveryNRange = 1 ... 6
-    static let smartShuffleBurstRange = 1 ... 5
-    static let smartShuffleSuggestionsAheadRange = 5 ... 100
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let applyLocalization: (String?) -> Void
@@ -37,6 +33,19 @@ final class SettingsManager {
             guard self.appearance != oldValue else { return }
             self.save(self.appearance.rawValue, .appearance)
             self.appearance.apply()
+        }
+    }
+
+    var themeID: Theme.ID {
+        didSet { self.save(self.themeID, .theme) }
+    }
+
+    var winamp = WinampSettings() {
+        didSet {
+            guard self.winamp != oldValue else { return }
+            self.save(self.winamp.layout.isDoubleSize, .winampDoubleSize)
+            self.save(self.winamp.layout.isPlaylistOpen, .winampPlaylistOpen)
+            self.save(self.winamp.visualizerMode.rawValue, .winampVisualizerMode)
         }
     }
 
@@ -79,16 +88,17 @@ final class SettingsManager {
         }
     }
 
-    var smartShuffleSuggestEveryN: Int {
-        didSet { self.saveClamped(\.smartShuffleSuggestEveryN, Self.smartShuffleSuggestEveryNRange, .smartShuffleSuggestEveryN) }
-    }
-
-    var smartShuffleBurst: Int {
-        didSet { self.saveClamped(\.smartShuffleBurst, Self.smartShuffleBurstRange, .smartShuffleBurst) }
-    }
-
-    var smartShuffleSuggestionsAhead: Int {
-        didSet { self.saveClamped(\.smartShuffleSuggestionsAhead, Self.smartShuffleSuggestionsAheadRange, .smartShuffleSuggestionsAhead) }
+    var smartShuffle: SmartShuffle.Config {
+        didSet {
+            guard self.smartShuffle == self.smartShuffle.clamped else {
+                self.smartShuffle = self.smartShuffle.clamped
+                return
+            }
+            self.save(self.smartShuffle.isEnabled, .smartShuffleEnabled)
+            self.save(self.smartShuffle.suggestEveryN, .smartShuffleSuggestEveryN)
+            self.save(self.smartShuffle.burst, .smartShuffleBurst)
+            self.save(self.smartShuffle.suggestionsAhead, .smartShuffleSuggestionsAhead)
+        }
     }
 
     var hiddenPlayerBarControls: Set<PlayerBarControl> {
@@ -171,10 +181,6 @@ final class SettingsManager {
         didSet { self.save(self.showDynamicIsland, .showDynamicIsland) }
     }
 
-    var smartShuffleEnabled: Bool {
-        didSet { self.save(self.smartShuffleEnabled, .smartShuffleEnabled) }
-    }
-
     var popOutVideoOnNavigateAway: Bool {
         didSet { self.save(self.popOutVideoOnNavigateAway, .popOutVideoOnNavigateAway) }
     }
@@ -223,18 +229,19 @@ final class SettingsManager {
     }
 
     convenience init(defaults: UserDefaults = .standard, applyLocalization: ((String?) -> Void)? = nil) {
-        let load = Loader(defaults: defaults)
+        let load = SettingsLoader(defaults: defaults)
         self.init(load: load, applyLocalization: applyLocalization ?? load.applyLocalization)
+        self.winamp = load.winampSettings()
         self.applyLocalization(self.contentLanguage.languageCode)
     }
 
-    private init(load: Loader, applyLocalization: @escaping (String?) -> Void) {
+    private init(load: SettingsLoader, applyLocalization: @escaping (String?) -> Void) {
         self.defaults = load.defaults
         self.applyLocalization = applyLocalization
         self.appearance = load.raw(.appearance, .system)
-        let experience = load.raw(.appExperience, AppExperience.both)
-        self.appExperience = experience
-        self.appSource = load.source(for: experience)
+        self.themeID = load.value(.theme, Theme.standard.id)
+        self.appExperience = load.raw(.appExperience, .both)
+        self.appSource = load.source()
         self.contentLanguage = load.raw(.contentLanguage, .system)
         self.defaultLaunchPage = load.raw(.defaultLaunchPage, .home)
         self.mediaControlStyle = load.raw(.mediaControlStyle, .nextPreviousTrack)
@@ -252,10 +259,7 @@ final class SettingsManager {
         self.keepMiniPlayerOnTop = load.value(.keepMiniPlayerOnTop, false)
         self.keepYouTubeVideoOnTop = load.value(.keepYouTubeVideoOnTop, false)
         self.showDynamicIsland = load.value(.showDynamicIsland, true)
-        self.smartShuffleEnabled = load.value(.smartShuffleEnabled, true)
-        self.smartShuffleSuggestEveryN = load.clamped(.smartShuffleSuggestEveryN, 3, Self.smartShuffleSuggestEveryNRange)
-        self.smartShuffleBurst = load.clamped(.smartShuffleBurst, 1, Self.smartShuffleBurstRange)
-        self.smartShuffleSuggestionsAhead = load.clamped(.smartShuffleSuggestionsAhead, 20, Self.smartShuffleSuggestionsAheadRange)
+        self.smartShuffle = load.smartShuffle()
         self.popOutVideoOnNavigateAway = load.value(.popOutVideoOnNavigateAway, true)
         self.autoAdvanceShorts = load.value(.autoAdvanceShorts, true)
         self.showYouTubeControlsOnVideo = load.value(.showYouTubeControlsOnVideo, false)
@@ -298,98 +302,5 @@ final class SettingsManager {
             self[keyPath: keyPath] = clamped
         }
         self.save(clamped, key)
-    }
-}
-
-private struct Loader {
-    let defaults: UserDefaults
-
-    @MainActor func applyLocalization(_ language: String?) {
-        if self.defaults === UserDefaults.standard {
-            AppLocalization.setLanguage(language)
-        }
-    }
-
-    func value<Value>(_ key: SettingsManager.Key, _ fallback: Value) -> Value {
-        self.defaults.object(forKey: key.name) as? Value ?? fallback
-    }
-
-    func raw<Value: RawRepresentable<String>>(_ key: SettingsManager.Key, _ fallback: Value) -> Value {
-        self.defaults.string(forKey: key.name).flatMap(Value.init(rawValue:)) ?? fallback
-    }
-
-    func dynamicIslandAppearance() -> DynamicIslandAppearance {
-        let original = DynamicIslandAppearance()
-        return DynamicIslandAppearance(
-            background: self.raw(.dynamicIslandBackground, original.background),
-            textColor: self.raw(.dynamicIslandTextColor, original.textColor),
-            captionSize: self.raw(.dynamicIslandCaptionSize, original.captionSize),
-            fontStyle: self.raw(.dynamicIslandFontStyle, original.fontStyle),
-            equalizerSkin: self.raw(.dynamicIslandEqualizerSkin, original.equalizerSkin),
-            equalizerBarCount: self.clamped(
-                .dynamicIslandEqualizerBarCount, original.equalizerBarCount, DynamicIslandEqualizerStyle.barCounts
-            )
-        )
-    }
-
-    func source(for experience: AppExperience) -> AppSource {
-        let source = experience.resolvedSource(for: self.raw(.appSource, .music))
-        self.defaults.set(source.rawValue, forKey: SettingsManager.Key.appSource.name)
-        return source
-    }
-
-    func debugFlag(_ key: SettingsManager.Key) -> Bool {
-        #if DEBUG
-            self.value(key, false)
-        #else
-            false
-        #endif
-    }
-
-    func clamped(_ key: SettingsManager.Key, _ fallback: Int, _ range: ClosedRange<Int>) -> Int {
-        self.value(key, fallback).clamped(to: range)
-    }
-
-    func set<Control: RawRepresentable<String>>(_ key: SettingsManager.Key) -> Set<Control> {
-        Set((self.defaults.stringArray(forKey: key.name) ?? []).compactMap(Control.init(rawValue:)))
-    }
-
-    func backgroundStyle() -> ColorMatchStyle {
-        let key = SettingsManager.Key.backgroundStyle.name
-        if self.defaults.object(forKey: key) != nil {
-            return self.raw(.backgroundStyle, .still)
-        }
-        let legacyStyle = self.defaults.string(forKey: SettingsManager.Key.ambientBackdropStyle.name)
-        let ambient = self.value(.ambientBackdropEnabled, ["soft", "glow", "live"].contains(legacyStyle ?? ""))
-        let enabledKey = SettingsManager.Key.deepColorMatchEnabled.name
-        if self.defaults.object(forKey: enabledKey) == nil, ambient {
-            self.defaults.set(true, forKey: enabledKey)
-        }
-        let style: ColorMatchStyle = if ambient, legacyStyle == "live" {
-            .live
-        } else if self.value(.animatesBackground, false) || (ambient && legacyStyle == "glow") {
-            .animated
-        } else {
-            .still
-        }
-        self.defaults.set(style.rawValue, forKey: key)
-        return style
-    }
-
-    func enabledServices() -> [String: Bool] {
-        if let stored = self.defaults.dictionary(forKey: SettingsManager.Key.enabledServices.name) as? [String: Bool] {
-            return stored
-        }
-        let legacyKey = SettingsManager.Key.lastFMEnabled.name
-        guard let legacy = self.defaults.object(forKey: legacyKey) as? Bool else { return [:] }
-        self.defaults.set(["Last.fm": legacy], forKey: SettingsManager.Key.enabledServices.name)
-        self.defaults.removeObject(forKey: legacyKey)
-        return ["Last.fm": legacy]
-    }
-}
-
-private extension Int {
-    func clamped(to range: ClosedRange<Int>) -> Int {
-        Swift.min(Swift.max(self, range.lowerBound), range.upperBound)
     }
 }

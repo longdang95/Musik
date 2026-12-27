@@ -42,7 +42,7 @@ struct SearchProbe {
         print("\n🧭 Probing \(probes.count) live filter chip(s): \(probes.map(\.label).joined(separator: ", "))")
         let unsupported = probes.map(\.label).filter { !SearchAudit.musikFilterLabels.contains($0) }
         if !unsupported.isEmpty {
-            print("   Filter chips without a dedicated Musik filter: \(unsupported.joined(separator: ", "))")
+            print("   Filter chips without a dedicated Musicc filter: \(unsupported.joined(separator: ", "))")
         }
         for probe in probes {
             do {
@@ -64,7 +64,7 @@ struct SearchProbe {
         }
         Self.show(SearchAudit.summary(json, sampleLimit: self.verbose ? 12 : 4, context: .firstPage), empty: "  ⚠️ No recognized YouTube Music search shape")
         if probe.label == "Podcasts" {
-            print("  • Musik uses a dedicated podcast-show parser for this filter.")
+            print("  • Musicc uses a dedicated podcast-show parser for this filter.")
         }
         guard let token = SearchAudit.continuationToken(json) else { return print("  • Continuation probe: none offered") }
         let (next, nextStatus) = try await self.api.json("search", ["continuation": .string(token)], auth: self.credentials)

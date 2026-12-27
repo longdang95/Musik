@@ -3,8 +3,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_BUNDLE="${ROOT_DIR}/.build/app/Musik.app"
-APP_PROCESS_PATTERN="Musik.app/Contents/MacOS/Musik"
+APP_BUNDLE="${ROOT_DIR}/.build/app/Musicc.app"
+APP_PROCESS_PATTERN="Musicc.app/Contents/MacOS/Musik"
 DEBUG_PROCESS_PATTERN="${ROOT_DIR}/.build/debug/Musik"
 RELEASE_PROCESS_PATTERN="${ROOT_DIR}/.build/release/Musik"
 LOCK_KEY="$(printf '%s' "${ROOT_DIR}" | shasum -a 256 | cut -c1-8)"
@@ -93,7 +93,7 @@ kill_all_musik() {
     sleep 0.2
   done
 
-  fail "Failed to kill all Musik instances."
+  fail "Failed to kill all Musicc instances."
 }
 
 for arg in "$@"; do
@@ -119,7 +119,7 @@ done
 
 acquire_lock
 
-log "==> Killing existing Musik instances"
+log "==> Killing existing Musicc instances"
 kill_all_musik
 
 if [[ "${RUN_LINT}" == "1" ]]; then
@@ -142,7 +142,7 @@ fi
 
 for _ in {1..10}; do
   if pgrep -f "${APP_PROCESS_PATTERN}" >/dev/null 2>&1; then
-    log "✅ Musik is running."
+    log "✅ Musicc is running."
     exit 0
   fi
   sleep 0.4

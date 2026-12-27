@@ -243,10 +243,10 @@ private struct Shape {
         containers.forEach { self.record($0) }
         if self.continuationEnvelope || !sectionLists.isEmpty {
             let parsed = "supported=\(self.parsed.values.reduce(0, +)) (\(Section.counts(self.parsed)))"
-            self.coverage = ["Current Musik parser reachability: \(parsed), unhandled cards=\(self.droppedCards), unhandled result rows=\(self.droppedRows)"]
-                + (self.ignored.isEmpty ? [] : ["Current Musik ignored sections: \(Section.counts(self.ignored))"])
+            self.coverage = ["Current Musicc parser reachability: \(parsed), unhandled cards=\(self.droppedCards), unhandled result rows=\(self.droppedRows)"]
+                + (self.ignored.isEmpty ? [] : ["Current Musicc ignored sections: \(Section.counts(self.ignored))"])
         } else if case .object = contents {
-            self.coverage = ["Current Musik parser reachability: unsupported response root"]
+            self.coverage = ["Current Musicc parser reachability: unsupported response root"]
         }
     }
 

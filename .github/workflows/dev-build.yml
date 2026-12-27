@@ -71,14 +71,14 @@ jobs:
           Scripts/build-app.sh release
 
       - name: Verify packaged app
-        run: Scripts/verify-release-app.sh .build/app/Musik.app
+        run: Scripts/verify-release-app.sh .build/app/Musicc.app
 
       - name: Create DMG
         run: |
-          APP_PATH=".build/app/Musik.app"
+          APP_PATH=".build/app/Musicc.app"
 
           if [ ! -d "$APP_PATH" ]; then
-            echo "Error: Could not find Musik.app"
+            echo "Error: Could not find Musicc.app"
             exit 1
           fi
 
@@ -92,7 +92,7 @@ jobs:
           image_mib=$(( (source_kib + source_kib / 4 + 65536 + 1023) / 1024 ))
           echo "Creating a ${image_mib} MiB disk image"
 
-          hdiutil create -volname "Musik-dev" \
+          hdiutil create -volname "Musicc-dev" \
             -size "${image_mib}m" \
             -srcfolder dmg_contents \
             -ov -format UDZO \

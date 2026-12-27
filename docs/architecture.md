@@ -1,6 +1,6 @@
 # Architecture & Services
 
-This document provides detailed information about Musik's architecture, services, and design patterns. Musik now has two parallel content sources over the same Google login: YouTube Music (`.music`, default) and regular YouTube (`.video`). Shared infrastructure handles auth, settings, caching, images, and media keys; source-specific clients, models, parsers, view models, and playback WebViews keep the two experiences isolated.
+This document provides detailed information about Musicc's architecture, services, and design patterns. Musicc now has two parallel content sources over the same Google login: YouTube Music (`.music`, default) and regular YouTube (`.video`). Shared infrastructure handles auth, settings, caching, images, and media keys; source-specific clients, models, parsers, view models, and playback WebViews keep the two experiences isolated.
 
 ## Core Structure
 
@@ -14,7 +14,7 @@ Sources/
       ├── Models/       → Data types (Song, Playlist, Album, Artist, etc.)
       ├── Services/     → Business logic
       │   ├── API/      → YTMusicClient, YouTubeClient, Parsers/
-      │   ├── Audio/    → EqualizerService, EqualizerAudioEngine, AudioSpectrumTap, AudioSpectrumAnalyzer, ProcessTap, BiquadFilter
+      │   ├── Audio/    → EqualizerService, EqualizerAudioEngine, AudioSpectrumMonitor, AudioSpectrumTap, AudioSpectrumAnalyzer, ProcessTap, AggregateDeviceRegistry, BiquadFilter
       │   ├── Auth/     → AuthService (login state machine)
       │   ├── Library/  → Library identity and optimistic reconciliation modules
       │   ├── Player/   → PlayerService, YouTubePlayerService, PlaybackArbiter, NowPlayingManager, queue metadata and album playback actions
@@ -306,7 +306,7 @@ Remote command center integration for media key support:
 - Registers `MPRemoteCommandCenter` handlers
 - Handles media keys (play/pause, next, previous, seek)
 - Routes commands to `PlayerService` / `YouTubePlayerService` based on the active source
-- For music, publishes playback state only: WebKit's card is the single Musik entry, and the state keeps the Play key on Musik after a pause. YouTube video publishes a tagged minimal entry (title, channel) ([ADR-0050](adr/0050-single-now-playing-entry.md))
+- For music, publishes playback state only: WebKit's card is the single Musicc entry, and the state keeps the Play key on Musicc after a pause. YouTube video publishes a tagged minimal entry (title, channel) ([ADR-0050](adr/0050-single-now-playing-entry.md))
 - The music page forwards its play and pause media-session actions (and next/previous in the next/previous control style) over the bridge (`REMOTE_*`), and they go through the same native transport queue as media keys
 - Admits App Intents transport commands through the same ingress (`handleAppIntentCommand`)
 
@@ -386,6 +386,18 @@ Posts local notifications when the current track changes:
 
 Publishes `isConnected` from an `NWPathMonitor` path update handler.
 
+### ThemeStore
+
+**File**: `Sources/Musik/Services/Themes/ThemeStore.swift`
+
+Owns the themes, the selection and the active classic Winamp skin. The skin saved in `SettingsManager.themeID` is read when the store is created, falling back to Default. `select(_:)` loads another one off the main actor and keeps the current look until it is ready. `activeSkin` is `nil` under Default, and `previews` holds each theme's small image or the reason it can't be used. `add(_:)` checks a `.wsz` file and copies it into `SkinLibrary`'s folder, and `remove(_:)` deletes an added skin. `ThemeStore+WindowColors.swift` derives the main window's colors from the active skin. See [ADR-0066](adr/0066-themes-and-winamp-skins.md).
+
+### WinampPlayer
+
+**File**: `Sources/Musik/Views/Winamp/WinampPlayer.swift`
+
+Maps points on the active skin to controls and turns them into `PlayerService` calls, and lists the sprites to draw. It holds only which control is held and the position being dragged to. `MiniPlayerWindow` shows it in place of the standard mini player while a skin is active, and `MiniPlayerContent` gives the window its size and style. See [ADR-0067](adr/0067-winamp-player.md). `WinampPlaylist` does the same for the queue shown below the player. `WinampVisualizerView` draws the bars and oscilloscope; it and the Dynamic Island equalizer each follow the music through their own `AudioSpectrumMonitor` ([ADR-0068](adr/0068-winamp-visualizer.md)).
+
 ### SettingsManager
 
 **File**: `Sources/Musik/Services/SettingsManager.swift`
@@ -399,6 +411,8 @@ Manages user preferences persisted via `UserDefaults`:
 | `appSource` | `AppSource` | `.music` | Active source toggle (`.music` for YouTube Music, `.video` for regular YouTube) |
 | `hapticFeedbackEnabled` | `Bool` | `true` | Force Touch feedback |
 | `rememberPlaybackSettings` | `Bool` | `false` | Persist shuffle/repeat state |
+| `themeID` | `Theme.ID` | `default` | Selected theme |
+| `winamp` | `WinampSettings` | double size, playlist closed, spectrum | Size, playlist and visualizer of the Winamp player |
 | `syncedLyricsEnabled` | `Bool` | `true` | Enable synced lyrics provider lookup before plain lyrics fallback |
 | `popOutVideoOnNavigateAway` | `Bool` | `true` | Pop a playing YouTube video into the floating window when navigating away; when off, playback stops |
 | `autoAdvanceShorts` | `Bool` | `true` | Move the Shorts pager to the next short when the playing one ends |
@@ -536,7 +550,7 @@ Provides AppleScript support for external automation via NSScriptCommand subclas
 
 **Usage**:
 ```applescript
-tell application "Musik"
+tell application "Musicc"
     play
     set volume 50
     get player info  -- Returns JSON string
@@ -964,7 +978,7 @@ PlayerBarMusicTimeline(scrub: $scrub, segments: segments)
 PlayerBarProgressLane(scrub: $scrub, progress: playerService.progress, duration: playerService.duration, ...)
 ```
 
-- `PlayerBarMusicTimeline`, `PlayerBarMixTracksMenu`, `SeekSlider`, and `YouTubePlayerBarTimelineLane` are the only player views that read progress. Don't add progress reads to `PlayerBar`, `MiniPlayerWindow`, `DynamicIslandView`, `FullScreenPlayerView`, or `YouTubePlayerBar`.
+- `PlayerBarMusicTimeline`, `PlayerBarMixTracksMenu`, `SeekSlider`, `WinampProgressView`, and `YouTubePlayerBarTimelineLane` are the only player views that read progress. Don't add progress reads to `PlayerBar`, `MiniPlayerWindow`, `DynamicIslandView`, `FullScreenPlayerView`, `WinampPlayerView`, or `YouTubePlayerBar`.
 - Compute values that don't depend on progress, such as mix segments, in the parent and pass them in.
 - `SeekScrub` is a value-type state (`idle`, `scrubbing`, `settling`). Per-tick reconciliation assigns it back only when it changes (`seekScrubbing(_:progress:identity:canSeek:)`), so a steady tick never invalidates the views that own it.
 
@@ -1036,7 +1050,7 @@ The app uses Apple's **Liquid Glass** design language introduced in macOS 26 whe
 
 ## Foundation Models (Apple Intelligence)
 
-Musik integrates Apple's on-device Foundation Models framework for AI-powered features. See [ADR-0005: Foundation Models Architecture](adr/0005-foundation-models-architecture.md) for detailed design decisions.
+Musicc integrates Apple's on-device Foundation Models framework for AI-powered features. See [ADR-0005: Foundation Models Architecture](adr/0005-foundation-models-architecture.md) for detailed design decisions.
 
 ### Architecture Overview
 

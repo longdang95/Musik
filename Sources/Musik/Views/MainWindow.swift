@@ -15,6 +15,7 @@ struct MainWindow: View {
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var settings = SettingsManager.shared
+    @State private var themes = ThemeStore.shared
     @State private var failOpenIdentity: UInt64?
 
     private var auth: AuthService {
@@ -50,7 +51,7 @@ struct MainWindow: View {
                     WhatsNewView(whatsNew: whatsNew) { self.model.dismissWhatsNew(requested: requested) }
                 }
             }
-            .withoutDeepColor()
+            .stockSheet()
         }
         .environment(\.navigationSwipeBackSuspended, self.showsCommandBar)
         .overlay { self.commandBarOverlay }
@@ -80,7 +81,7 @@ struct MainWindow: View {
         if self.auth.isCookieRestoreUnavailable {
             SignInRequiredView(
                 title: String(localized: "Sign-In Temporarily Unavailable"),
-                message: String(localized: "Musik could not read saved sign-in data. Retry to restore your session.")
+                message: String(localized: "Musicc could not read saved sign-in data. Retry to restore your session.")
             )
         } else if self.isReady {
             self.mainContent
@@ -93,7 +94,8 @@ struct MainWindow: View {
                     .frame(width: 20, height: 20)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .withoutDeepColor()
+            .environment(\.deepColorTheme, self.themes.windowTheme)
+            .tint(self.themes.windowTheme?.accent.color)
         }
     }
 
@@ -126,7 +128,7 @@ struct MainWindow: View {
     }
 
     private var hidesToolbarBackground: Bool {
-        self.settings.deepColorMatchEnabled || self.usesProgressiveBlur
+        self.themes.colorsWindow || self.usesProgressiveBlur
     }
 
     private var isShowingFullScreenPlayer: Bool {
@@ -208,6 +210,7 @@ struct MainWindow: View {
                         QueueView()
                     }
                 }
+                .foregroundStyle(.skinPrimary)
                 .frame(maxHeight: .infinity)
                 .padding(.top, 12)
                 .padding(.bottom, 76)

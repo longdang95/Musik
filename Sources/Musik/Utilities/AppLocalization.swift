@@ -3,7 +3,7 @@ import SwiftUI
 import Synchronization
 
 enum AppLocalization {
-    static let baseBundle = PackageResourceLookup.localizationBundle ?? Bundle.main
+    static let baseBundle = PackageResourceLookup.resourceBundle ?? Bundle.main
 
     private static let override = Mutex<(code: String?, bundle: Bundle?)>((nil, nil))
 

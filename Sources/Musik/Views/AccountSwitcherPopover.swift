@@ -31,6 +31,7 @@ struct AccountSwitcherPopover: View {
             .compatGlass(interactive: true, in: .rect(cornerRadius: 14))
             .compatGlassID("accountSwitcherPopover", in: self.popoverNamespace)
         }
+        .skinPopover()
         .accessibilityIdentifier(AccessibilityID.AccountSwitcher.container)
         .alert(
             String(localized: "Sign Out Incomplete"),
@@ -42,7 +43,7 @@ struct AccountSwitcherPopover: View {
             Button(String(localized: "OK"), role: .cancel) { self.signOutFailurePresented = false }
         } message: {
             Text(
-                "Musik could not remove saved sign-in data. Try signing out again before quitting.",
+                "Musicc could not remove saved sign-in data. Try signing out again before quitting.",
                 comment: "Sign-out durable storage failure message"
             )
         }
@@ -52,7 +53,7 @@ struct AccountSwitcherPopover: View {
         HStack {
             Text(String(localized: "Switch Account"))
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(.skinPrimary)
 
             Spacer()
 
@@ -81,18 +82,18 @@ struct AccountSwitcherPopover: View {
                     .overlay {
                         Image(systemName: "person.crop.circle")
                             .font(.system(size: 19))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.skinTertiary)
                     }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Guest Mode"))
                         .font(.body)
                         .fontWeight(self.authService.isGuestModeEnabled ? .semibold : .regular)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.skinPrimary)
 
                     Text(String(localized: "Browse without personalization"))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.skinSecondary)
                 }
 
                 Spacer()
@@ -100,7 +101,7 @@ struct AccountSwitcherPopover: View {
                 if self.authService.isGuestModeEnabled {
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(.skin(\.accent, else: Color.accentColor))
                         .accessibilityLabel(String(localized: "Selected"))
                 }
             }
@@ -123,14 +124,14 @@ struct AccountSwitcherPopover: View {
     private var guestRowBackground: some View {
         if self.authService.isGuestModeEnabled {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.accentColor.opacity(self.isGuestModeHovering ? 0.12 : 0.08))
+                .fill(.skinSurface(else: Color.accentColor.opacity(self.isGuestModeHovering ? 0.12 : 0.08)))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.18), lineWidth: 0.5)
+                        .strokeBorder(.skin(\.accent, opacity: 0.4, else: Color.accentColor.opacity(0.18)), lineWidth: 0.5)
                 }
         } else if self.isGuestModeHovering {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.primary.opacity(0.05))
+                .fill(.skin(\.surface, opacity: 0.4, else: Color.primary.opacity(0.05)))
         } else {
             Color.clear
         }
@@ -187,7 +188,7 @@ struct AccountSwitcherPopover: View {
             .contentShape(.rect(cornerRadius: 8))
         }
         .buttonStyle(.plain)
-        .foregroundStyle(self.isSignOutHovering ? Color.red : Color.secondary)
+        .foregroundStyle(self.isSignOutHovering ? AnyShapeStyle(Color.red) : AnyShapeStyle(.skin(\.secondary, else: Color.secondary)))
         .background(self.signOutBackground)
         .animation(.easeInOut(duration: 0.14), value: self.isSignOutHovering)
         .onHover { hovering in

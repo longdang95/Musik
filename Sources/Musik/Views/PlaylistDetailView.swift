@@ -76,7 +76,7 @@ struct PlaylistDetailView: View {
                         libraryViewModel: self.libraryViewModel
                     )
                 }
-                .withoutDeepColor()
+                .stockSheet()
             }
         }
     }

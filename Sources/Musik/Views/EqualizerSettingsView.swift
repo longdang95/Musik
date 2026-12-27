@@ -31,7 +31,7 @@ struct EqualizerSettingsView: View {
     private var outputSection: some View {
         Section {
             Toggle("Enable Equalizer", isOn: Binding(get: { self.settings.isEnabled }, set: { self.service.setEnabled($0) }))
-                .help(String(localized: "Processes Musik's audio output through a 6-band equalizer."))
+                .help(String(localized: "Processes Musicc's audio output through a 6-band equalizer."))
             self.statusRow
             HStack {
                 Spacer()
@@ -125,13 +125,13 @@ private struct StatusStyle {
             (self.icon, self.color, self.title, self.subtitle) = ("power.circle", .secondary, String(localized: "Off"), nil)
         case .active:
             (self.icon, self.color, self.title) = ("checkmark.circle.fill", .green, String(localized: "Active"))
-            self.subtitle = String(localized: "Equalizer is processing Musik's audio output.")
+            self.subtitle = String(localized: "Equalizer is processing Musicc's audio output.")
         case .standby:
             (self.icon, self.color, self.title) = ("pause.circle", .accentColor, String(localized: "Waiting for playback"))
             self.subtitle = String(localized: "The equalizer activates as soon as you press play.")
         case .permissionNeeded:
             (self.icon, self.color, self.title) = ("lock.shield", .orange, String(localized: "Permission needed"))
-            self.subtitle = String(localized: "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Musik, then toggle the equalizer on again.")
+            self.subtitle = String(localized: "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Musicc, then toggle the equalizer on again.")
         case let .error(message):
             (self.icon, self.color, self.title, self.subtitle) = ("exclamationmark.triangle.fill", .red, String(localized: "Engine error"), message)
         }

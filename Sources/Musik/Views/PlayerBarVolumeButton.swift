@@ -50,7 +50,7 @@ struct PlayerBarVolumeButton: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 16)
             .frame(width: 46, height: 168)
-            .background(isDark ? .black.opacity(0.22) : .white.opacity(0.72), in: .capsule)
+            .background(.skin(\.base, opacity: 0.8, else: isDark ? Color.black.opacity(0.22) : .white.opacity(0.72)), in: .capsule)
             .compatGlass(interactive: true, tint: isDark ? .white.opacity(0.10) : .black.opacity(0.06), in: .capsule)
             .shadow(color: .black.opacity(isDark ? 0.36 : 0.18), radius: 14, y: 5)
         }

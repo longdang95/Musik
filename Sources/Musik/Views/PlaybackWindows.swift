@@ -5,6 +5,7 @@ struct PlaybackWindows: ViewModifier {
     let showMainWindow: () -> Void
     let hideMainWindow: () -> Void
     @State private var settings = SettingsManager.shared
+    @Environment(\.openSettings) private var openSettings
 
     private var services: AppServices {
         self.model.services
@@ -19,7 +20,7 @@ struct PlaybackWindows: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content
+        self.followMiniPlayer(content)
             .task { self.startUp() }
             .onChange(of: self.player.transport.nativeQuality()) { self.player.audioPreferenceChanged() }
             .onChange(of: self.settings.nativeTransition) { self.player.nativeAudio?.prepareNext() }
@@ -48,12 +49,18 @@ struct PlaybackWindows: ViewModifier {
                 self.player.showQueue = false
             }
             .onChange(of: self.settings.appExperience) { self.experienceChanged($1) }
-            .onChange(of: self.player.isMiniPlayerVisible) { self.miniPlayerVisibilityChanged($1) }
-            .onChange(of: self.player.miniPlayerPanel) { MiniPlayerWindowController.shared.syncWindowState() }
-            .onChange(of: self.settings.keepMiniPlayerOnTop) { MiniPlayerWindowController.shared.syncWindowState() }
             .onChange(of: self.player.isDynamicIslandVisible) { self.dynamicIslandVisibilityChanged($1) }
             .onChange(of: self.settings.showDynamicIsland) { self.showDynamicIslandChanged($1) }
             .onChange(of: self.settings.keepYouTubeVideoOnTop) { YouTubeVideoWindowController.shared.syncWindowState() }
+    }
+
+    private func followMiniPlayer(_ content: Content) -> some View {
+        content
+            .onChange(of: self.player.isMiniPlayerVisible) { self.miniPlayerVisibilityChanged($1) }
+            .onChange(of: ThemeStore.shared.selected) { MiniPlayerWindowController.shared.themeDidChange() }
+            .onChange(of: self.settings.winamp.layout) { MiniPlayerWindowController.shared.syncWindowState(animated: false) }
+            .onChange(of: self.player.miniPlayerPanel) { MiniPlayerWindowController.shared.syncWindowState() }
+            .onChange(of: self.settings.keepMiniPlayerOnTop) { MiniPlayerWindowController.shared.syncWindowState() }
     }
 
     private func showVideoChanged(_ showVideo: Bool) {
@@ -102,7 +109,8 @@ struct PlaybackWindows: ViewModifier {
             playerService: self.player,
             client: self.services.client,
             syncedLyricsService: self.services.syncedLyrics,
-            authService: self.services.auth
+            authService: self.services.auth,
+            links: WinampPlayer.AppLinks(showSearch: self.showSearch, showEqualizer: self.showEqualizer, showLyrics: self.showLyrics)
         )
         guard self.player.miniPlayerMode == .switchFromMainWindow else { return }
         Task {
@@ -110,6 +118,26 @@ struct PlaybackWindows: ViewModifier {
             guard self.player.isMiniPlayerVisible, self.player.miniPlayerMode == .switchFromMainWindow else { return }
             self.hideMainWindow()
         }
+    }
+
+    private func showSearch() {
+        self.settings.appSource = .music
+        self.player.showFullScreenPlayer = false
+        self.showMainWindow()
+        self.model.activateSearch()
+    }
+
+    private func showEqualizer() {
+        self.model.settingsTab = .equalizer
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        self.openSettings()
+    }
+
+    private func showLyrics() {
+        self.settings.appSource = .music
+        self.player.showFullScreenPlayer = false
+        self.showMainWindow()
+        self.player.showLyrics = true
     }
 
     private func startUp() {

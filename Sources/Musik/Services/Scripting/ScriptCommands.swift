@@ -73,7 +73,7 @@ enum ScriptAction: String, CaseIterable, Sendable {
     @MainActor
     private static func player() throws(ScriptCommandError) -> PlayerService {
         guard SettingsManager.shared.appExperience.includesMusic else {
-            throw .noSuchObject("YouTube Music is disabled in Musik's App Mode settings. Change App Mode to enable Music commands.")
+            throw .noSuchObject("YouTube Music is disabled in Musicc's App Mode settings. Change App Mode to enable Music commands.")
         }
         guard let player = PlayerService.shared else {
             throw .noSuchObject("Player service not initialized. Please wait for the app to fully launch.")

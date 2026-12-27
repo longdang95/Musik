@@ -53,7 +53,7 @@ struct ScriptingDefinitionTests {
     @Test("Queue-by-ID commands take a list of video IDs and their optional parameters")
     func queueByIdCommandsAreDeclared() throws {
         let document = try self.loadScriptingDefinition()
-        let suite = "//suite[@name='Musik Suite']"
+        let suite = "//suite[@name='Musicc Suite']"
 
         let playVideos = try document.nodes(
             forXPath: "\(suite)/command[@name='play videos' and @code='Kastpvds']"

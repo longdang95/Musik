@@ -51,14 +51,15 @@ struct CommandBarView: View {
                     .opacity(0.3)
                 switch self.viewModel.message {
                 case let .error(error):
-                    self.messageRow(error, icon: "exclamationmark.triangle.fill", tint: .orange, style: .secondary)
+                    self.messageRow(error, icon: "exclamationmark.triangle.fill", tint: .orange, style: .skinSecondary)
                 case let .result(result):
-                    self.messageRow(result, icon: "checkmark.circle.fill", tint: .green, style: .primary)
+                    self.messageRow(result, icon: "checkmark.circle.fill", tint: .green, style: .skinPrimary)
                 case nil:
                     self.suggestionsView(isDisabled: self.viewModel.activity != .idle)
                 }
             }
             .frame(width: 500)
+            .foregroundStyle(.skinPrimary)
             .compatGlass(interactive: true, in: .rect(cornerRadius: 20))
             .compatGlassID("commandBar", in: self.commandBarNamespace)
         }
@@ -104,7 +105,7 @@ struct CommandBarView: View {
                     viewModel.inputText = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.skinSecondary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Clear input"))
@@ -115,7 +116,7 @@ struct CommandBarView: View {
         .padding(.vertical, 14)
     }
 
-    private func messageRow(_ text: String, icon: String, tint: Color, style: HierarchicalShapeStyle) -> some View {
+    private func messageRow(_ text: String, icon: String, tint: Color, style: SkinStyle) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: icon)
                 .foregroundStyle(tint)
@@ -137,7 +138,7 @@ struct CommandBarView: View {
         return VStack(alignment: .leading, spacing: 10) {
             Text(suggestions.header)
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.skinTertiary)
 
             ForEach(suggestions.rows, id: \.self) { row in
                 HStack(spacing: 8) {
@@ -190,7 +191,7 @@ private struct SuggestionChip: View {
                 .font(.caption)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(.quaternary)
+                .background(.skinSurface(else: .quaternary))
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)

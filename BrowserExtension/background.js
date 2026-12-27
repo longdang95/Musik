@@ -1,7 +1,7 @@
 const api = globalThis.browser ?? globalThis.chrome;
 
-const DEFAULT_TITLE = "Open in Musik";
-const UNSUPPORTED_TITLE = "Open a YouTube or YouTube Music video to send it to Musik";
+const DEFAULT_TITLE = "Open in Musicc";
+const UNSUPPORTED_TITLE = "Open a YouTube or YouTube Music video to send it to Musicc";
 const WATCH_HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"]);
 const VIDEO_URL_PATTERNS = [...[...WATCH_HOSTS].map((host) => `*://${host}/watch*`), "*://youtu.be/*"];
 
@@ -56,14 +56,14 @@ async function openInMusik(videoURL, tab, pausePage) {
       await flagUnsupported(tab);
     }
   } catch (error) {
-    console.error("Open in Musik failed", error);
+    console.error("Open in Musicc failed", error);
     await flagUnsupported(tab);
   }
 }
 
 async function createMenus() {
   await api.contextMenus.removeAll();
-  api.contextMenus.create({ id: "open-link-in-musik", title: "Open Link in Musik", contexts: ["link"], targetUrlPatterns: VIDEO_URL_PATTERNS });
+  api.contextMenus.create({ id: "open-link-in-musik", title: "Open Link in Musicc", contexts: ["link"], targetUrlPatterns: VIDEO_URL_PATTERNS });
   api.contextMenus.create({ id: "open-page-in-musik", title: DEFAULT_TITLE, contexts: ["page"], documentUrlPatterns: VIDEO_URL_PATTERNS });
 }
 

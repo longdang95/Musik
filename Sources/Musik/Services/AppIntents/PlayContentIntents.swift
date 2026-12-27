@@ -26,7 +26,7 @@ struct PlayMusicIntent: AudioPlaybackIntent {
 
 struct PlaySongIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play Song"
-    static let description = IntentDescription("Plays a song in Musik, followed by its radio.")
+    static let description = IntentDescription("Plays a song in Musicc, followed by its radio.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Song")
@@ -45,7 +45,7 @@ struct PlaySongIntent: AudioPlaybackIntent {
 
 struct PlayPlaylistIntent: AudioPlaybackIntent, OpenIntent {
     static let title: LocalizedStringResource = "Play Playlist"
-    static let description = IntentDescription("Plays a playlist in Musik.")
+    static let description = IntentDescription("Plays a playlist in Musicc.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Playlist")
@@ -64,7 +64,7 @@ struct PlayPlaylistIntent: AudioPlaybackIntent, OpenIntent {
 
 struct PlayAlbumIntent: AudioPlaybackIntent, OpenIntent {
     static let title: LocalizedStringResource = "Play Album"
-    static let description = IntentDescription("Plays an album in Musik.")
+    static let description = IntentDescription("Plays an album in Musicc.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Album")
@@ -83,7 +83,7 @@ struct PlayAlbumIntent: AudioPlaybackIntent, OpenIntent {
 
 struct PlayLikedMusicIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play Liked Music"
-    static let description = IntentDescription("Plays your Liked Music playlist in Musik.")
+    static let description = IntentDescription("Plays your Liked Music playlist in Musicc.")
     static let openAppWhenRun = true
 
     @MainActor

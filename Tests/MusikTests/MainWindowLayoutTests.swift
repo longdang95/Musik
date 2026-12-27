@@ -21,7 +21,7 @@ struct MainWindowLayoutTests {
             return window
         }
         #expect(MainWindowLayout.isPrimaryWindow(window(identifier: MainWindowLayout.sceneIdentifier)))
-        #expect(MainWindowLayout.isPrimaryWindow(window(title: "Musik")))
+        #expect(MainWindowLayout.isPrimaryWindow(window(title: "Musicc")))
         #expect(!MainWindowLayout.isPrimaryWindow(window(identifier: "settings", title: "Settings")))
     }
 

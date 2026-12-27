@@ -25,6 +25,26 @@ struct ProcessTapTests {
         #expect(ProcessTap.Purpose.visualizer.aggregateUIDPrefix != ProcessTap.Purpose.equalizer.aggregateUIDPrefix)
     }
 
+    @Test("Two captures run at once: starting one spares the other, and only leftovers are cleaned up")
+    func cleanupSparesLiveCaptures() {
+        let registry = AggregateDeviceRegistry()
+        let prefix = ProcessTap.Purpose.visualizer.aggregateUIDPrefix
+        let island = registry.claimUID(prefix: prefix)
+        let winamp = registry.claimUID(prefix: prefix)
+        let devices = [
+            AggregateDeviceRegistry.Device(objectID: 1, uid: island),
+            AggregateDeviceRegistry.Device(objectID: 2, uid: winamp),
+            AggregateDeviceRegistry.Device(objectID: 3, uid: prefix + "left-by-a-crash"),
+            AggregateDeviceRegistry.Device(objectID: 4, uid: "BuiltInSpeakerDevice"),
+            AggregateDeviceRegistry.Device(objectID: 5, uid: ProcessTap.Purpose.equalizer.aggregateUIDPrefix + "left-by-a-crash"),
+        ]
+        #expect(island != winamp)
+        #expect(registry.orphans(among: devices, prefix: prefix) == [3])
+
+        registry.release(island)
+        #expect(registry.orphans(among: devices, prefix: prefix) == [1, 3])
+    }
+
     @Test("The island listens to the player that is making the sound")
     @MainActor
     func audioSourceFollowsPlayback() async {

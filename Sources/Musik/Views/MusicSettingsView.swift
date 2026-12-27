@@ -109,7 +109,7 @@ struct MusicSettingsView: View {
         } header: {
             Text(String(localized: "Audio"))
         } footer: {
-            Text("Plays AAC at up to 256 kbps for Premium accounts and up to 128 kbps otherwise. During native playback, Musik updates your YouTube history only after confirming the selected profile. The equalizer and unsupported tracks use WebKit.")
+            Text("Plays AAC at up to 256 kbps for Premium accounts and up to 128 kbps otherwise. During native playback, Musicc updates your YouTube history only after confirming the selected profile. The equalizer and unsupported tracks use WebKit.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -133,14 +133,14 @@ struct MusicSettingsView: View {
 
     private var smartShuffleSection: some View {
         Section(String(localized: "Smart Shuffle")) {
-            Toggle("Enable Smart Shuffle", isOn: self.$settings.smartShuffleEnabled)
+            Toggle("Enable Smart Shuffle", isOn: self.$settings.smartShuffle.isEnabled)
                 .help(String(localized: "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue"))
-            if self.settings.smartShuffleEnabled {
-                self.numberField("Insert a suggestion every", unit: "songs", value: self.$settings.smartShuffleSuggestEveryN)
+            if self.settings.smartShuffle.isEnabled {
+                self.numberField("Insert a suggestion every", unit: "songs", value: self.$settings.smartShuffle.suggestEveryN)
                     .help(String(localized: "How far apart suggestions are placed (every N of your playlist's songs)"))
-                self.numberField("Suggestions per insertion", unit: nil, value: self.$settings.smartShuffleBurst)
+                self.numberField("Suggestions per insertion", unit: nil, value: self.$settings.smartShuffle.burst)
                     .help(String(localized: "How many recommended tracks to drop in at each insertion point"))
-                self.numberField("Keep suggestions queued ahead", unit: "tracks", value: self.$settings.smartShuffleSuggestionsAhead)
+                self.numberField("Keep suggestions queued ahead", unit: "tracks", value: self.$settings.smartShuffle.suggestionsAhead)
                     .help(String(localized: "How many recommendations to keep ready ahead of the current track"))
             }
         }

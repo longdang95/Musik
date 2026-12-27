@@ -6,7 +6,7 @@ struct QueueFooterIconButton: View {
     let helpText: String
     let accessibilityLabel: String
     var isEnabled = true
-    var tint: Color = .secondary
+    var tint = AnyShapeStyle(.skin(\.secondary, else: Color.secondary))
     let action: () -> Void
 
     var body: some View {
@@ -50,7 +50,7 @@ struct QueueFooterActions: View {
                 helpText: String(localized: "Clear the entire queue and stop playback."),
                 accessibilityLabel: String(localized: "Clear Queue"),
                 isEnabled: hasQueue,
-                tint: .red
+                tint: AnyShapeStyle(Color.red)
             ) {
                 let intent = player.beginMusicPlaybackIntent()
                 Task { await player.stopAndClearQueue(intent: intent) }

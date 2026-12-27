@@ -1,6 +1,6 @@
 # YouTube Mode (Source Toggle)
 
-Musik can present two parallel experiences over the same Google login: the
+Musicc can present two parallel experiences over the same Google login: the
 YouTube Music client (default) and a native client for regular YouTube.
 The source toggle at the bottom of the sidebar flips between them. This document covers the YouTube side's
 architecture; the music side is documented in [architecture.md](architecture.md)
@@ -110,7 +110,7 @@ currently serves.
 ### Ask Gemini Activation Gate
 
 Current `get_panel` replies arrive through a singular list-mutation command.
-Musik accepts text and follow-up chips only from the confirmed inserted
+Musicc accepts text and follow-up chips only from the confirmed inserted
 `youChatItemViewModel` contents, while generated result/link objects remain
 non-interactive and undisplayed.
 
@@ -125,7 +125,7 @@ continuation; it never synthesizes or merges capabilities. Submission uses
 chip or free-text action; successful responses advance the revision and keep the
 validated composer available unless YouTube supplies a replacement. Follow-up
 chips remain server-issued, and any uncertain failure requires New Chat. Visible labels and
-answers are sanitized but not localized by Musik. Assistant messages render
+answers are sanitized but not localized by Musicc. Assistant messages render
 native Markdown blocks and inline emphasis; link destinations are stripped and
 never become interactive.
 
@@ -133,7 +133,7 @@ Production activation uses the fixed WEB request profile selected on July 30,
 2026. Eligibility remains account- and video-scoped: signed-out, guest, brand,
 identity-mismatched, malformed, and unsupported responses omit the panel. A
 validated direct chip remains usable even when unrelated panel-bootstrap
-continuations are ambiguous; Musik never guesses or replays those panel commands.
+continuations are ambiguous; Musicc never guesses or replays those panel commands.
 The
 [API discovery record](api-discovery.md#youtube-ask-gemini--youchat-investigation-2026-07-27)
 is the wire-level source of truth; this document records only the product and
@@ -214,8 +214,8 @@ account actions. The user scripts are:
      `duration`, `videoId`, bound media identity, `title`, `isAd`, `isLive`
    - `VIDEO_ENDED` once per playback of a media element
    - `SEEK_RESULT` after a resume or recovery seek lands or gives up
-   It also enforces the Musik volume target (`window.__musikTargetVolume`)
-   and disables YouTube's autonav toggle so Musik stays in control.
+   It also enforces the Musicc volume target (`window.__musikTargetVolume`)
+   and disables YouTube's autonav toggle so Musicc stays in control.
 4. **Extraction** (document end): hides all page chrome with an ancestor-chain
    visibility approach (same pattern as the music video mode, see
    [video.md](video.md)): everything is `visibility: hidden` except the
@@ -227,7 +227,7 @@ Captions and quality are driven through the `movie_player` API
 (`getOption('captions','tracklist')`, `setPlaybackQualityRange`), fetched
 with retries once playback starts; the caption overlay is whitelisted in
 the extraction CSS and pinned to the bottom. Audio is force-unmuted
-whenever Musik's volume target is audible (YouTube persists its own mute
+whenever Musicc's volume target is audible (YouTube persists its own mute
 state). A document-start blackout stylesheet keeps loads black until the
 extraction chain reveals the video.
 
@@ -271,7 +271,7 @@ Handoff rules:
   switches). A deliberately popped-out window keeps playing.
 - Closing the main window with the red button hides it and keeps an inline
   video playing as background audio. This never opens the floating window,
-  even when automatic pop-out is enabled. Reopening Musik restores the same
+  even when automatic pop-out is enabled. Reopening Musicc restores the same
   live inline surface.
 - Closing the floating window stops playback.
 
@@ -348,7 +348,7 @@ or app termination.
 
 ### Ads
 
-Musik does not block ads. During an ad, `STATE_UPDATE.isAd` is true and
+Musicc does not block ads. During an ad, `STATE_UPDATE.isAd` is true and
 the native scrubber is disabled; YouTube Premium accounts see no ads.
 
 ## Testing
@@ -388,7 +388,7 @@ the native scrubber is disabled; YouTube Premium accounts see no ads.
   accounts, persisted conversations, telemetry, clickable generated links, and
   Apple Intelligence dependencies.
 - No auto-advance to the next related video after `VIDEO_ENDED` (YouTube
-  autonav is disabled; Musik shows the ended state — the bar's next
+  autonav is disabled; Musicc shows the ended state — the bar's next
   button advances manually).
 - Initial like state is not parsed (actions are optimistic from
   `.none`); subscribe state is seeded from watch-next.
