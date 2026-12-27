@@ -47,5 +47,7 @@ moving between windows, which happens when a theme changes the window's style.
 - When playback is paused or stopped, or the mode is off, the display is empty and shows the skin's
   own artwork.
 - Reduce Motion shows one still image.
+- Without the recording permission the fallback looks like a live display, so the player menu shows
+  "Visualizer: Permission needed" with a link to System Settings unless the visualizer is off.
 - The mode is saved with the other settings and is the same for every skin.
 - A change to the capture timing affects both visualizers.

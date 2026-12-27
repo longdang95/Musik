@@ -24,6 +24,7 @@ final class WinampPlayer: WinampPointerModel {
     @ObservationIgnored let themes: ThemeStore
     @ObservationIgnored let airPlayAnchor = AirPlayPickerAnchor()
     @ObservationIgnored var openMenu: (() -> Void)?
+    @ObservationIgnored var hasCapturePermission: () -> Bool = { CGPreflightScreenCaptureAccess() }
     var scrub = SeekScrub.idle
 
     init(player: PlayerService, actions: Actions, themes: ThemeStore) {

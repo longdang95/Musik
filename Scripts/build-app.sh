@@ -746,6 +746,13 @@ case "$SIGNING_MODE" in
   adhoc)
     CODESIGN_ARGS=(--force --sign -)
     ;;
+  certificate)
+    if [[ -z "${APP_IDENTITY:-}" ]]; then
+      echo "ERROR: MUSIK_SIGNING=certificate requires APP_IDENTITY." >&2
+      exit 1
+    fi
+    CODESIGN_ARGS=(--force --sign "$APP_IDENTITY")
+    ;;
   dev|development)
     if [[ -n "${APP_IDENTITY:-}" ]]; then
       CODESIGN_ID="$APP_IDENTITY"
@@ -773,7 +780,7 @@ case "$SIGNING_MODE" in
     ;;
   *)
     echo "ERROR: Unknown MUSIK_SIGNING mode: $SIGNING_MODE" >&2
-    echo "Expected one of: adhoc, dev, developer-id, unsigned" >&2
+    echo "Expected one of: adhoc, certificate, dev, developer-id, unsigned" >&2
     exit 1
     ;;
 esac

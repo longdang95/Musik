@@ -9,7 +9,7 @@ struct WindowDragHandle: NSViewRepresentable {
     func updateNSView(_: NSView, context _: Context) {}
 }
 
-private final class WindowDragNSView: NSView {
+final class WindowDragNSView: NSView {
     override var mouseDownCanMoveWindow: Bool {
         false
     }

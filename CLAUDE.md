@@ -38,7 +38,7 @@ Read `docs/architecture.md`, `docs/playback.md` and `docs/youtube.md` for detail
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`: unit tests, a universal build, signing, a private GitHub release, then an upload of the DMG and `appcast.xml` to the public `longdang95/Musik-releases` repo. The app's feed (`SUFeedURL` in `Info.plist` and `Scripts/build-app.sh`) points there because the source repo is private and GitHub answers anonymous requests for its assets with 404. See ADR-0007.
 
-- Secrets: `SPARKLE_PRIVATE_KEY`, `RELEASES_REPO_TOKEN` (fine-grained token with Contents read and write on `Musik-releases` only), and optional Apple signing and notarization secrets. Without the token the publish step warns and publishes nothing.
+- Secrets: `SPARKLE_PRIVATE_KEY`, `RELEASES_REPO_TOKEN` (fine-grained token with Contents read and write on `Musik-releases` only), `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PWD` and `MACOS_KEYCHAIN_PWD` (the self-signed release certificate, ADR-0069; replacing it makes every user grant permissions again), and optional Apple notarization secrets. Without the token the publish step warns and publishes nothing.
 - The build number is `git rev-list --count HEAD`, and Sparkle only offers a higher number. Tag releases from a branch with more commits than the last release, or nobody is offered the update.
 - Builds are not notarized, so users clear the quarantine flag once with `xattr -dr com.apple.quarantine /Applications/Musicc.app`.
 

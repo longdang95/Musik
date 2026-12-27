@@ -313,6 +313,18 @@ treatment to any observed property whose type has a narrow `==`, and keep the
 backing storage `@ObservationIgnored`. The island test "A song opened from a
 link is looked up once its real title is known" covers it.
 
+## ❌ Missing Environment Object in a Separate Window
+
+A view in its own `NSHostingView` inherits nothing from the main window. If any
+view or modifier inside it reads `@Environment(SomeService.self)` that the
+window's controller did not add, the app crashes as soon as that view is drawn.
+It compiles, and tests that use an empty window still pass.
+
+`.deepColorScope` needs `YouTubePlayerService`, which the mini player did not
+provide, so opening its Default look or switching to it from a skin crashed.
+`MiniPlayerRootViewTests` draws the real root view to cover it. When adding an
+environment read to a shared view, check every `NSHostingView(rootView:)`.
+
 ## Pre-Submit Checklists
 
 ### Performance

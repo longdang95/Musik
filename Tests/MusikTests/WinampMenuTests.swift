@@ -34,6 +34,21 @@ struct WinampMenuTests {
         }
     }
 
+    @Test("The menu says when the visualizer can't hear the music, unless it is off")
+    func capturePermission() throws {
+        try self.withPlayer { winamp, _ in
+            let notice = "Visualizer: Permission needed"
+            #expect(!winamp.menu.map(\.title).contains(notice))
+
+            winamp.hasCapturePermission = { false }
+            #expect(winamp.menu.first?.title == notice)
+            #expect(winamp.menu.first?.isEnabled == true)
+
+            winamp.themes.winampVisualizerMode = .off
+            #expect(!winamp.menu.map(\.title).contains(notice))
+        }
+    }
+
     @Test("Like and Dislike show and change the status of the current song")
     func rating() async throws {
         let harness = PlayerHarness()
