@@ -4,6 +4,7 @@ struct LibraryView: View {
     @State private var viewModel: LibraryViewModel
     @Environment(PlayerService.self) private var playerService
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
+    @Environment(\.winampSkin) private var skin
     @State private var networkMonitor = NetworkMonitor.shared
 
     @Binding private var navigationPath: NavigationPath
@@ -46,9 +47,8 @@ struct LibraryView: View {
                         )
                     )
                 }
-                .swipeBackNavigationDestination(for: PodcastShow.self) { show in
-                    PodcastShowView(show: show, client: self.viewModel.client)
-                }
+                .swipeBackNavigationDestination(for: PodcastShow.self) { PodcastShowView(show: $0, client: self.viewModel.client) }
+                .swipeBackNavigationDestination(for: AllEpisodesDestination.self) { AllEpisodesView($0, client: self.viewModel.client) }
                 .playerBarMusicNavigation(path: self.$navigationPath)
         }
         .playerBarMusicNavigation(path: self.$navigationPath)
@@ -122,9 +122,13 @@ struct LibraryView: View {
     }
 
     private var filterChips: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: self.skin == nil ? 8 : 4) {
             ForEach(LibraryFilter.allCases) { filter in
-                self.filterChip(filter)
+                if let skin {
+                    WinampChip(title: filter.displayName, isSelected: self.selectedFilter == filter, skin: skin) { self.selectedFilter = filter }
+                } else {
+                    self.filterChip(filter)
+                }
             }
             Spacer()
         }

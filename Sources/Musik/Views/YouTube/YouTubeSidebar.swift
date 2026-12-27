@@ -28,7 +28,6 @@ struct YouTubeSidebar: View {
                 }
             }
         }
-        .listStyle(.sidebar)
         .accessibilityIdentifier(AccessibilityID.YouTubeSidebar.container)
         .sidebarSurface()
     }

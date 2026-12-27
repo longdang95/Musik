@@ -70,7 +70,7 @@ struct MoodCategoryDetailView: View {
             }
         }
         .deepColorText()
-        .navigationTitle(self.viewModel.title)
+        .pageTitle(self.viewModel.title)
         .playerBarInset(hiddenOn: self.viewModel.loadingState)
         .task {
             if self.viewModel.loadingState == .idle {

@@ -34,6 +34,7 @@ struct NavigationDestinationsModifier: ViewModifier {
                 self.destination(TopSongsView(viewModel: PagedViewModel(topSongs: $0, client: self.client)))
             }
             .navigationDestination(for: PodcastShow.self) { self.destination(PodcastShowView(show: $0, client: self.client)) }
+            .navigationDestination(for: AllEpisodesDestination.self) { self.destination(AllEpisodesView($0, client: self.client)) }
             .navigationDestination(for: ArtistSeeAllDestination.self) { self.destination(self.seeAll($0)) }
     }
 

@@ -27,7 +27,7 @@ struct PagedDetailPage<Item: Sendable, Content: View>: View {
             }
         }
         .deepColorText()
-        .navigationTitle(self.viewModel.title)
+        .pageTitle(self.viewModel.title)
         .toolbarBackgroundVisibility(.hidden, for: .automatic)
         .topFade()
         .playerBarInset(hiddenOn: self.viewModel.loadingState)

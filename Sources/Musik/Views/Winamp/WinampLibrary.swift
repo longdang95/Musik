@@ -1,73 +1,71 @@
 import SwiftUI
 
 struct WinampLibrary: View {
-    static let sidebarWidth: CGFloat = 200
+    private static let sidebarWidth: CGFloat = 180
+    private static let spacing: CGFloat = 6
 
-    let model: MainWindowModel
+    @Bindable var model: MainWindowModel
     let skin: WinampSkin
+    @State private var summary = PageSummary()
 
     var body: some View {
         VStack(spacing: 4) {
-            WinampLibraryToolbar(model: self.model, skin: self.skin)
-            HStack(spacing: 6) {
-                Sidebar(model: self.model)
-                    .safeAreaInset(edge: .bottom, spacing: 0) { SidebarFooterView() }
+            WinampLibraryToolbar(model: self.model, sidebarWidth: Self.sidebarWidth + Self.spacing)
+                .zIndex(1)
+            HStack(spacing: Self.spacing) {
+                Sidebar(route: self.$model.musicRoute, client: self.model.services.client, select: self.model.select)
+                    .winampPane(self.skin.windowColors.list.background, divider: self.skin.windowColors.divider)
                     .frame(width: Self.sidebarWidth)
-                    .winampPane(self.skin)
-                MusicDetail(model: self.model)
-                    .winampPane(self.skin)
+                WinampPage(model: self.model, divider: self.skin.windowColors.divider)
             }
+            self.statusRow
         }
         .padding(4)
         .background(Color(cgColor: self.skin.windowColors.background.cgColor))
         .environment(\.winampSkin, self.skin)
+        .environment(\.pageSummary, self.summary)
         .id(ObjectIdentifier(self.model.pages))
     }
-}
 
-struct WinampLibraryToolbar: View {
-    let model: MainWindowModel
-    let skin: WinampSkin
-
-    var body: some View {
-        HStack(spacing: 16) {
-            self.button(String(localized: "Back"), systemImage: "chevron.backward", action: self.model.goBack)
-                .disabled(self.model.openPath.isEmpty)
-                .accessibilityIdentifier(AccessibilityID.MainWindow.backButton)
-            Spacer()
-            self.button(String(localized: "Search"), systemImage: "magnifyingglass", action: self.model.activateSearch)
-            if self.model.supportsCommandBar {
-                self.button(String(localized: "Command Bar"), systemImage: "sparkles", action: self.model.presentCommandBar)
-                    .accessibilityIdentifier(AccessibilityID.MainWindow.aiButton)
+    private var statusRow: some View {
+        HStack(spacing: Self.spacing) {
+            if SettingsManager.shared.appExperience.showsSourceToggle {
+                SourceToggleView()
+                    .frame(width: Self.sidebarWidth)
             }
+            Text(self.summary.text ?? self.model.selectedItem?.displayName ?? "")
+                .font(.system(size: 11.5))
+                .foregroundStyle(Color(cgColor: self.skin.windowColors.text.cgColor))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier(AccessibilityID.MainWindow.pageSummary)
         }
-        .padding(.horizontal, 6)
-        .frame(height: 22)
-        .foregroundStyle(Color(cgColor: self.skin.windowColors.text.cgColor))
-    }
-
-    private func button(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
-        Button(title, systemImage: systemImage, action: action)
-            .buttonStyle(.plain)
-            .font(.system(size: 12))
+        .frame(height: 18)
     }
 }
 
-private extension View {
-    func winampPane(_ skin: WinampSkin) -> some View {
-        self.modifier(WinampPane(divider: Color(cgColor: skin.windowColors.divider.cgColor)))
-    }
-}
-
-private struct WinampPane: ViewModifier {
-    let divider: Color
+private struct WinampPage: View {
+    let model: MainWindowModel
+    let divider: SkinColor
     @Environment(\.deepColorTheme) private var theme
 
-    func body(content: Content) -> some View {
-        content
-            .frame(maxHeight: .infinity)
-            .background(self.theme?.base.color)
+    var body: some View {
+        MusicDetail(model: self.model)
+            .winampPane(self.theme?.base.color, divider: self.divider)
+    }
+}
+
+extension View {
+    func winampPane(_ background: SkinColor, divider: SkinColor) -> some View {
+        self.winampPane(Color(cgColor: background.cgColor), divider: divider)
+    }
+
+    func winampPane(_ background: Color?, divider: SkinColor) -> some View {
+        self
+            .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(background)
             .clipped()
-            .overlay { Rectangle().strokeBorder(self.divider).allowsHitTesting(false) }
+            .padding(1)
+            .overlay { Rectangle().strokeBorder(Color(cgColor: divider.cgColor)).allowsHitTesting(false) }
     }
 }

@@ -154,7 +154,7 @@ struct MainWindow: View {
             NavigationSplitView {
                 ZStack {
                     if self.isMusic {
-                        Sidebar(model: self.model)
+                        Sidebar(route: self.$model.musicRoute, client: self.model.services.client, select: self.model.select)
                     } else {
                         YouTubeSidebar(selection: self.$model.videoRoute) { _ in
                             self.model.youtube.navigationPath = NavigationPath()

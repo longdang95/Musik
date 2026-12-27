@@ -28,8 +28,8 @@ final class MainWindowModel {
     var musicRoute: MusicRoute? {
         didSet {
             if oldValue != self.musicRoute {
-                self.pinnedPath = NavigationPath()
-                self.pagePath = NavigationPath()
+                self.pinnedHistory = PageHistory()
+                self.pageHistory = PageHistory()
             }
         }
     }
@@ -40,9 +40,9 @@ final class MainWindowModel {
     var isCommandBarPresented = false
     var searchFocusTrigger = false
     var reselectGenerations: [NavigationItem: Int] = [:]
-    var likedMusicPath = NavigationPath()
-    var pinnedPath = NavigationPath()
-    var pagePath = NavigationPath()
+    var likedMusicHistory = PageHistory()
+    var pinnedHistory = PageHistory()
+    var pageHistory = PageHistory()
     var isStartupComplete = false
     var hasRenderedAuthenticatedContent = false
 
@@ -141,9 +141,9 @@ final class MainWindowModel {
         pages.podcasts.configure(availabilityService: self.services.podcasts, accountId: accountId)
         pages.library.activateAccountScope(accounts.currentAccountScopeID, isPrimary: accounts.currentAccount?.isPrimary == true)
         self.pages = pages
-        self.likedMusicPath = NavigationPath()
-        self.pinnedPath = NavigationPath()
-        self.pagePath = NavigationPath()
+        self.likedMusicHistory = PageHistory()
+        self.pinnedHistory = PageHistory()
+        self.pageHistory = PageHistory()
     }
 
     func rebuildForLanguageChange() {

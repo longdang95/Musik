@@ -31,7 +31,7 @@ struct SimplePlaylistDetailView: View {
         }
         .topFade(style: .themeOnly)
         .deepColorPage(artwork: [self.viewModel.playlistDetail?.thumbnailURL, self.playlist.thumbnailURL].map { $0?.highQualityThumbnailURL })
-        .navigationTitle(self.playlist.title)
+        .pageTitle(self.playlist.title, summary: self.viewModel.playlistDetail?.lengthSummary)
         .playerBarSafeArea {
             if !self.viewModel.loadingState.isError {
                 PlayerBar()
