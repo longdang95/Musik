@@ -1,6 +1,10 @@
 import CoreGraphics
 
 struct SkinBitmap: Equatable {
+    private static let keyLight = 0x60
+    private static let pressedShade = 0.4
+    private static let disabledFade = 0.5
+
     let width: Int
     let height: Int
     private var pixels: [SkinColor?]
@@ -70,6 +74,27 @@ struct SkinBitmap: Equatable {
         return region
     }
 
+    func lightRegion(from seeds: [SkinPoint]) -> Set<SkinPoint> {
+        self.region(from: seeds) { $0.luminance >= Self.keyLight }
+    }
+
+    func darkRegion(from seeds: [SkinPoint]) -> Set<SkinPoint> {
+        self.region(from: seeds) { $0.luminance < Self.keyLight }
+    }
+
+    mutating func press(_ region: Set<SkinPoint>, toward dark: SkinColor) {
+        for point in region {
+            self[point] = self[point]?.mixed(with: dark, by: Self.pressedShade)
+        }
+    }
+
+    mutating func fade(except background: Set<SkinPoint> = []) {
+        guard let average = SkinColor(averageOf: self.pixels.compactMap(\.self)) else { return }
+        for point in self.points where !background.contains(point) {
+            self[point] = self[point]?.mixed(with: average, by: Self.disabledFade)
+        }
+    }
+
     func darkest(columns: ClosedRange<Int>, rows: ClosedRange<Int>) -> SkinColor? {
         rows.flatMap { y in columns.compactMap { self[SkinPoint(x: $0, y: y)] } }.min { $0.luminance < $1.luminance }
     }
@@ -118,6 +143,14 @@ struct SkinPoint: Hashable {
 }
 
 extension SkinColor {
+    init?(averageOf colors: [SkinColor]) {
+        guard !colors.isEmpty else { return nil }
+        func average(_ channel: KeyPath<SkinColor, UInt8>) -> UInt8 {
+            UInt8(colors.reduce(0) { $0 + Int($1[keyPath: channel]) } / colors.count)
+        }
+        self.init(red: average(\.red), green: average(\.green), blue: average(\.blue))
+    }
+
     var luminance: Int {
         (Int(self.red) * 21 + Int(self.green) * 72 + Int(self.blue) * 7) / 100
     }

@@ -12,6 +12,7 @@ final class WinampLyrics {
     struct Focus: Equatable {
         let line: Int?
         let scale: CGFloat
+        let isRomanized: Bool
     }
 
     private struct Position {
@@ -33,10 +34,14 @@ final class WinampLyrics {
         self.winamp.player
     }
 
+    var client: any YTMusicClientProtocol {
+        self.winamp.lyrics.client
+    }
+
     var content: WinampLyricsContent {
         let service = self.winamp.lyrics.service
-        guard self.player.currentTrack != nil else { return .message(String(localized: "No Song Playing")) }
-        guard !service.isLoading else { return .message(String(localized: "Loading lyrics...")) }
+        guard let track = self.player.currentTrack else { return .message(String(localized: "No Song Playing")) }
+        guard !service.isLoading(for: track) else { return .message(String(localized: "Loading lyrics...")) }
         switch service.currentLyrics {
         case let .synced(lyrics) where !lyrics.isEmpty: return .synced(lyrics)
         case let .plain(lyrics) where lyrics.isAvailable: return .plain(lyrics)
@@ -45,8 +50,9 @@ final class WinampLyrics {
     }
 
     var layout: WinampLyricsLayout {
-        let themes = self.winamp.themes
-        let source = WinampLyricsLayout.Source(content: self.content, font: themes.activeSkin?.font, scale: themes.winampLayout.scale)
+        let source = WinampLyricsLayout.Source(
+            content: self.content, font: self.winamp.themes.activeSkin?.font, scale: self.winamp.layout.scale, isRomanized: self.isRomanized
+        )
         if let cachedLayout, cachedLayout.source == source {
             return cachedLayout
         }
@@ -56,12 +62,14 @@ final class WinampLyrics {
     }
 
     var currentLine: Int? {
-        guard case let .synced(lyrics) = self.content, let line = self.player.currentLyricsLineIndex else { return nil }
-        return lyrics.lines.indices.contains(line) ? line : nil
+        let line = self.player.currentLyricsLineIndex
+        let timeline = self.player.lyricsTimeline
+        guard case let .synced(lyrics) = self.content, timeline.isActive, timeline.lineRanges == lyrics.lineRanges else { return nil }
+        return line
     }
 
     var focus: Focus {
-        Focus(line: self.currentLine, scale: self.winamp.themes.winampLayout.scale)
+        Focus(line: self.currentLine, scale: self.winamp.layout.scale, isRomanized: self.isRomanized)
     }
 
     var visibleLines: [WinampLyricsLayout.Line] {
@@ -99,11 +107,6 @@ final class WinampLyrics {
         ) { self.scroll(to: $0 * maximum) }
     }
 
-    func load() async {
-        guard let track = self.player.currentTrack else { return }
-        await self.winamp.lyrics.service.load(track, client: self.winamp.lyrics.client)
-    }
-
     func scroll(by distance: CGFloat) {
         self.scroll(to: self.offset + distance)
     }
@@ -111,6 +114,10 @@ final class WinampLyrics {
     func showCurrentLine() {
         guard let line = self.currentLine.flatMap({ self.layout.lines[safe: $0] }) else { return }
         self.scroll(to: (line.top + line.bottom - Self.frame.height) / 2)
+    }
+
+    private var isRomanized: Bool {
+        self.winamp.themes.settings.romanizationEnabled
     }
 
     private var offset: CGFloat {

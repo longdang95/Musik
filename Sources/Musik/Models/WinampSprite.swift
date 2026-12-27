@@ -1,7 +1,7 @@
 import CoreGraphics
 
 struct WinampSprite: Hashable {
-    let sheet: WinampSkin.Sheet
+    private(set) var sheet: WinampSkin.Sheet
     private(set) var source: CGRect
     private(set) var position: CGPoint
 
@@ -18,6 +18,12 @@ struct WinampSprite: Hashable {
     func movingSource(x: Int = 0, y: Int = 0) -> WinampSprite {
         var sprite = self
         sprite.source = self.source.offsetBy(dx: CGFloat(x), dy: CGFloat(y))
+        return sprite
+    }
+
+    func from(_ sheet: WinampSkin.Sheet) -> WinampSprite {
+        var sprite = self
+        sprite.sheet = sheet
         return sprite
     }
 

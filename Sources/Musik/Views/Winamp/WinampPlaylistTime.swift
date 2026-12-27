@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 struct WinampPlaylistTime: View {
-    private static let letter = CGSize(width: 5, height: 6)
+    private static let letter = CGSize(width: WinampSkinFont.letterWidth, height: 6)
     private static let minutesEnd: CGFloat = 208
     private static let secondsStart: CGFloat = 211
     private static let top: CGFloat = 188

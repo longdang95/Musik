@@ -42,12 +42,12 @@ struct WinampLyricsTests {
         #expect(winamp.themes.winampLayout.size == CGSize(width: 550, height: 232))
     }
 
-    @Test("The close button closes the lower window even if the song list was open before the lyrics")
-    func closeButton() {
+    @Test("The close button closes the lower window, whether or not the song list was open before the lyrics", arguments: [false, true])
+    func closeButton(isPlaylistOpen: Bool) {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         let winamp = harness.makeWinamp()
-        winamp.showList()
+        winamp.themes.winampLayout.isPlaylistOpen = isPlaylistOpen
         self.click(winamp, Self.lyricsButton)
         let playlist = WinampPlaylist(winamp)
         let close = playlist.controls.first { $0.id == AccessibilityID.MiniPlayer.queueCloseButton }
@@ -81,11 +81,12 @@ struct WinampLyricsTests {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         let gate = AsyncGate()
-        let lyrics = self.lyrics(harness, service: SyncedLyricsService(providers: [GatedProvider(gate: gate)]))
+        let service = SyncedLyricsService(providers: [GatedProvider(gate: gate)])
+        let lyrics = self.lyrics(harness, service: service)
         #expect(lyrics.content == .message("No Song Playing"))
 
         await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
-        let load = Task { await lyrics.load() }
+        let load = Task { await service.load(TestFixtures.makeSong(id: "a"), client: harness.client) }
         #expect(await eventually { lyrics.content == .message("Loading lyrics...") })
         await gate.open()
         await load.value
@@ -105,7 +106,10 @@ struct WinampLyricsTests {
         #expect(playlist.controls.first?.control.label == "Line 0")
         #expect(playlist.controls.filter(\.isSelected).isEmpty)
 
-        harness.player.currentLyricsLineIndex = 30
+        defer { harness.player.lyricsTimeline.stop() }
+        service.follow(harness.player)
+        harness.confirm(progress: 61)
+        harness.web.reset()
         playlist.lyrics.showCurrentLine()
         let selected = playlist.controls.first(where: \.isSelected)
         let current = try #require(selected)
@@ -115,6 +119,76 @@ struct WinampLyricsTests {
         let next = try #require(playlist.controls.first { $0.control.label == "Line 32" })
         self.click(playlist, CGPoint(x: 100, y: next.frame.midY))
         #expect(await eventually { harness.web.calls == [.seek(64)] })
+    }
+
+    @Test("New lyrics start at the top until their own position is known, not at the previous song's line")
+    func newLyricsPosition() async {
+        let harness = await self.playing()
+        defer { harness.tearDown() }
+        let service = SyncedLyricsService(providers: [])
+        let lyrics = self.lyrics(harness, service: service)
+        defer { harness.player.lyricsTimeline.stop() }
+        service.currentLyrics = .synced(Self.synced(count: 60))
+        service.follow(harness.player)
+        harness.confirm(progress: 61)
+        lyrics.showCurrentLine()
+        #expect(lyrics.currentLine == 30)
+
+        service.currentLyrics = .synced(Self.synced(count: 40))
+        lyrics.showCurrentLine()
+        #expect(lyrics.currentLine == nil)
+        #expect(lyrics.visibleLines.first?.text == "Line 0")
+        service.follow(harness.player)
+        lyrics.showCurrentLine()
+        #expect(lyrics.currentLine == 30)
+        #expect(lyrics.visibleLines.first?.text != "Line 0")
+
+        harness.player.lyricsTimeline.stop()
+        #expect(lyrics.currentLine == nil)
+    }
+
+    @Test("A song that has no title yet shows that lyrics are loading, not the previous song's lyrics")
+    func placeholderTitle() async {
+        let harness = await self.playing()
+        defer { harness.tearDown() }
+        let service = SyncedLyricsService(providers: [])
+        let previous = Self.synced(count: 3)
+        service.currentLyrics = .synced(previous)
+        let lyrics = self.lyrics(harness, service: service)
+
+        harness.player.currentTrack = .placeholder(videoId: "b")
+        #expect(lyrics.content == .message("Loading lyrics..."))
+        harness.player.currentTrack = TestFixtures.makeSong(id: "b")
+        #expect(lyrics.content == .synced(previous))
+    }
+
+    @Test("Synced lines in another script show how they are read under them, as part of the same line")
+    func romanized() async {
+        let harness = await self.playing()
+        defer { harness.tearDown() }
+        let themes = harness.makeThemes()
+        let service = SyncedLyricsService(providers: [])
+        let lyrics = self.lyrics(harness, themes: themes, service: service)
+        let long = String(repeating: "안녕 ", count: 40)
+        service.currentLyrics = .synced(SyncedLyrics(lines: ["안녕", "First line", long].enumerated().map {
+            SyncedLyricLine(timeInMs: $0 * 2000, duration: 2000, text: $1)
+        }, source: "Test"))
+
+        let lines = lyrics.layout.lines
+        #expect(lines[0].rows.map(\.text) == ["안녕", "annyeong"])
+        #expect(lines[0].rows.map(\.isRomanized) == [false, true])
+        #expect(lyrics.lineControls.first?.frame.height == 26)
+        #expect(lines[1].rows.map(\.text) == ["First line"])
+        let romanized = lines[2].rows.filter(\.isRomanized)
+        #expect(romanized.count > 1)
+        #expect(romanized.allSatisfy { $0.width <= WinampLyricsLayout.width })
+        #expect(Self.letters(romanized.map(\.text).joined()) == String(repeating: "ANNYEONG", count: 40))
+
+        themes.settings.romanizationEnabled = false
+        #expect(lyrics.layout.lines[0].rows.map(\.text) == ["안녕"])
+        themes.settings.romanizationEnabled = true
+        service.currentLyrics = .plain(Lyrics(text: "안녕", source: nil))
+        #expect(lyrics.layout.lines[0].rows.map(\.text) == ["안녕"])
     }
 
     @Test("Unsynced lyrics scroll to both ends with the wheel and the scroll handle, and start over for other lyrics")

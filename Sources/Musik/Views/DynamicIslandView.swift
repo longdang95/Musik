@@ -122,26 +122,12 @@ private extension PlayerService {
 private struct DynamicIslandLyrics: View {
     let client: any YTMusicClientProtocol
 
-    @Environment(PlayerService.self) private var playerService
-    @Environment(SyncedLyricsService.self) private var syncedLyricsService
     @State private var settings = SettingsManager.shared
-
-    private var track: Song? {
-        guard self.settings.syncedLyricsEnabled,
-              let track = self.playerService.currentTrack,
-              track.title != "Loading..."
-        else { return nil }
-        return track
-    }
 
     var body: some View {
         Color.clear
             .frame(width: 0, height: 0)
-            .task(id: self.track?.videoId) {
-                if let track = self.track {
-                    await self.syncedLyricsService.load(track, client: self.client)
-                }
-            }
+            .looksUpLyrics(client: self.client, isEnabled: self.settings.syncedLyricsEnabled)
             .followsLyrics()
     }
 }

@@ -21,7 +21,7 @@ extension SkinColor {
 
 struct WinampSkin {
     enum Sheet: CaseIterable {
-        case main, titleBar, transport, position, volume, balance, shuffleRepeat, playState, digits, text, playlist, faces, pressedCorner
+        case main, titleBar, transport, position, volume, balance, shuffleRepeat, playState, digits, text, playlist, faces, pressedCorner, disabledCorner
 
         fileprivate var fileNames: [String] {
             switch self {
@@ -36,7 +36,7 @@ struct WinampSkin {
             case .digits: ["nums_ex.bmp", "numbers.bmp"]
             case .text: ["text.bmp"]
             case .playlist: ["pledit.bmp"]
-            case .faces, .pressedCorner: []
+            case .faces, .pressedCorner, .disabledCorner: []
             }
         }
     }
@@ -62,7 +62,9 @@ struct WinampSkin {
         self.playlistColors = PlaylistColors(file: archive.file(named: "pledit.txt"))
         self.visualizerColors = Self.visualizerColors(file: archive.file(named: "viscolor.txt"))
         self.sheets[.faces] = WinampButtonFaces(self).sheet
-        self.sheets[.pressedCorner] = WinampPressedCorner.sheet(for: self)
+        let corner = WinampCornerFaces(self)
+        self.sheets[.pressedCorner] = corner.pressed
+        self.sheets[.disabledCorner] = corner.disabled
         self.preview = self.draw(WinampSprite.idlePlayer, in: CGRect(origin: .zero, size: Self.playerSize))
     }
 

@@ -28,7 +28,7 @@ final class WinampPlaylist: WinampPointerModel {
     }
 
     var isShowingLyrics: Bool {
-        self.winamp.themes.winampLayout.isLyricsOpen
+        self.winamp.layout.isLyricsOpen
     }
 
     var clock: WinampClock? {
@@ -114,8 +114,8 @@ final class WinampPlaylist: WinampPointerModel {
 
     private var closeControl: WinampControl {
         let pressed = WinampSprite.playlistClosePressed
-        let control = PlayerControl(symbol: "xmark", label: self.isShowingLyrics ? String(localized: "Hide Lyrics") : String(localized: "Hide Queue")) { [themes = self.winamp.themes] in
-            themes.winampLayout.closeLowerWindow()
+        let control = PlayerControl(symbol: "xmark", label: self.isShowingLyrics ? String(localized: "Hide Lyrics") : String(localized: "Hide Queue")) { [winamp = self.winamp] in
+            winamp.closeLowerWindow()
         }
         return WinampControl(id: AccessibilityID.MiniPlayer.queueCloseButton, frame: pressed.frame, pressedSprite: pressed, control: control)
     }

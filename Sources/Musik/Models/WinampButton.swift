@@ -89,18 +89,9 @@ enum WinampButton: Int, CaseIterable {
 extension WinampSprite {
     static let faceCell = (width: 23, height: 18)
 
-    static func face(_ button: WinampButton, isOn: Bool = false, isPressed: Bool = false) -> WinampSprite {
-        let column = (isOn ? 2 : 0) + (isPressed ? 1 : 0)
+    static func face(_ button: WinampButton, isOn: Bool = false, isPressed: Bool = false, isEnabled: Bool = true) -> WinampSprite {
+        let column = isEnabled ? (isOn ? 2 : 0) + (isPressed ? 1 : 0) : isOn ? 5 : 4
         let source = (x: column * self.faceCell.width, y: button.rawValue * self.faceCell.height)
         return WinampSprite(.faces, source, self.faceCell, at: (Int(button.frame.minX), Int(button.frame.minY)))
-    }
-}
-
-extension WinampControl {
-    init(id: String, button: WinampButton, control: PlayerControl) {
-        self.init(
-            id: id, frame: button.frame, sprite: .face(button, isOn: control.isActive),
-            pressedSprite: .face(button, isOn: control.isActive, isPressed: true), control: control
-        )
     }
 }

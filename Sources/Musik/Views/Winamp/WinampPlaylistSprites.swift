@@ -1,5 +1,5 @@
 extension WinampSprite {
-    private static let playlistBottom = Int(WinampLayout.playlistHeight) - 38
+    static let playlistBottom = Int(WinampLayout.playlistHeight) - 38
 
     static let playlistTitle = WinampSprite(.playlist, (26, 0), (100, 20), at: (87, 0))
     static let playlistRightEdge = WinampSprite(.playlist, (31, 42), (20, 29), at: (255, 20))

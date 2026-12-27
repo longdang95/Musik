@@ -103,3 +103,4 @@ views should prefer the `artwork…` styles.
 - Permission and origin of bundled skins are recorded in `THIRD_PARTY_NOTICES.md`.
 - `SettingsLoader` reads saved values and applies their defaults and limits. Settings that belong
   together, such as `WinampSettings` and `SmartShuffle.Config`, are one value in `SettingsManager`.
+  `SettingsSaver` writes `WinampSettings` back.

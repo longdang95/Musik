@@ -22,6 +22,34 @@ struct WinampButtonFaceTests {
         }
     }
 
+    @Test("Disabled buttons are fainter than enabled ones in every built-in skin, on or off, and don't look pressed")
+    func disabledFaces() async throws {
+        let isolated = try IsolatedSettings()
+        defer { isolated.tearDown() }
+        let store = ThemeStore(settings: isolated.make())
+        for theme in store.themes.dropFirst() {
+            let skin = try #require(await store.skin(for: theme))
+            func contrast(_ sprite: WinampSprite, in area: CGRect = CGRect(x: 6, y: 4, width: 7, height: 5)) throws -> Int {
+                let light = try SkinFixture.colors(in: skin.image(sprite)?.cropping(to: area)).map(\.luminance)
+                return try #require(light.max()) - #require(light.min())
+            }
+            for button in WinampButton.allCases {
+                for isOn in [false, true] {
+                    let disabled = WinampSprite.face(button, isOn: isOn, isEnabled: false)
+                    let pressed = WinampSprite.face(button, isOn: isOn, isPressed: true)
+                    #expect(try (1 ... contrast(.face(button, isOn: isOn)) * 3 / 4).contains(contrast(disabled)), "\(theme.name) \(button)")
+                    #expect(try SkinFixture.colors(in: skin.image(disabled)) != SkinFixture.colors(in: skin.image(pressed)), "\(theme.name) \(button)")
+                }
+            }
+            for button in WinampSprite.smallTransport {
+                let middle = CGRect(origin: .zero, size: button.source.size).insetBy(dx: 2, dy: 2)
+                let painted = button.from(.playlist).movingSource(x: 126, y: 72)
+                let disabled = button.from(.disabledCorner)
+                #expect(try (1 ... contrast(painted, in: middle) * 3 / 4).contains(contrast(disabled, in: middle)), "\(theme.name) \(button.position)")
+            }
+        }
+    }
+
     @Test("Icons use the color of the skin's own lettering, and on uses its light or its color for on", arguments: [
         ("Winamp Classic", CGPoint(x: 254, y: 46), "2F374D", CGPoint(x: 248, y: 47), ["105A00", "00D600"]),
         ("Winamp3 Classified", CGPoint(x: 254, y: 46), "000000", CGPoint(x: 248, y: 47), ["008600", "00FF00"]),

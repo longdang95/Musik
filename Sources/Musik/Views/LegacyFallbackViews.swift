@@ -161,8 +161,6 @@ struct SimpleLyricsView: View {
     var preferredWidth: CGFloat? = 280
     var showsPanel = true
 
-    @State private var isLoadingFallback = false
-
     var body: some View {
         CompatGlassContainer(spacing: 0) {
             VStack(spacing: 0) {
@@ -175,7 +173,7 @@ struct SimpleLyricsView: View {
             .frame(width: self.preferredWidth)
             .compatGlass(interactive: true, in: .rect(cornerRadius: 20), isEnabled: self.showsPanel)
         }
-        .task(id: self.playerService.currentTrack?.videoId) { await self.loadLyrics() }
+        .looksUpLyrics(client: self.client)
         .followsLyrics()
         .accessibilityIdentifier(AccessibilityID.Lyrics.fallbackPanel)
     }
@@ -184,7 +182,7 @@ struct SimpleLyricsView: View {
     private var content: some View {
         if self.playerService.currentTrack == nil {
             Self.message("play.circle", String(localized: "No Song Playing"), String(localized: "Play a song to view its lyrics here."))
-        } else if self.syncedLyricsService.isLoading || self.isLoadingFallback {
+        } else if self.syncedLyricsService.isLoading(for: self.playerService.currentTrack) {
             VStack(spacing: 16) {
                 ProgressView().frame(width: 20, height: 20)
                 Text(String(localized: "Loading lyrics...")).font(.subheadline).foregroundStyle(.artworkSecondary)
@@ -225,32 +223,6 @@ struct SimpleLyricsView: View {
             Image(systemName: icon).font(.system(size: 40)).foregroundStyle(.artworkTertiary)
             Text(title).font(.headline).foregroundStyle(.artworkSecondary)
             Text(detail).font(.subheadline).foregroundStyle(.artworkTertiary).multilineTextAlignment(.center).padding(.horizontal, 24)
-        }
-    }
-
-    private func loadLyrics() async {
-        self.isLoadingFallback = false
-        guard let track = self.playerService.currentTrack else { return }
-        if SettingsManager.shared.syncedLyricsEnabled {
-            await self.syncedLyricsService.fetchLyrics(for: LyricsSearchInfo(
-                title: track.title, artist: track.artistsDisplay, album: track.album?.title, duration: track.duration, videoId: track.videoId
-            ))
-        } else {
-            self.syncedLyricsService.currentLyrics = .unavailable
-        }
-        guard !Task.isCancelled, case .unavailable = self.syncedLyricsService.currentLyrics else { return }
-        self.isLoadingFallback = true
-        defer {
-            if !Task.isCancelled {
-                self.isLoadingFallback = false
-            }
-        }
-        do {
-            let lyrics = try await self.client.getLyrics(videoId: track.videoId)
-            guard !Task.isCancelled else { return }
-            self.syncedLyricsService.fallbackToPlainLyrics(lyrics, videoId: track.videoId)
-        } catch {
-            DiagnosticsLogger.api.error("Failed to load plain lyrics fallback: \(error.localizedDescription)")
         }
     }
 }

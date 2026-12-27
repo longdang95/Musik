@@ -204,29 +204,32 @@ struct MiniPlayerWindowControllerTests {
         }
     }
 
-    @Test("Switching between Default and a skin with the playlist open keeps the playlist and the top edge")
-    func themeChangeWithPlaylist() async throws {
+    @Test("Switching between Default and a skin keeps the open playlist or lyrics and the top edge", arguments: [
+        WinampLayout(isDoubleSize: false, isPlaylistOpen: true), WinampLayout(isDoubleSize: false, isLyricsOpen: true),
+    ])
+    func themeChangeWithLowerWindow(layout: WinampLayout) async throws {
         try await self.withThemes { themes in
             let playerService = PlayerService()
             let window = Self.makeWindow()
             let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: playerService, themes: themes)
             defer { controller.close() }
             let screen = try #require(NSScreen.main?.visibleFrame)
-            themes.winampLayout = WinampLayout(isDoubleSize: false, isPlaylistOpen: true)
+            themes.winampLayout = layout
             let origin = NSPoint(x: screen.minX + 40, y: screen.minY + 300)
             window.setFrame(NSRect(origin: origin, size: NSSize(width: 320, height: 184)), display: false)
             let top = window.frame.maxY
-            let withPlaylist = NSRect(x: origin.x, y: top - 319, width: 275, height: 319)
+            let withLowerWindow = NSRect(x: origin.x, y: top - 319, width: 275, height: 319)
 
             try await themes.select(#require(themes.themes.last))
             controller.themeDidChange()
-            #expect(window.frame == withPlaylist)
+            #expect(window.frame == withLowerWindow)
             await themes.select(.standard)
             controller.themeDidChange()
             #expect(window.frame == NSRect(x: origin.x, y: top - 184, width: 320, height: 184))
             try await themes.select(#require(themes.themes.last))
             controller.themeDidChange()
-            #expect(window.frame == withPlaylist)
+            #expect(window.frame == withLowerWindow)
+            #expect(themes.winampLayout == layout)
         }
     }
 

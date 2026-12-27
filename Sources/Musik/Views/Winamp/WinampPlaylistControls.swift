@@ -39,15 +39,17 @@ extension WinampPlaylist {
 
     private var smallTransportControls: [WinampControl] {
         zip(self.winamp.transportControls, WinampSprite.smallTransport).map { large, pressed in
-            WinampControl(
+            var small = WinampControl(
                 id: AccessibilityID.MiniPlayer.small(large.id), frame: pressed.frame, pressedSprite: pressed, control: large.control
             )
+            small.disabledSprite = pressed.from(.disabledCorner)
+            return small
         }
     }
 
     private var listControl: WinampControl {
         let pressed = WinampSprite.pressedList
-        let isShowing = self.winamp.themes.winampLayout.isShowingList
+        let isShowing = self.winamp.layout.isShowingList
         let control = PlayerControl(
             symbol: "list.bullet", label: String(localized: "Queue"),
             value: isShowing ? String(localized: "Showing") : String(localized: "Hidden"), isActive: isShowing
