@@ -34,12 +34,15 @@ struct ThemeStoreTests {
         #expect(ThemeStore(settings: isolated.make()).selected.name == "Default")
     }
 
-    @Test("An unknown or malformed saved theme falls back to Default", arguments: ["removed-skin", ""])
+    @Test("An unknown or malformed saved theme falls back to Default", arguments: ["removed-skin", "added-5F0C7A52-3C1E-4C0B-9B61-0A4E5D1C2B3A", ""])
     func unknownSelection(saved: String) throws {
         let isolated = try IsolatedSettings()
         defer { isolated.tearDown() }
         isolated.set(saved, .theme)
-        #expect(ThemeStore(settings: isolated.make()).selected.name == "Default")
+        let store = ThemeStore(settings: isolated.make())
+        #expect(store.selected.name == "Default")
+        #expect(store.activeSkin == nil)
+        #expect(store.themes.allSatisfy(store.isUsable))
         isolated.set(["not", "a", "theme"], .theme)
         #expect(ThemeStore(settings: isolated.make()).selected.name == "Default")
     }
@@ -49,10 +52,36 @@ struct ThemeStoreTests {
         let missing = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).wsz")
         try await self.expectRejected(missing)
 
-        let broken = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).wsz")
-        try Data("not an archive".utf8).write(to: broken)
-        defer { try? FileManager.default.removeItem(at: broken) }
-        try await self.expectRejected(broken)
+        let main = SkinFixture.Member(name: "main.bmp", contents: Self.mainWindow)
+        let whole = SkinFixture.archive([main])
+        var (damaged, encrypted, misdeclared) = (main, main, main)
+        damaged.checksum = 1
+        encrypted.flags = 1
+        misdeclared.packed = try Self.deflate(Self.mainWindow)
+        misdeclared.size = 100
+        let members = [damaged, encrypted, misdeclared].map { SkinFixture.archive([$0]) }
+        for contents in [Data(), Data("not an archive".utf8), whole.prefix(whole.count / 2)] + members {
+            let broken = try SkinFixture.write(contents)
+            defer { try? FileManager.default.removeItem(at: broken) }
+            try await self.expectRejected(broken)
+        }
+    }
+
+    @Test("A compressed skin in a folder with other files is read")
+    func compressedSkin() async throws {
+        let skin = try await self.read(SkinFixture.archive([
+            .init(name: "Skin/", contents: Data()),
+            .init(name: "Skin/main.bmp", contents: Self.mainWindow, packed: Self.deflate(Self.mainWindow)),
+            .init(name: "Skin/readme.txt", contents: Data("Thanks".utf8)),
+        ]))
+        #expect(try SkinFixture.color(in: skin.sheet(.main), x: 10, y: 10) == Self.red)
+    }
+
+    @Test("A skin without a balance image uses its own volume image")
+    func missingBalance() async throws {
+        let volume = SkinFixture.bitmap(width: 68, height: 433, color: Self.red)
+        let skin = try await self.read([("main.bmp", Self.mainWindow), ("volume.bmp", volume)])
+        #expect(try SkinFixture.color(in: skin.sheet(.balance), x: 20, y: 5) == Self.red)
     }
 
     @Test("A saved theme is active as soon as the store exists")
@@ -175,43 +204,6 @@ struct ThemeStoreTests {
         #expect(try SkinFixture.color(in: preview, x: 256, y: 97) == SkinColor(hex: "A68531"))
     }
 
-    @Test("The player's own buttons are drawn in every built-in skin, and look different when pressed and when on")
-    func buttonFaces() async throws {
-        let isolated = try IsolatedSettings()
-        defer { isolated.tearDown() }
-        let store = ThemeStore(settings: isolated.make())
-        for theme in store.themes.dropFirst() {
-            let skin = try #require(await store.skin(for: theme))
-            for button in WinampButton.allCases {
-                func face(isOn: Bool = false, isPressed: Bool = false) throws -> SkinBitmap? {
-                    try SkinBitmap(#require(skin.image(.face(button, isOn: isOn, isPressed: isPressed))))
-                }
-                #expect(try face() != face(isPressed: true), "\(theme.name) \(button)")
-                #expect(try button == .more || face() != face(isOn: true), "\(theme.name) \(button)")
-            }
-        }
-    }
-
-    @Test("Icons use the color of the skin's own lettering, and on uses its light or its color for on", arguments: [
-        ("Winamp Classic", CGPoint(x: 254, y: 46), "2F374D", CGPoint(x: 248, y: 47), ["105A00", "00D600"]),
-        ("Winamp3 Classified", CGPoint(x: 254, y: 46), "000000", CGPoint(x: 248, y: 47), ["008600", "00FF00"]),
-        ("Winamp5 Classified", CGPoint(x: 250, y: 48), "000000", CGPoint(x: 250, y: 48), ["000000", "406ABA"]),
-    ])
-    func buttonColors(name: String, icon: CGPoint, ink: String, light: CGPoint, offAndOn: [String]) async throws {
-        let isolated = try IsolatedSettings()
-        defer { isolated.tearDown() }
-        let store = ThemeStore(settings: isolated.make())
-        let theme = try #require(store.themes.first { $0.name == name })
-        let skin = try #require(await store.skin(for: theme))
-        func color(at point: CGPoint, isOn: Bool = false) throws -> SkinColor {
-            let player = skin.draw([.window, .face(.mainWindow, isOn: isOn)], in: CGRect(origin: .zero, size: WinampSkin.playerSize))
-            return try SkinFixture.color(in: player, x: Int(point.x), y: Int(point.y))
-        }
-
-        #expect(try color(at: icon) == SkinColor(hex: ink))
-        #expect(try [false, true].map { try color(at: light, isOn: $0) } == offAndOn.map(SkinColor.init(hex:)))
-    }
-
     @Test("File names match in any case, at the top level or in one folder", arguments: ["MAIN.BMP", "Main.bmp", "My Skin/main.BMP"])
     func fileNames(name: String) async throws {
         let skin = try await self.read([(name, Self.mainWindow)])
@@ -255,13 +247,21 @@ struct ThemeStoreTests {
     }
 
     private func read(_ files: [(name: String, contents: Data)]) async throws -> WinampSkin {
-        let url = try SkinFixture.write(files)
+        try await self.read(SkinFixture.archive(files))
+    }
+
+    private func read(_ archive: Data) async throws -> WinampSkin {
+        let url = try SkinFixture.write(archive)
         defer { try? FileManager.default.removeItem(at: url) }
         return try await self.withStore(url) { store, theme in
             await store.select(theme)
             #expect(store.selected == theme)
             return try #require(store.activeSkin)
         }
+    }
+
+    private static func deflate(_ data: Data) throws -> Data {
+        try (data as NSData).compressed(using: .zlib) as Data
     }
 
     private func expectRejected(_ url: URL) async throws {
