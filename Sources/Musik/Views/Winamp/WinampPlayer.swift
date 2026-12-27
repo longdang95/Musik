@@ -7,30 +7,32 @@ final class WinampPlayer: WinampPointerModel {
     struct Actions {
         let minimize: () -> Void
         let close: () -> Void
+        let showMainWindow: () -> Void
         let app: AppLinks
     }
 
     struct AppLinks {
         let showSearch: () -> Void
         let showEqualizer: () -> Void
-        let showLyrics: () -> Void
     }
 
-    private static let fixedSprites: [WinampSprite] = [.window, .titleBar, .clutterBar, .mono, .balanceTrack, .balanceThumb]
+    private static let fixedSprites: [WinampSprite] = [.window, .titleBar, .clutterBar, .balanceTrack, .balanceThumb]
 
     let hold = WinampHold()
     @ObservationIgnored let player: PlayerService
     @ObservationIgnored let actions: Actions
     @ObservationIgnored let themes: ThemeStore
+    @ObservationIgnored let lyrics: WinampLyricsSource
     @ObservationIgnored let airPlayAnchor = AirPlayPickerAnchor()
     @ObservationIgnored var openMenu: (() -> Void)?
     @ObservationIgnored var hasCapturePermission: () -> Bool = { CGPreflightScreenCaptureAccess() }
     var scrub = SeekScrub.idle
 
-    init(player: PlayerService, actions: Actions, themes: ThemeStore) {
+    init(player: PlayerService, actions: Actions, themes: ThemeStore, lyrics: WinampLyricsSource) {
         self.player = player
         self.actions = actions
         self.themes = themes
+        self.lyrics = lyrics
     }
 
     var controls: [WinampControl] {
@@ -46,8 +48,7 @@ final class WinampPlayer: WinampPointerModel {
     }
 
     var frameSprites: [WinampSprite] {
-        let stereo = WinampSprite.stereo.movingSource(y: self.player.currentTrack == nil ? 0 : -12)
-        return Self.fixedSprites + [stereo] + self.hold.sprites(of: self.controlsBeforePosition + self.controlsAfterPosition)
+        Self.fixedSprites + self.hold.sprites(of: self.controlsBeforePosition + self.controlsAfterPosition)
     }
 
     var timeSprites: [WinampSprite] {
@@ -56,6 +57,19 @@ final class WinampPlayer: WinampPointerModel {
 
     var positionSprites: [WinampSprite] {
         self.hold.sprites(of: [self.positionControl])
+    }
+
+    var layout: WinampLayout {
+        get { self.themes.winampLayout }
+        set { self.themes.winampLayout = newValue }
+    }
+
+    func showList() {
+        self.layout.showList()
+    }
+
+    func closeLowerWindow() {
+        self.layout.closeLowerWindow()
     }
 
     @discardableResult

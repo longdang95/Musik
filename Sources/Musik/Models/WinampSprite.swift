@@ -1,7 +1,7 @@
 import CoreGraphics
 
 struct WinampSprite: Hashable {
-    let sheet: WinampSkin.Sheet
+    private(set) var sheet: WinampSkin.Sheet
     private(set) var source: CGRect
     private(set) var position: CGPoint
 
@@ -18,6 +18,12 @@ struct WinampSprite: Hashable {
     func movingSource(x: Int = 0, y: Int = 0) -> WinampSprite {
         var sprite = self
         sprite.source = self.source.offsetBy(dx: CGFloat(x), dy: CGFloat(y))
+        return sprite
+    }
+
+    func from(_ sheet: WinampSkin.Sheet) -> WinampSprite {
+        var sprite = self
+        sprite.sheet = sheet
         return sprite
     }
 
@@ -44,8 +50,6 @@ extension WinampSprite {
     static let playing = WinampSprite(.playState, (0, 0), (9, 9), at: (26, 28))
     static let paused = WinampSprite(.playState, (9, 0), (9, 9), at: (26, 28))
     static let stopped = WinampSprite(.playState, (18, 0), (9, 9), at: (26, 28))
-    static let mono = WinampSprite(.channels, (29, 12), (27, 12), at: (212, 41))
-    static let stereo = WinampSprite(.channels, (0, 12), (29, 12), at: (239, 41))
     static let volumeTrack = WinampSprite(.volume, (0, 0), (68, 13), at: (107, 57))
     static let volumeThumb = WinampSprite(.volume, (15, 422), (14, 11), at: (107, 58))
     static let balanceTrack = WinampSprite(.balance, (9, 0), (38, 13), at: (177, 57))
@@ -64,7 +68,7 @@ extension WinampSprite {
     static let `repeat` = WinampSprite(.shuffleRepeat, (0, 0), (28, 15), at: (210, 89))
 
     static let idlePlayer: [WinampSprite] = [
-        .window, .titleBar, .clutterBar, .stopped, .mono, .stereo,
+        .window, .titleBar, .clutterBar, .stopped, .face(.lyrics), .face(.mainWindow),
         .volumeTrack.movingSource(y: 405), .volumeThumb.moved(x: 51), .balanceTrack, .balanceThumb, .equalizer, .playlist,
         .positionTrack, .positionThumb, .previous, .play, .pause, .stop, .next, .eject, .shuffle, .repeat,
     ]

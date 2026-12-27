@@ -21,7 +21,7 @@ extension SkinColor {
 
 struct WinampSkin {
     enum Sheet: CaseIterable {
-        case main, titleBar, transport, position, volume, balance, shuffleRepeat, channels, playState, digits, text, playlist
+        case main, titleBar, transport, position, volume, balance, shuffleRepeat, playState, digits, text, playlist, faces, pressedCorner, disabledCorner
 
         fileprivate var fileNames: [String] {
             switch self {
@@ -32,29 +32,28 @@ struct WinampSkin {
             case .volume: ["volume.bmp"]
             case .balance: ["balance.bmp", "volume.bmp"]
             case .shuffleRepeat: ["shufrep.bmp"]
-            case .channels: ["monoster.bmp"]
             case .playState: ["playpaus.bmp"]
             case .digits: ["nums_ex.bmp", "numbers.bmp"]
             case .text: ["text.bmp"]
             case .playlist: ["pledit.bmp"]
+            case .faces, .pressedCorner, .disabledCorner: []
             }
         }
     }
 
     static let playerSize = CGSize(width: 275, height: 116)
-    private static let maximumImageSide = 1024
 
     let playlistColors: PlaylistColors
     let visualizerColors: [SkinColor]
     let font: WinampSkinFont?
     private(set) var preview: CGImage?
-    private let sheets: [Sheet: CGImage]
+    private var sheets: [Sheet: CGImage]
 
     init(archive: SkinArchive, fallback: WinampSkin?) throws {
         var sheets = fallback?.sheets ?? [:]
         sheets[.main] = nil
         for sheet in Sheet.allCases {
-            let images = try sheet.fileNames.compactMap(archive.file(named:)).compactMap(Self.decode)
+            let images = sheet.fileNames.compactMap(archive.file(named:)).compactMap(Self.decode)
             sheets[sheet] = images.first ?? sheets[sheet]
         }
         guard sheets[.main] != nil else { throw SkinError.missingMainWindow }
@@ -62,6 +61,10 @@ struct WinampSkin {
         self.font = sheets[.text].flatMap(WinampSkinFont.init)
         self.playlistColors = PlaylistColors(file: archive.file(named: "pledit.txt"))
         self.visualizerColors = Self.visualizerColors(file: archive.file(named: "viscolor.txt"))
+        self.sheets[.faces] = WinampButtonFaces(self).sheet
+        let corner = WinampCornerFaces(self)
+        self.sheets[.pressedCorner] = corner.pressed
+        self.sheets[.disabledCorner] = corner.disabled
         self.preview = self.draw(WinampSprite.idlePlayer, in: CGRect(origin: .zero, size: Self.playerSize))
     }
 
@@ -73,30 +76,15 @@ struct WinampSkin {
         self.sheets[sprite.sheet]?.cropping(to: sprite.source)
     }
 
-    private static func decode(_ data: Data) throws -> CGImage? {
-        guard let declared = self.bitmapSize(data) else { return nil }
-        guard max(declared.width, declared.height) <= self.maximumImageSide else { throw SkinError.imageTooLarge }
+    private static func decode(_ data: Data) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
-              max(image.width, image.height) <= self.maximumImageSide
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
         else { return nil }
         let size = CGSize(width: image.width, height: image.height)
         return CGContext.skinCanvas(size: size).flatMap { context in
             context.draw(image, in: CGRect(origin: .zero, size: size))
             return context.makeImage()
         }
-    }
-
-    private static func bitmapSize(_ data: Data) -> (width: Int, height: Int)? {
-        let header = Array(data.prefix(26))
-        guard header.count == 26, header.starts(with: Array("BM".utf8)) else { return nil }
-        let isCoreHeader = header[14 ..< 18].elementsEqual([12, 0, 0, 0])
-        let length = isCoreHeader ? 2 : 4
-        let sides = [18, 18 + length].map { offset in
-            header[offset ..< offset + length].reversed().reduce(UInt32(0)) { $0 << 8 | UInt32($1) }
-        }
-        let height = isCoreHeader ? Int(sides[1]) : Int(Int32(bitPattern: sides[1]).magnitude)
-        return (Int(sides[0]), height)
     }
 }
 

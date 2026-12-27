@@ -2,7 +2,9 @@ import CoreGraphics
 
 extension WinampPlayer {
     var displayControls: [WinampControl] {
-        [self.doubleSizeControl, self.volumeControl, self.equalizerControl, self.playlistControl]
+        [
+            self.doubleSizeControl, self.volumeControl, self.lyricsControl, self.mainWindowControl, self.equalizerControl, self.playlistControl,
+        ]
     }
 
     var modeControls: [WinampControl] {
@@ -68,14 +70,19 @@ extension WinampPlayer {
     }
 
     var digitSprites: [WinampSprite] {
-        guard self.player.currentTrack != nil else {
+        guard let clock = self.clock else {
             return Self.digitColumns.map { .digit(nil, x: $0) }
         }
-        let seconds = Int(min(self.elapsed.isFinite ? max(self.elapsed, 0) : 0, 59999))
-        let minutes = seconds / 60
-        let digits = [minutes / 10 % 10, minutes % 10, seconds % 60 / 10, seconds % 10]
+        let minutes = clock.minutes
+        let digits = [minutes / 10 % 10, minutes % 10, clock.seconds / 10, clock.seconds % 10]
         let hundreds: [WinampSprite] = minutes < 100 ? [] : [.digit(minutes / 100, x: 36)]
         return hundreds + zip(digits, Self.digitColumns).map { .digit($0, x: $1) }
+    }
+
+    var clock: WinampClock? {
+        guard self.player.currentTrack != nil else { return nil }
+        let seconds = Int(min(self.elapsed.isFinite ? max(self.elapsed, 0) : 0, 59999))
+        return WinampClock(minutes: seconds / 60, seconds: seconds % 60)
     }
 
     private static let digitColumns = [48, 60, 78, 90]
@@ -85,17 +92,36 @@ extension WinampPlayer {
     }
 
     private var doubleSizeControl: WinampControl {
-        let isOn = self.themes.winampLayout.isDoubleSize
+        let isOn = self.layout.isDoubleSize
         let control = PlayerControl(
             symbol: "plus.magnifyingglass", label: String(localized: "Double Size"),
             value: isOn ? String(localized: "On") : String(localized: "Off"), isActive: isOn
         ) {
             HapticService.toggle()
-            self.themes.winampLayout.isDoubleSize.toggle()
+            self.layout.isDoubleSize.toggle()
         }
         return WinampControl(
             id: AccessibilityID.MiniPlayer.sizeButton, frame: WinampSprite.doubleSize.frame,
             sprite: isOn ? .doubleSize : nil, pressedSprite: .doubleSize, control: control
+        )
+    }
+
+    var lyricsControl: WinampControl {
+        let isOpen = self.layout.isLyricsOpen
+        let control = PlayerControl(
+            symbol: "quote.bubble", label: String(localized: "Lyrics"),
+            value: isOpen ? String(localized: "On") : String(localized: "Off"), isActive: isOpen
+        ) {
+            HapticService.toggle()
+            self.layout.isLyricsOpen.toggle()
+        }
+        return WinampControl(id: AccessibilityID.MiniPlayer.lyricsButton, button: .lyrics, control: control)
+    }
+
+    private var mainWindowControl: WinampControl {
+        WinampControl(
+            id: AccessibilityID.MiniPlayer.mainWindowButton, button: .mainWindow,
+            control: PlayerControl(symbol: "macwindow", label: String(localized: "Return to Musicc"), action: self.actions.showMainWindow)
         )
     }
 
@@ -108,14 +134,18 @@ extension WinampPlayer {
     }
 
     private var playlistControl: WinampControl {
-        let isOpen = self.themes.winampLayout.isPlaylistOpen
+        let isOpen = self.layout.isShowingList
         let sprite = WinampSprite.playlist.movingSource(y: isOpen ? 12 : 0)
         let control = PlayerControl(
             symbol: "list.bullet", label: String(localized: "Queue"),
             value: isOpen ? String(localized: "On") : String(localized: "Off"), isActive: isOpen
         ) {
             HapticService.toggle()
-            self.themes.winampLayout.isPlaylistOpen.toggle()
+            if isOpen {
+                self.closeLowerWindow()
+            } else {
+                self.showList()
+            }
         }
         return WinampControl(
             id: AccessibilityID.MiniPlayer.queueButton, frame: sprite.frame, sprite: sprite, pressedSprite: sprite.movingSource(x: 46), control: control

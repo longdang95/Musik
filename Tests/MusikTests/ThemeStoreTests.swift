@@ -34,12 +34,15 @@ struct ThemeStoreTests {
         #expect(ThemeStore(settings: isolated.make()).selected.name == "Default")
     }
 
-    @Test("An unknown or malformed saved theme falls back to Default", arguments: ["removed-skin", ""])
+    @Test("An unknown or malformed saved theme falls back to Default", arguments: ["removed-skin", "added-5F0C7A52-3C1E-4C0B-9B61-0A4E5D1C2B3A", ""])
     func unknownSelection(saved: String) throws {
         let isolated = try IsolatedSettings()
         defer { isolated.tearDown() }
         isolated.set(saved, .theme)
-        #expect(ThemeStore(settings: isolated.make()).selected.name == "Default")
+        let store = ThemeStore(settings: isolated.make())
+        #expect(store.selected.name == "Default")
+        #expect(store.activeSkin == nil)
+        #expect(store.themes.allSatisfy(store.isUsable))
         isolated.set(["not", "a", "theme"], .theme)
         #expect(ThemeStore(settings: isolated.make()).selected.name == "Default")
     }
@@ -49,10 +52,36 @@ struct ThemeStoreTests {
         let missing = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).wsz")
         try await self.expectRejected(missing)
 
-        let broken = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).wsz")
-        try Data("not an archive".utf8).write(to: broken)
-        defer { try? FileManager.default.removeItem(at: broken) }
-        try await self.expectRejected(broken)
+        let main = SkinFixture.Member(name: "main.bmp", contents: Self.mainWindow)
+        let whole = SkinFixture.archive([main])
+        var (damaged, encrypted, misdeclared) = (main, main, main)
+        damaged.checksum = 1
+        encrypted.flags = 1
+        misdeclared.packed = try Self.deflate(Self.mainWindow)
+        misdeclared.size = 100
+        let members = [damaged, encrypted, misdeclared].map { SkinFixture.archive([$0]) }
+        for contents in [Data(), Data("not an archive".utf8), whole.prefix(whole.count / 2)] + members {
+            let broken = try SkinFixture.write(contents)
+            defer { try? FileManager.default.removeItem(at: broken) }
+            try await self.expectRejected(broken)
+        }
+    }
+
+    @Test("A compressed skin in a folder with other files is read")
+    func compressedSkin() async throws {
+        let skin = try await self.read(SkinFixture.archive([
+            .init(name: "Skin/", contents: Data()),
+            .init(name: "Skin/main.bmp", contents: Self.mainWindow, packed: Self.deflate(Self.mainWindow)),
+            .init(name: "Skin/readme.txt", contents: Data("Thanks".utf8)),
+        ]))
+        #expect(try SkinFixture.color(in: skin.sheet(.main), x: 10, y: 10) == Self.red)
+    }
+
+    @Test("A skin without a balance image uses its own volume image")
+    func missingBalance() async throws {
+        let volume = SkinFixture.bitmap(width: 68, height: 433, color: Self.red)
+        let skin = try await self.read([("main.bmp", Self.mainWindow), ("volume.bmp", volume)])
+        #expect(try SkinFixture.color(in: skin.sheet(.balance), x: 20, y: 5) == Self.red)
     }
 
     @Test("A saved theme is active as soon as the store exists")
@@ -218,13 +247,21 @@ struct ThemeStoreTests {
     }
 
     private func read(_ files: [(name: String, contents: Data)]) async throws -> WinampSkin {
-        let url = try SkinFixture.write(files)
+        try await self.read(SkinFixture.archive(files))
+    }
+
+    private func read(_ archive: Data) async throws -> WinampSkin {
+        let url = try SkinFixture.write(archive)
         defer { try? FileManager.default.removeItem(at: url) }
         return try await self.withStore(url) { store, theme in
             await store.select(theme)
             #expect(store.selected == theme)
             return try #require(store.activeSkin)
         }
+    }
+
+    private static func deflate(_ data: Data) throws -> Data {
+        try (data as NSData).compressed(using: .zlib) as Data
     }
 
     private func expectRejected(_ url: URL) async throws {

@@ -160,16 +160,23 @@ struct WinampControlsTests {
         #expect(self.digits(winamp) == [0, 0, 1, 1])
     }
 
-    @Test("The stereo light is on while a song is loaded")
-    func stereoLight() async {
+    @Test("Main Window shows a pressed face and acts when let go")
+    func mainWindow() {
+        let point = CGPoint(x: 253, y: 49)
+        let button = WinampButton.mainWindow
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let winamp = harness.makeWinamp()
-        #expect(self.sprite(winamp, .channels, width: 29)?.source.minY == 12)
+        var opened: [String] = []
+        let winamp = harness.makeWinamp { opened.append($0) }
+        #expect(winamp.sprites.contains(.face(button)))
 
-        await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
-        #expect(self.sprite(winamp, .channels, width: 29)?.source.minY == 0)
-        #expect(self.sprite(winamp, .channels, width: 27)?.source.minY == 12)
+        #expect(winamp.press(at: point) == .control)
+        #expect(winamp.sprites.contains(.face(button, isPressed: true)))
+        #expect(!winamp.sprites.contains(.face(button)))
+        #expect(opened.isEmpty)
+        winamp.release(at: point)
+        #expect(winamp.sprites.contains(.face(button)))
+        #expect(opened == ["main window"])
     }
 
     @Test("Shuffle and repeat match the player, including changes made elsewhere")

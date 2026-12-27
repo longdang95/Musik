@@ -192,7 +192,7 @@ struct WinampPlaylistTests {
         let harness = await self.playing(TestFixtures.makeSongs(count: 100))
         defer { harness.tearDown() }
         let playlist = self.playlist(harness)
-        #expect(playlist.controls.map(\.control.label) == ["Scroll Queue", "Hide Queue"])
+        #expect(playlist.controls.prefix(2).map(\.control.label) == ["Scroll Queue", "Hide Queue"])
 
         let scroll = try #require(playlist.controls.first)
         #expect(scroll.control.value == "1 / 100")

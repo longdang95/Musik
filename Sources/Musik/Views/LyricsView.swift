@@ -32,12 +32,8 @@ struct LyricsView: View {
             .compatGlassID("lyricsPanel", in: self.lyricsNamespace)
         }
         .compatGlassTransition(.materialize)
-        .task(id: self.playerService.currentTrack?.videoId) {
-            self.explainer.reset()
-            if let track = self.playerService.currentTrack {
-                await self.syncedLyricsService.load(track, client: self.client)
-            }
-        }
+        .onChange(of: self.playerService.currentTrack?.videoId) { self.explainer.reset() }
+        .looksUpLyrics(client: self.client)
         .followsLyrics()
         .accessibilityIdentifier(AccessibilityID.Lyrics.panel)
     }
@@ -79,7 +75,7 @@ struct LyricsView: View {
     private var contentView: some View {
         if self.playerService.currentTrack == nil {
             self.noTrackPlayingView
-        } else if self.syncedLyricsService.isLoading {
+        } else if self.syncedLyricsService.isLoading(for: self.playerService.currentTrack) {
             self.loadingView
         } else {
             switch self.syncedLyricsService.currentLyrics {

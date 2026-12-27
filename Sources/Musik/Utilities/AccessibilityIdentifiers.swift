@@ -56,6 +56,7 @@ enum AccessibilityID {
         static let expandButton = "miniPlayer.expand"
         static let panelToggleButton = "miniPlayer.panelToggle"
         static let lyricsButton = "miniPlayer.lyrics"
+        static let mainWindowButton = "miniPlayer.mainWindow"
         static let lyricsView = "miniPlayer.lyricsView"
         static let queueButton = "miniPlayer.queue"
         static let airplayButton = "miniPlayer.airplay"
@@ -68,9 +69,19 @@ enum AccessibilityID {
         static let queueView = "miniPlayer.queueView"
         static let queueScroller = "miniPlayer.queueScroller"
         static let queueCloseButton = "miniPlayer.queueClose"
+        static let queueListButton = "miniPlayer.queueList"
+        static let moreButton = "miniPlayer.more"
+
+        static func lyricsLine(index: Int) -> String {
+            "miniPlayer.lyricsLine.\(index)"
+        }
 
         static func queueRow(index: Int) -> String {
             "miniPlayer.queueRow.\(index)"
+        }
+
+        static func small(_ id: String) -> String {
+            "\(id).small"
         }
     }
 

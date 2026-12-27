@@ -204,54 +204,32 @@ struct MiniPlayerWindowControllerTests {
         }
     }
 
-    @Test("Switching between Default and a skin with the playlist open keeps the playlist and the top edge")
-    func themeChangeWithPlaylist() async throws {
+    @Test("Switching between Default and a skin keeps the open playlist or lyrics and the top edge", arguments: [
+        WinampLayout(isDoubleSize: false, isPlaylistOpen: true), WinampLayout(isDoubleSize: false, isLyricsOpen: true),
+    ])
+    func themeChangeWithLowerWindow(layout: WinampLayout) async throws {
         try await self.withThemes { themes in
             let playerService = PlayerService()
             let window = Self.makeWindow()
             let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: playerService, themes: themes)
             defer { controller.close() }
             let screen = try #require(NSScreen.main?.visibleFrame)
-            themes.winampLayout = WinampLayout(isDoubleSize: false, isPlaylistOpen: true)
+            themes.winampLayout = layout
             let origin = NSPoint(x: screen.minX + 40, y: screen.minY + 300)
             window.setFrame(NSRect(origin: origin, size: NSSize(width: 320, height: 184)), display: false)
             let top = window.frame.maxY
-            let withPlaylist = NSRect(x: origin.x, y: top - 319, width: 275, height: 319)
+            let withLowerWindow = NSRect(x: origin.x, y: top - 319, width: 275, height: 319)
 
             try await themes.select(#require(themes.themes.last))
             controller.themeDidChange()
-            #expect(window.frame == withPlaylist)
+            #expect(window.frame == withLowerWindow)
             await themes.select(.standard)
             controller.themeDidChange()
             #expect(window.frame == NSRect(x: origin.x, y: top - 184, width: 320, height: 184))
             try await themes.select(#require(themes.themes.last))
             controller.themeDidChange()
-            #expect(window.frame == withPlaylist)
-        }
-    }
-
-    @Test("Removing the active skin returns the open mini player to Default")
-    func removingActiveSkin() async throws {
-        try await self.withThemes { themes in
-            let playerService = PlayerService()
-            playerService.presentation.openMiniPlayer()
-            let window = Self.makeWindow()
-            let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: playerService, themes: themes)
-            defer { controller.close() }
-            let main = SkinFixture.bitmap(width: 275, height: 116, color: SkinColor(0xFF0000))
-            let file = try SkinFixture.write([("main.bmp", main)])
-            defer { try? FileManager.default.removeItem(at: file) }
-            let added = try await themes.add(file)
-            await themes.select(added)
-            controller.themeDidChange()
-            #expect(window.frame.size == NSSize(width: 550, height: 232))
-
-            try themes.remove(added)
-            controller.themeDidChange()
-            #expect(window.frame.size == NSSize(width: 320, height: 184))
-            #expect(window.styleMask.contains(.titled))
-            #expect(playerService.isMiniPlayerVisible)
-            #expect(playerService.shouldHostPlaybackInMiniPlayer)
+            #expect(window.frame == withLowerWindow)
+            #expect(themes.winampLayout == layout)
         }
     }
 
@@ -292,6 +270,6 @@ struct MiniPlayerWindowControllerTests {
 }
 
 @MainActor
-private final class MiniPlayerTestWindow: NSWindow {
+final class MiniPlayerTestWindow: NSWindow {
     override func saveFrame(usingName _: NSWindow.FrameAutosaveName) {}
 }

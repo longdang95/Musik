@@ -54,7 +54,7 @@ struct WinampMenuTests {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         let winamp = harness.makeWinamp()
-        self.signIn(harness)
+        harness.signIn()
         await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
 
         try self.choose("Like", in: winamp)
@@ -82,15 +82,17 @@ struct WinampMenuTests {
         #expect(try !self.item("Dislike", in: winamp).isEnabled)
     }
 
-    @Test("Lyrics asks the app to show the lyrics")
+    @Test("Lyrics opens and closes the lyrics, and is checked while they are open")
     func lyrics() throws {
-        let harness = PlayerHarness()
-        defer { harness.tearDown() }
-        var requests: [String] = []
-        let winamp = harness.makeWinamp { requests.append($0) }
+        try self.withPlayer { winamp, _ in
+            try self.choose("Lyrics", in: winamp)
+            #expect(winamp.themes.winampLayout.isLyricsOpen)
+            #expect(try self.item("Lyrics", in: winamp).isOn)
 
-        try self.choose("Lyrics", in: winamp)
-        #expect(requests == ["lyrics"])
+            try self.choose("Lyrics", in: winamp)
+            #expect(!winamp.themes.winampLayout.isLyricsOpen)
+            #expect(try !self.item("Lyrics", in: winamp).isOn)
+        }
     }
 
     @Test("AirPlay opens the player's own output picker")
@@ -105,26 +107,21 @@ struct WinampMenuTests {
         #expect(harness.web.calls.contains(.airPlayPicker))
     }
 
-    @Test("Theme lists built-in and added skins, marks the current one and switches to the chosen one")
+    @Test("Theme lists Default and the built-in skins, marks the current one and switches to the chosen one")
     func themes() async throws {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
         let themes = harness.makeThemes()
-        let main = SkinFixture.bitmap(width: 275, height: 116, color: SkinColor(red: 255, green: 0, blue: 0))
-        let file = try SkinFixture.write([("main.bmp", main)])
-        defer { try? FileManager.default.removeItem(at: file) }
-        let added = try await themes.add(file)
-        defer { try? themes.remove(added) }
         try await themes.select(#require(themes.themes.first { $0.id == Theme.winampClassicID }))
         let winamp = harness.makeWinamp(themes: themes)
 
         let listed = try self.item("Theme", in: winamp).submenu
-        #expect(Set(listed.map(\.title)) == ["Default", "Winamp5 Classified", "Winamp3 Classified", "Winamp Classic", added.name])
+        #expect(listed.map(\.title) == ["Default", "Winamp5 Classified", "Winamp3 Classified", "Winamp Classic"])
         #expect(listed.filter(\.isOn).map(\.title) == ["Winamp Classic"])
 
-        try self.chooseTheme(added.name, in: winamp)
-        #expect(await eventually { themes.selected.id == added.id })
-        #expect(try self.item("Theme", in: winamp).submenu.filter(\.isOn).map(\.title) == [added.name])
+        try self.chooseTheme("Winamp3 Classified", in: winamp)
+        #expect(await eventually { themes.selected.name == "Winamp3 Classified" })
+        #expect(try self.item("Theme", in: winamp).submenu.filter(\.isOn).map(\.title) == ["Winamp3 Classified"])
 
         try self.chooseTheme("Default", in: winamp)
         #expect(await eventually { themes.activeSkin == nil })
@@ -148,28 +145,20 @@ struct WinampMenuTests {
     func playlistMenu() throws {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        var requests: [String] = []
-        let winamp = harness.makeWinamp { requests.append($0) }
+        let winamp = harness.makeWinamp()
         let playlist = WinampPlaylist(winamp)
         #expect(playlist.menu.map(\.title) == ["Like", "Dislike", "Lyrics", "AirPlay", "Theme"])
 
         let lyrics = try #require(playlist.menu.first { $0.title == "Lyrics" }?.action)
         lyrics()
-        #expect(requests == ["lyrics"])
+        #expect(winamp.themes.winampLayout.isLyricsOpen)
     }
 
     private func withPlayer(_ body: (WinampPlayer, PlayerHarness) throws -> Void) throws {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        self.signIn(harness)
+        harness.signIn()
         try body(harness.makeWinamp(), harness)
-    }
-
-    private func signIn(_ harness: PlayerHarness) {
-        let auth = AuthService(webKitManager: MockWebKitManager())
-        auth.completeLogin(sapisid: "REDACTED")
-        harness.player.setAuthService(auth)
-        harness.player.setSongLikeStatusManager(SongLikeStatusManager())
     }
 
     private func item(_ title: String, in winamp: WinampPlayer) throws -> WinampMenuItem {

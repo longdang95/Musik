@@ -17,6 +17,7 @@ final class FakeMusicWebPlayer: MusicWebPlaying {
     }
 
     private(set) var calls: [Call] = []
+    private(set) var airPlayPoint: CGPoint?
 
     var loads: [MusicWebLoad] {
         self.calls.compactMap {
@@ -61,7 +62,8 @@ final class FakeMusicWebPlayer: MusicWebPlaying {
         self.calls.append(.rebuild(cookieFree: usesCookieFreeDataStore))
     }
 
-    func showAirPlayPicker(at _: CGPoint?) {
+    func showAirPlayPicker(at point: CGPoint?) {
+        self.airPlayPoint = point
         self.calls.append(.airPlayPicker)
     }
 }

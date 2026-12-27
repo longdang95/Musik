@@ -28,8 +28,14 @@ struct Song: Identifiable, Codable, Hashable {
         hasher.combine(self.videoId)
     }
 
+    private static let placeholderTitle = "Loading..."
+
     static func placeholder(videoId: String) -> Song {
-        Song(id: videoId, title: "Loading...", artists: [], videoId: videoId)
+        Song(id: videoId, title: self.placeholderTitle, artists: [], videoId: videoId)
+    }
+
+    var isPlaceholder: Bool {
+        self.title == Self.placeholderTitle
     }
 
     var preferredAudioVideoId: String {

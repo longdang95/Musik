@@ -248,10 +248,10 @@ struct WinampVisualizerControlTests {
     private static let windowActions = WinampPlayer.Actions(
         minimize: { Issue.record("Minimized the window") },
         close: { Issue.record("Closed the window") },
+        showMainWindow: { Issue.record("Showed the main window") },
         app: .init(
             showSearch: { Issue.record("Opened search") },
-            showEqualizer: { Issue.record("Opened the equalizer") },
-            showLyrics: { Issue.record("Opened the lyrics") }
+            showEqualizer: { Issue.record("Opened the equalizer") }
         )
     )
 
@@ -261,7 +261,7 @@ struct WinampVisualizerControlTests {
         defer { harness.tearDown() }
         let isolated = try IsolatedSettings()
         defer { isolated.tearDown() }
-        let winamp = WinampPlayer(player: harness.player, actions: Self.windowActions, themes: ThemeStore(settings: isolated.make()))
+        let winamp = Self.makeWinamp(harness, themes: ThemeStore(settings: isolated.make()))
         #expect(winamp.visualizerMode == .spectrum)
 
         for (mode, name) in [(WinampVisualizerMode.oscilloscope, "Oscilloscope"), (.off, "Off"), (.spectrum, "Spectrum")] {
@@ -278,12 +278,17 @@ struct WinampVisualizerControlTests {
     func followsPlayback() async {
         let harness = PlayerHarness()
         defer { harness.tearDown() }
-        let winamp = WinampPlayer(player: harness.player, actions: Self.windowActions, themes: harness.makeThemes())
+        let winamp = Self.makeWinamp(harness, themes: harness.makeThemes())
         #expect(!winamp.isVisualizerActive)
         await harness.player.playQueue(PlayerHarness.songs("a"), startingAt: 0)
         harness.confirm()
         #expect(winamp.isVisualizerActive)
         await harness.player.pause()
         #expect(!winamp.isVisualizerActive)
+    }
+
+    private static func makeWinamp(_ harness: PlayerHarness, themes: ThemeStore) -> WinampPlayer {
+        let lyrics = WinampLyricsSource(service: SyncedLyricsService(providers: []), client: harness.client)
+        return WinampPlayer(player: harness.player, actions: Self.windowActions, themes: themes, lyrics: lyrics)
     }
 }

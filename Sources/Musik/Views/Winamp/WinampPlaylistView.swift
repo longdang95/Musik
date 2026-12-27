@@ -16,16 +16,27 @@ struct WinampPlaylistView: View {
         let scale = self.layout.scale
         ZStack(alignment: .topLeading) {
             WinampPlaylistFrame(playlist: self.playlist, skin: self.skin)
-            WinampPlaylistRows(playlist: self.playlist, skin: self.skin, scale: scale)
+            self.content.winampList(background: self.skin.playlistColors.background, scale: scale)
+            WinampPlaylistTime(playlist: self.playlist, skin: self.skin, scale: scale)
             WinampPlaylistControls(playlist: self.playlist, scale: scale)
+            WinampAirPlayAnchor(anchor: self.playlist.airPlayAnchor, button: WinampButton.airPlay.frame, scale: scale)
             WinampPlaylistPointerArea(playlist: self.playlist, scale: scale)
         }
         .frame(width: size.width, height: size.height)
-        .onChange(of: self.playlist.player.queueEntryIDOwningCurrentPlayback, initial: true) { self.playlist.showCurrentSong() }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(String(localized: "Queue"))
-        .accessibilityIdentifier(AccessibilityID.MiniPlayer.queueView)
+        .accessibilityLabel(self.playlist.isShowingLyrics ? String(localized: "Lyrics") : String(localized: "Queue"))
+        .accessibilityIdentifier(self.playlist.isShowingLyrics ? AccessibilityID.MiniPlayer.lyricsView : AccessibilityID.MiniPlayer.queueView)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if self.playlist.isShowingLyrics {
+            WinampLyricsView(lyrics: self.playlist.lyrics, skin: self.skin, scale: self.layout.scale)
+        } else {
+            WinampPlaylistRows(playlist: self.playlist, skin: self.skin, scale: self.layout.scale)
+                .onChange(of: self.playlist.player.queueEntryIDOwningCurrentPlayback, initial: true) { self.playlist.showCurrentSong() }
+        }
     }
 }
 
@@ -70,16 +81,22 @@ private struct WinampPlaylistRows: View {
                     .offset(y: CGFloat(row.index) * WinampPlaylistRow.height * self.scale - offset)
             }
         }
-        .frame(width: frame.width * self.scale, height: frame.height * self.scale, alignment: .topLeading)
-        .clipped()
-        .padding(.vertical, 3 * self.scale)
-        .background(Color(cgColor: colors.background.cgColor))
-        .offset(x: frame.minX * self.scale, y: (frame.minY - 3) * self.scale)
+    }
+}
+
+private extension View {
+    func winampList(background: SkinColor, scale: CGFloat) -> some View {
+        let frame = WinampPlaylist.listFrame
+        return self
+            .frame(width: frame.width * scale, height: frame.height * scale, alignment: .topLeading)
+            .clipped()
+            .padding(.vertical, 3 * scale)
+            .background(Color(cgColor: background.cgColor))
+            .offset(x: frame.minX * scale, y: (frame.minY - 3) * scale)
     }
 }
 
 private struct WinampPlaylistRowView: View {
-    private static let letterWidth: CGFloat = 5
     private static let margin: CGFloat = 2
 
     let row: WinampPlaylistRow
@@ -89,11 +106,11 @@ private struct WinampPlaylistRowView: View {
 
     var body: some View {
         let width = WinampPlaylist.listFrame.width - 2 * Self.margin
-        let number = CGFloat(self.row.number.count + 1) * Self.letterWidth
-        let duration = CGFloat(self.row.duration.count) * Self.letterWidth
+        let number = CGFloat(self.row.number.count + 1) * WinampSkinFont.letterWidth
+        let duration = CGFloat(self.row.duration.count) * WinampSkinFont.letterWidth
         HStack(spacing: 0) {
             self.text(self.row.number, width: number)
-            self.text(self.row.title, width: width - number - duration - Self.letterWidth)
+            self.text(self.row.title, width: width - number - duration - WinampSkinFont.letterWidth)
             Spacer(minLength: 0)
             self.text(self.row.duration, width: duration)
         }

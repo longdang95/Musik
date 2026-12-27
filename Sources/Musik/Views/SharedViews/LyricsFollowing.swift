@@ -15,7 +15,32 @@ private struct LyricsFollowingModifier: ViewModifier {
     }
 }
 
+private struct LyricsLookupModifier: ViewModifier {
+    let client: any YTMusicClientProtocol
+    let isEnabled: Bool
+
+    @Environment(PlayerService.self) private var playerService
+    @Environment(SyncedLyricsService.self) private var syncedLyricsService
+
+    private var track: Song? {
+        guard self.isEnabled, let track = self.playerService.currentTrack, !track.isPlaceholder else { return nil }
+        return track
+    }
+
+    func body(content: Content) -> some View {
+        content.task(id: self.track?.videoId) {
+            if let track = self.track {
+                await self.syncedLyricsService.load(track, client: self.client)
+            }
+        }
+    }
+}
+
 extension View {
+    func looksUpLyrics(client: any YTMusicClientProtocol, isEnabled: Bool = true) -> some View {
+        self.modifier(LyricsLookupModifier(client: client, isEnabled: isEnabled))
+    }
+
     func followsLyrics() -> some View {
         self.modifier(LyricsFollowingModifier())
     }

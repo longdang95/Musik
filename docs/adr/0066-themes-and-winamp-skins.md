@@ -9,7 +9,7 @@ Accepted
 Musicc is getting themes: the stock look, called Default, and classic Winamp 2 skins (`.wsz`, a ZIP
 of bitmaps and color files). Several surfaces will use the active skin: the mini player, a playlist
 window, a visualizer and the main window's colors. Skins vary in file name case, bitmap format and
-completeness, and people will be able to add their own.
+completeness.
 
 ## Decision
 
@@ -29,14 +29,12 @@ Otherwise the app would show Default for a moment at launch and resize the mini 
 
 **Only skins in use stay in memory.** The store keeps the active skin with its window colors, and
 Winamp Classic once something needs it as a fallback. Every other theme has at most its preview image,
-or the reason it can't be used. Such a theme is disabled in Settings and the Winamp menu, and an added
-one can still be removed.
+or a mark that it can't be used. Such a theme is disabled in Settings and the Winamp menu.
 
 **Skins are read in memory.** `SkinArchive` reads the ZIP directory itself and inflates single files
-with the system Compression framework. An added skin is stored as the original archive. Nothing is unpacked to disk, so a path in an archive never
-becomes a path on the Mac, and no dependency is needed. Every offset is checked against the file.
-Files come from the folder that holds `main.bmp`, either the top level or one folder below it, and
-names are compared in lower case.
+with the system Compression framework. Nothing is unpacked to disk, and no dependency is needed.
+Every offset is checked against the file. Files come from the folder that holds `main.bmp`, either the
+top level or one folder below it, and names are compared in lower case.
 
 **ImageIO decodes the bitmaps.** It handles the 8-bit run-length encoded, 24-bit and 32-bit files of
 the three planned built-in skins. Decoded pixels were compared with an independent decoder and
@@ -49,27 +47,12 @@ Winamp's own color for that entry. `nums_ex.bmp` is preferred over `numbers.bmp`
 
 A skin without `balance.bmp` uses its own `volume.bmp` first, as in Winamp.
 
-**Every skin is untrusted.** Bundled and added skins pass the same checks on every read, in this
-order:
-
-1. The file must be a regular file of at most 20 MB. The limit is applied while reading. A `.wal`
-   file is refused by name, and an archive with `skin.xml` but no `main.bmp` is refused as a modern
-   skin.
-2. The directory is checked before anything is inflated. Absolute paths, drive letters, `..`, links,
-   devices and files named like an archive reject the skin. So do declared sizes over 64 MB, and
-   packed sizes that add up to more than the file, which would mean that entries share data.
-3. Every entry is inflated in memory, 64 KB at a time, and stops once the real bytes pass what is
-   left of the 64 MB. Size and CRC must match the directory, and no content may start with an
-   archive signature.
-4. A bitmap's width and height are read from its header before ImageIO sees it. More than 1024
-   pixels on a side rejects the skin. The largest classic sheet is 433 pixels tall. Data that isn't
-   a BMP counts as a missing image.
-
-**Added skins live in one folder.** `SkinLibrary` keeps them in `Application Support/Musik/Skins`
-under generated names. The `.wsz` files are the list, and `titles.json` only holds the names shown,
-taken from the original file names, so a lost title file loses no skin. A skin is stored after it
-has been read completely, and a failed store removes the file again. Removing the selected skin
-selects Default. Built-in themes have no `added-` ID and can't be removed.
+**Only the built-in skins can be used.** Settings lists Default and the three bundled skins. Earlier
+versions let people add their own, which needed a skin folder, limits on untrusted archives and error
+messages for them. All of that was removed in #15. The app no longer reads
+`Application Support/Musik/Skins` and doesn't delete it. A saved `added-` ID is an unknown ID, so it
+shows Default without an error. The reader still checks offsets, sizes and checksums, but it has no
+limits for hostile files. Add them back before reading a skin from anywhere but the app bundle.
 
 **Sprites are data.** `WinampSprite` names a sheet, a rectangle in it and a position in the 275×116
 player, all in original pixels with the origin at the top left. The preview in Settings draws the
@@ -116,7 +99,8 @@ views should prefer the `artwork…` styles.
   `PackageResourceLookup`, like the localizations. `Scripts/verify-release-app.sh` fails if the
   packaged app lacks any of the three bundled files.
 - Choosing a theme again reads its file again, except for Winamp Classic.
-- A skin with one bad entry is refused even if the player would never use that entry.
+- A skin with one damaged file next to `main.bmp` is refused even if the player would never use that file.
 - Permission and origin of bundled skins are recorded in `THIRD_PARTY_NOTICES.md`.
 - `SettingsLoader` reads saved values and applies their defaults and limits. Settings that belong
   together, such as `WinampSettings` and `SmartShuffle.Config`, are one value in `SettingsManager`.
+  `SettingsSaver` writes `WinampSettings` back.

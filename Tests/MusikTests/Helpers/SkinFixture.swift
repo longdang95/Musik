@@ -11,12 +11,15 @@ enum SkinFixture {
         var size: Int?
         var checksum: Int?
         var flags = 0
-        var mode = 0
     }
 
     static func write(_ files: [(name: String, contents: Data)]) throws -> URL {
+        try self.write(self.archive(files))
+    }
+
+    static func write(_ archive: Data) throws -> URL {
         let url = URL.temporaryDirectory.appending(path: "musik-\(UUID().uuidString).wsz")
-        try self.archive(files).write(to: url)
+        try archive.write(to: url)
         return url
     }
 
@@ -42,6 +45,11 @@ enum SkinFixture {
         return SkinColor(red: bytes[0], green: bytes[1], blue: bytes[2])
     }
 
+    static func colors(in image: CGImage?) throws -> [SkinColor] {
+        let image = try #require(image)
+        return try (0 ..< image.height).flatMap { y in try (0 ..< image.width).map { try self.color(in: image, x: $0, y: y) } }
+    }
+
     static func archive(_ files: [(name: String, contents: Data)]) -> Data {
         self.archive(files.map { Member(name: $0.name, contents: $0.contents) })
     }
@@ -58,7 +66,7 @@ enum SkinFixture {
             let offset = body.count
             body += Data("PK\u{3}\u{4}".utf8) + self.uint16(20) + details + name + stored
             directory += Data("PK\u{1}\u{2}".utf8) + self.uint16(20, 20) + details
-                + self.uint16(0, 0, 0) + self.uint32(member.mode << 16, offset) + name
+                + self.uint16(0, 0, 0) + self.uint32(0, offset) + name
         }
         return body + directory + Data("PK\u{5}\u{6}".utf8) + self.uint16(0, 0, members.count, members.count)
             + self.uint32(directory.count, body.count) + self.uint16(0)

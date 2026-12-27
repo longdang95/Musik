@@ -1,6 +1,7 @@
 import CoreGraphics
 
 struct WinampSkinFont: Equatable {
+    static let letterWidth = CGFloat(Self.cell.width)
     private static let cell = (width: 5, height: 6)
     private static let blankColumn = 30
     private static let rows = ["ABCDEFGHIJKLMNOPQRSTUVWXYZ\"@", "0123456789….:()-'!_+\\/[]^&%,=$#", "ÅÖÄ?*"]
