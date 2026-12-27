@@ -5,6 +5,15 @@ struct WinampLayout: Equatable {
 
     var isDoubleSize = true
     var isPlaylistOpen = false
+    var isLyricsOpen = false
+
+    var isLowerWindowOpen: Bool {
+        self.isPlaylistOpen || self.isLyricsOpen
+    }
+
+    var isShowingList: Bool {
+        self.isPlaylistOpen && !self.isLyricsOpen
+    }
 
     var scale: CGFloat {
         self.isDoubleSize ? 2 : 1
@@ -19,6 +28,16 @@ struct WinampLayout: Equatable {
     }
 
     var size: CGSize {
-        CGSize(width: self.playerSize.width, height: self.playerSize.height + (self.isPlaylistOpen ? self.playlistSize.height : 0))
+        CGSize(width: self.playerSize.width, height: self.playerSize.height + (self.isLowerWindowOpen ? self.playlistSize.height : 0))
+    }
+
+    mutating func showList() {
+        self.isPlaylistOpen = true
+        self.isLyricsOpen = false
+    }
+
+    mutating func closeLowerWindow() {
+        self.isPlaylistOpen = false
+        self.isLyricsOpen = false
     }
 }

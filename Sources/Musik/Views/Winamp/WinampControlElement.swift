@@ -26,7 +26,7 @@ struct WinampControlElement: View {
         } else {
             area
                 .accessibilityElement()
-                .accessibilityAddTraits(.isButton)
+                .accessibilityAddTraits(self.item.isSelected ? [.isButton, .isSelected] : .isButton)
                 .accessibilityAction(.default, self.item.control.action)
         }
     }

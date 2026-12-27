@@ -114,7 +114,7 @@ struct PlaybackWindows: ViewModifier {
         )
         MiniPlayerWindowController.shared.show(
             services,
-            links: WinampPlayer.AppLinks(showSearch: self.showSearch, showEqualizer: self.showEqualizer, showLyrics: self.showLyrics)
+            links: WinampPlayer.AppLinks(showSearch: self.showSearch, showEqualizer: self.showEqualizer)
         )
         guard self.player.miniPlayerMode == .switchFromMainWindow else { return }
         Task {
@@ -135,13 +135,6 @@ struct PlaybackWindows: ViewModifier {
         self.model.settingsTab = .equalizer
         NSApplication.shared.activate(ignoringOtherApps: true)
         self.openSettings()
-    }
-
-    private func showLyrics() {
-        self.settings.appSource = .music
-        self.player.showFullScreenPlayer = false
-        self.showMainWindow()
-        self.player.showLyrics = true
     }
 
     private func startUp() {

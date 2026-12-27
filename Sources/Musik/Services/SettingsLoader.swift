@@ -44,7 +44,8 @@ struct SettingsLoader {
         WinampSettings(
             layout: WinampLayout(
                 isDoubleSize: self.value(.winampDoubleSize, WinampLayout().isDoubleSize),
-                isPlaylistOpen: self.value(.winampPlaylistOpen, WinampLayout().isPlaylistOpen)
+                isPlaylistOpen: self.value(.winampPlaylistOpen, WinampLayout().isPlaylistOpen),
+                isLyricsOpen: self.value(.winampLyricsOpen, WinampLayout().isLyricsOpen)
             ),
             visualizerMode: self.raw(.winampVisualizerMode, WinampSettings().visualizerMode)
         )

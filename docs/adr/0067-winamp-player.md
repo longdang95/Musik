@@ -42,8 +42,8 @@ thumb without moving it doesn't seek. Balance is drawn centered and has no contr
 isn't used. During an ad or a live stream, Stop only pauses.
 
 **Eject and EQ leave the player.** Eject opens search in the main window. EQ opens Settings on the
-Equalizer tab; `MainWindowModel.settingsTab` holds the selected tab and isn't saved. Both, and
-Lyrics, come from `PlaybackWindows` as `WinampPlayer.AppLinks`, because only a view in the
+Equalizer tab; `MainWindowModel.settingsTab` holds the selected tab and isn't saved. Both
+come from `PlaybackWindows` as `WinampPlayer.AppLinks`, because only a view in the
 main scene can open them.
 
 **Lyrics and Main Window replace MONO/STEREO.** They sit directly above EQ and PL and are the same
@@ -68,8 +68,7 @@ because an adjustable element kept reporting its first value in a test on macOS 
 **One menu for what the skin has no buttons for.** Like, Dislike, Lyrics, AirPlay and Theme are
 values on the model, shown as a native menu by a right-click on the player or playlist, or by the
 top-left button. AirPlay opens
-the same picker as the other players, anchored to that button. Lyrics open in the main window, which
-switches to the Music Experience first.
+the same picker as the other players, anchored to that button. Lyrics does the same as the Lyrics button.
 
 **The playlist extends the window.** PL adds a 203-pixel-high playlist below the player in the same
 window, so both move and scale together. `WinampLayout` holds whether it is open and is saved. The top
@@ -82,6 +81,22 @@ show at once. Rows, selection and playback use queue entry IDs, because a song c
 second click of a double-click plays only the entry that the first click selected, because the list can
 move between the two. The list goes to the playing song when it opens, and when the song changes and is
 out of view.
+
+**Lyrics share the playlist's window.** `WinampLayout` saves two switches, for the song list and for the
+lyrics. Lyrics cover the list, so turning them off returns to what was there before without storing it.
+PL and `WinampPlayer.showList()` switch to the list, and the window's close button turns both off.
+
+**Lyrics come from the same source as elsewhere.** `WinampLyrics` reads `SyncedLyricsService` and the current
+line from `PlayerService`, and `WinampLyricsView` uses the `followsLyrics()` lease. The lease is held only while the lyrics are open
+and the window isn't minimized, so the timer for the next line stops otherwise. Each visible synced line is a
+control, which gives it the press, release and VoiceOver behavior of a button. Unsynced lyrics are one
+VoiceOver text.
+
+**The model wraps the lyrics.** `WinampLyricsLayout` splits lines into rows in skin pixels, so the model knows
+every line's place for scrolling and clicks. It is redone only when the lyrics, skin or size change. The
+skin's font is used only if it can draw the whole song, otherwise the system font is; an instrumental break's ♪ always uses the system font. The current line has
+the skin's selection color behind it, because the current-song text color is hard to tell apart in Winamp3 and
+Winamp5. The view jumps from line to line instead of animating, as the song list does.
 
 **Only visible rows exist.** The model lists the rows in view, about eleven at any queue length. Names
 come from the network, so a row keeps at most 300 Unicode scalars. The number, name and duration are

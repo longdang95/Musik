@@ -6,6 +6,7 @@ struct WinampControl: Identifiable {
     var sprite: WinampSprite?
     var pressedSprite: WinampSprite?
     var slider: WinampSlider?
+    var isSelected = false
     let control: PlayerControl
 
     init(id: String, frame: CGRect, sprite: WinampSprite? = nil, pressedSprite: WinampSprite? = nil, control: PlayerControl) {
