@@ -106,7 +106,7 @@ We integrate [Sparkle 2.x](https://sparkle-project.org/) for automatic update ch
 
 1. Tag new version: `git tag v1.2.3`
 2. CI imports the configured signing certificate
-3. CI signs the app with Developer ID Application when available, otherwise Apple Development, otherwise ad-hoc
+3. CI signs the app with Developer ID Application when available, otherwise Apple Development, otherwise the self-signed release certificate ([ADR-0069](0069-self-signed-releases.md)), otherwise ad-hoc
 4. CI verifies the packaged app has Sparkle's sandbox installer configuration
 5. CI creates the DMG
 6. If using Developer ID and notarization credentials are configured, CI signs, notarizes, and staples the DMG

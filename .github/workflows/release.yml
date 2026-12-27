@@ -174,6 +174,20 @@ jobs:
             exit 0
           fi
 
+          RELEASE_IDENTITY_HASH=$(security find-identity -p codesigning "$KEYCHAIN_PATH" 2>/dev/null \
+            | awk '/"Musicc Release Signing"/ { print $2; exit }' || true)
+          if [ -n "$RELEASE_IDENTITY_HASH" ]; then
+            if require_developer_id; then
+              echo "ERROR: Developer ID signing was required by workflow input." >&2
+              exit 1
+            fi
+            echo "::warning::Self-signed release: not notarized, and Shortcuts, Siri, and Spotlight actions (App Intents) will not run."
+            echo "::add-mask::$RELEASE_IDENTITY_HASH"
+            echo "identity=$RELEASE_IDENTITY_HASH" >> "$GITHUB_OUTPUT"
+            echo "signing_mode=certificate" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           use_adhoc_signing "Imported keychain has no Developer ID Application or Apple Development identity."
 
       - name: Build release app
@@ -195,6 +209,8 @@ jobs:
           VERIFY_ARGS=()
           if [ "$SIGNING_MODE" = "developer-id" ]; then
             VERIFY_ARGS+=(--require-developer-id)
+          elif [ "$SIGNING_MODE" = "certificate" ]; then
+            VERIFY_ARGS+=(--require-stable-identity)
           fi
           Scripts/verify-release-app.sh "${VERIFY_ARGS[@]}" .build/app/Musicc.app
 

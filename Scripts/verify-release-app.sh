@@ -5,12 +5,17 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP_PATH="$ROOT/.build/app/Musicc.app"
 REQUIRE_DEVELOPER_ID=false
+REQUIRE_STABLE_IDENTITY=false
 EXPECTED_BUNDLE_ID="com.longdang95.Musik"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --require-developer-id)
       REQUIRE_DEVELOPER_ID=true
+      shift
+      ;;
+    --require-stable-identity)
+      REQUIRE_STABLE_IDENTITY=true
       shift
       ;;
     --bundle-id)
@@ -20,7 +25,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --help|-h)
       cat <<USAGE
-Usage: Scripts/verify-release-app.sh [--require-developer-id] [--bundle-id ID] [path/to/Musicc.app]
+Usage: Scripts/verify-release-app.sh [--require-developer-id] [--require-stable-identity] [--bundle-id ID] [path/to/Musicc.app]
 
 Checks:
   - Info.plist contains Sparkle's sandboxed installer launcher key
@@ -31,6 +36,7 @@ Checks:
   - the Safari web extension is embedded with native messaging
   - codesign verification succeeds
   - optional Developer ID Application signing identity is used
+  - optional signing identity stays the same between versions and can load Sparkle
 USAGE
       exit 0
       ;;
@@ -153,6 +159,14 @@ if [[ "$REQUIRE_DEVELOPER_ID" == true ]]; then
   if grep -q '^Authority=Apple Development:' "$CODESIGN_DETAILS"; then
     cat "$CODESIGN_DETAILS" >&2
     fail "Release builds must not be signed with an Apple Development certificate"
+  fi
+fi
+
+if [[ "$REQUIRE_STABLE_IDENTITY" == true ]]; then
+  codesign -d -r- "$APP_PATH" 2>/dev/null | grep -q 'designated => .*certificate leaf' \
+    || fail "The app's identity changes with every build, so macOS would drop its permissions after an update"
+  if grep -qE '^CodeDirectory .*flags=.*runtime' "$CODESIGN_DETAILS"; then
+    fail "A self-signed app with the hardened runtime cannot load Sparkle and crashes at launch"
   fi
 fi
 
