@@ -4,7 +4,6 @@ struct Theme: Identifiable, Hashable {
     static let standard = Theme(id: "default", title: nil, credit: nil, skinURL: nil)
 
     static let winampClassicID = "winamp-classic"
-    static let addedPrefix = "added-"
 
     static let builtInSkins: [Theme] = [
         Self.builtIn(
@@ -25,10 +24,6 @@ struct Theme: Identifiable, Hashable {
 
     var name: String {
         self.title ?? String(localized: "Default")
-    }
-
-    var isAdded: Bool {
-        self.id.hasPrefix(Self.addedPrefix)
     }
 
     private static func builtIn(id: String, title: String, credit: String, file: String) -> Theme? {

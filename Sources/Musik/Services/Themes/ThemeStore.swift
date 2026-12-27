@@ -7,23 +7,21 @@ import Observation
 final class ThemeStore {
     enum Preview {
         case ready(CGImage?)
-        case unusable(reason: String)
+        case unusable
     }
 
-    static let shared = ThemeStore(settings: .shared, library: .standard)
+    static let shared = ThemeStore(settings: .shared)
 
-    private(set) var themes: [Theme]
+    let themes: [Theme]
     private(set) var active: ActiveSkin?
     private(set) var previews: [Theme.ID: Preview] = [:]
     @ObservationIgnored let settings: SettingsManager
-    @ObservationIgnored private let library: SkinLibrary
     @ObservationIgnored private var classicSkin: WinampSkin?
     @ObservationIgnored private var requestedID: Theme.ID?
 
-    init(settings: SettingsManager, skins: [Theme] = Theme.builtInSkins, library: SkinLibrary = .temporary) {
+    init(settings: SettingsManager, skins: [Theme] = Theme.builtInSkins) {
         self.settings = settings
-        self.library = library
-        self.themes = [.standard] + skins + library.themes()
+        self.themes = [.standard] + skins
         self.activateSavedTheme()
     }
 
@@ -52,7 +50,7 @@ final class ThemeStore {
     func select(_ theme: Theme) async {
         self.requestedID = theme.id
         let skin = await self.skin(for: theme)
-        guard self.requestedID == theme.id, self.themes.contains(theme), skin != nil || theme == .standard else { return }
+        guard self.requestedID == theme.id, skin != nil || theme == .standard else { return }
         self.active = skin.map { ActiveSkin(theme: theme, skin: $0) }
         self.settings.themeID = theme.id
     }
@@ -67,41 +65,13 @@ final class ThemeStore {
         }
         let fallback = await self.fallback(for: theme)
         let result = await Task.detached(priority: .userInitiated) { Result { try WinampSkin(theme, fallback: fallback) } }.value
-        return self.themes.contains(theme) ? self.record(result, of: theme) : nil
+        return self.record(result, of: theme)
     }
 
     func loadPreviews() async {
         for theme in self.themes where self.previews[theme.id] == nil && !Task.isCancelled {
             _ = await self.skin(for: theme)
         }
-    }
-
-    @discardableResult
-    func add(_ url: URL) async throws -> Theme {
-        let fallback = await self.fallback(for: nil)
-        let (data, skin) = try await Task.detached(priority: .userInitiated) {
-            let data = try SkinArchive.read(url)
-            return try (data, WinampSkin(archive: SkinArchive(data: data), fallback: fallback))
-        }.value
-        let theme = try self.library.add(data, title: url.deletingPathExtension().lastPathComponent)
-        self.previews[theme.id] = .ready(skin.preview)
-        self.reloadAddedThemes()
-        return theme
-    }
-
-    func remove(_ theme: Theme) throws {
-        guard theme.isAdded else { return }
-        try self.library.remove(theme)
-        if self.settings.themeID == theme.id {
-            self.active = nil
-            self.settings.themeID = Theme.standard.id
-        }
-        self.previews[theme.id] = nil
-        self.reloadAddedThemes()
-    }
-
-    private func reloadAddedThemes() {
-        self.themes = self.themes.filter { !$0.isAdded } + self.library.themes()
     }
 
     private func activateSavedTheme() {
@@ -117,8 +87,8 @@ final class ThemeStore {
         self.themes.first { $0.id == Theme.winampClassicID }
     }
 
-    private func fallback(for theme: Theme?) async -> WinampSkin? {
-        guard theme?.id != Theme.winampClassicID, let classic = self.classicTheme else { return nil }
+    private func fallback(for theme: Theme) async -> WinampSkin? {
+        guard theme.id != Theme.winampClassicID, let classic = self.classicTheme else { return nil }
         return await self.skin(for: classic)
     }
 
@@ -132,7 +102,7 @@ final class ThemeStore {
             return skin
         case let .failure(error):
             DiagnosticsLogger.app.error("Skin \(theme.id, privacy: .public) can't be used: \(String(describing: error), privacy: .public)")
-            self.previews[theme.id] = .unusable(reason: error.localizedDescription)
+            self.previews[theme.id] = .unusable
             return nil
         }
     }

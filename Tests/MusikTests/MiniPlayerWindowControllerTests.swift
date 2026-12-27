@@ -230,31 +230,6 @@ struct MiniPlayerWindowControllerTests {
         }
     }
 
-    @Test("Removing the active skin returns the open mini player to Default")
-    func removingActiveSkin() async throws {
-        try await self.withThemes { themes in
-            let playerService = PlayerService()
-            playerService.presentation.openMiniPlayer()
-            let window = Self.makeWindow()
-            let controller = MiniPlayerWindowController.makeTestInstance(window: window, playerService: playerService, themes: themes)
-            defer { controller.close() }
-            let main = SkinFixture.bitmap(width: 275, height: 116, color: SkinColor(0xFF0000))
-            let file = try SkinFixture.write([("main.bmp", main)])
-            defer { try? FileManager.default.removeItem(at: file) }
-            let added = try await themes.add(file)
-            await themes.select(added)
-            controller.themeDidChange()
-            #expect(window.frame.size == NSSize(width: 550, height: 232))
-
-            try themes.remove(added)
-            controller.themeDidChange()
-            #expect(window.frame.size == NSSize(width: 320, height: 184))
-            #expect(window.styleMask.contains(.titled))
-            #expect(playerService.isMiniPlayerVisible)
-            #expect(playerService.shouldHostPlaybackInMiniPlayer)
-        }
-    }
-
     @Test("Keep on top applies to the Winamp player")
     func winampPlayerStaysOnTop() async throws {
         try await self.withThemes { themes in
