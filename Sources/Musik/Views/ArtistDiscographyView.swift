@@ -29,6 +29,7 @@ struct ArtistDiscographyView: View {
                 }
                 .padding(24)
             }
+            .winampScrollBar()
         }
     }
 }

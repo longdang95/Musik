@@ -40,6 +40,7 @@ struct SkeletonShelvesView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 20)
         }
+        .winampScrollBar()
     }
 
     private var shelf: some View {

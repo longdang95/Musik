@@ -45,7 +45,7 @@ struct PlaylistDetailView: View {
             from: detail?.thumbnailURL?.highQualityThumbnailURL,
             preview: self.playlist.thumbnailURL?.highQualityThumbnailURL
         )
-        .navigationTitle(self.playlist.title)
+        .pageTitle(self.playlist.title, summary: detail?.lengthSummary)
         .toolbarBackgroundVisibility(.hidden, for: .automatic)
         .playerBarSafeArea {
             switch self.viewModel.loadingState {
@@ -153,6 +153,7 @@ struct PlaylistDetailView: View {
             .deepColorText()
         }
         .topFade(style: .contentMask)
+        .winampScrollBar()
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }
 

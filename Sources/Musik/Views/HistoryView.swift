@@ -100,6 +100,7 @@ struct HistoryView: View {
             .padding(.vertical, 20)
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
         .accessibilityIdentifier(AccessibilityID.History.scrollView)
     }
 

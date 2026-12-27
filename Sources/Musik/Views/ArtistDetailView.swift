@@ -24,7 +24,7 @@ struct ArtistDetailView: View {
             from: self.viewModel.artistDetail?.thumbnailURL?.highQualityThumbnailURL,
             preview: self.artist.thumbnailURL?.highQualityThumbnailURL
         )
-        .navigationTitle(self.artist.name)
+        .pageTitle(self.artist.name)
         .toolbarBackgroundVisibility(.hidden, for: .automatic)
         .playerBarInset(hiddenOn: self.viewModel.loadingState)
         .environment(\.playerBarCurrentArtistID, self.artist.id)
@@ -72,6 +72,7 @@ struct ArtistDetailView: View {
             .deepColorText()
         }
         .topFade(style: .contentMask)
+        .winampScrollBar()
     }
 
     private func episodesShelf(_ detail: ArtistDetail) -> some View {

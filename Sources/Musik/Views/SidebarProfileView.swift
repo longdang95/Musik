@@ -176,6 +176,7 @@ private struct SidebarProfileLabel<Avatar: View>: View {
     @ViewBuilder let avatar: (CGFloat) -> Avatar
 
     @Environment(\.sidebarRowSize) private var rowSize
+    @Environment(\.winampSkin) private var skin
     @State private var isHovering = false
 
     var body: some View {
@@ -189,11 +190,11 @@ private struct SidebarProfileLabel<Avatar: View>: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(self.title)
                     .font(.system(size: metrics.textSize, weight: .medium))
-                    .foregroundStyle(.artworkPrimary)
+                    .foregroundStyle(self.style(\.text, else: .artworkPrimary))
                 if let subtitle {
                     Text(subtitle)
                         .font(.system(size: subtitleSize))
-                        .foregroundStyle(.sidebarCaption)
+                        .foregroundStyle(self.style(\.secondaryText, else: .sidebarCaption))
                         .lineLimit(self.wrapsSubtitle ? 2 : 1)
                 }
             }
@@ -209,6 +210,10 @@ private struct SidebarProfileLabel<Avatar: View>: View {
         .padding(.horizontal, SidebarMetrics.gap + 2)
         .contentShape(Rectangle())
         .onHover { self.isHovering = $0 }
+    }
+
+    private func style(_ color: KeyPath<WinampWindowColors.List, SkinColor>, else stock: ArtworkTextStyle) -> AnyShapeStyle {
+        self.skin.map { AnyShapeStyle(Color(cgColor: $0.windowColors.list[keyPath: color].cgColor)) } ?? AnyShapeStyle(stock)
     }
 }
 

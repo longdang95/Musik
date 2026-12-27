@@ -27,7 +27,7 @@ struct LoadMoreFooter: View {
                 } label: {
                     Label(self.title, systemImage: "arrow.down.circle")
                 }
-                .buttonStyle(.borderless)
+                .winampButton(else: .borderless)
             }
         }
         .frame(maxWidth: .infinity)

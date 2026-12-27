@@ -45,5 +45,5 @@ full-screen player, Video with its shortcut, the Dynamic Island and Now Playing.
   so switching never changes the size.
 - The overrides depend on SwiftUI's window being an ordinary `NSWindow` subclass. The alternative is hosting the
   main window ourselves, which would mean replacing the scene's toolbar, opening and restoration.
-- Page buttons that live in the window toolbar, such as Refresh in Listening History, aren't shown in the skinned
-  layout until its own toolbar row offers them.
+- Page buttons that live in the window toolbar, such as Refresh in Listening History, need a place in the skinned
+  toolbar row ([ADR-0072](0072-winamp-library-controls.md)).
