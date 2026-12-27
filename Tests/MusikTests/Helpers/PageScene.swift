@@ -82,7 +82,7 @@ struct PageScene {
     }
 
     func click(_ element: PageElement) {
-        let point = self.window.convertPoint(fromScreen: NSPoint(x: element.frame.midX, y: element.frame.midY))
+        let point = self.window.convertPoint(fromScreen: NSPoint(x: element.frame.minX + element.frame.width / 5, y: element.frame.midY))
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             NSEvent.mouseEvent(
                 with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,

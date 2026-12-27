@@ -110,7 +110,7 @@ struct SongTableTests {
         #expect(await eventually { scene.harness.player.currentTrack?.videoId == "song-2" })
     }
 
-    @Test("At the narrowest page, long titles leave the time and the like button in view, mirrored right to left", arguments: [LayoutDirection.leftToRight, .rightToLeft])
+    @Test("At the narrowest page, long titles keep every row one line high and inside the page", arguments: [LayoutDirection.leftToRight, .rightToLeft])
     func narrow(direction: LayoutDirection) async throws {
         let long = String(repeating: "Example song with a very long title ", count: 6)
         let songs = Self.songs(3, album: long).map { $0.replacingDisplayMetadata(title: long, artists: $0.artists, thumbnailURL: nil) }
@@ -118,8 +118,8 @@ struct SongTableTests {
         defer { SongLikeStatusManager.shared.clearCache() }
         let scene = try await Self.playlistScene(songs, direction: direction)
         defer { scene.close() }
-        #expect(await scene.settles { scene.button(containing: "Example artist 1,") != nil })
-        let row = try #require(scene.button(containing: "Example artist 1,")).frame
+        #expect(await scene.settles { scene.button(containing: "Example artist 1") != nil })
+        let row = try #require(scene.button(containing: "Example artist 1")).frame
         #expect(row.height == 22)
         #expect(row.minX >= 0 && row.maxX <= PageScene.narrowWidth)
         #expect(row.width >= PageScene.narrowWidth - 14)

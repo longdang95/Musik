@@ -16,8 +16,11 @@ struct SquareArtworkTests {
     @Test("Artwork gets square corners and a border in the skin's divider color, and stays rounded in Default", arguments: Artwork.allCases)
     func corners(artwork: Artwork) async throws {
         let skin = try await SkinFixture.bundled()
-        #expect(try Self.corner(of: artwork, skin: skin) == skin.windowColors.divider)
-        #expect(try Self.corner(of: artwork, skin: nil) == SkinColor(0x000000))
+        let square = try Self.pixels(of: artwork, skin: skin)
+        #expect(square[SkinPoint(x: 0, y: 0)] == skin.windowColors.divider)
+        #expect(square[SkinPoint(x: 2, y: 1)] != SkinColor(0xFFFFFF))
+        #expect(artwork == .favorite || square[SkinPoint(x: 2, y: 1)] == square[SkinPoint(x: 2, y: 24)])
+        #expect(try Self.pixels(of: artwork, skin: nil)[SkinPoint(x: 0, y: 0)] == SkinColor(0xFFFFFF))
     }
 
     @Test("A Home card already on screen follows a change of skin")
@@ -43,10 +46,9 @@ struct SquareArtworkTests {
         return HomeItemCard(item: .song(TestFixtures.makeSong()), rank: nil, allowsLikeActions: false, playlistPlayAction: nil, environment: environment)
     }
 
-    private static func corner(of artwork: Artwork, skin: WinampSkin?) throws -> SkinColor? {
-        let renderer = ImageRenderer(content: Self.view(artwork).environment(\.winampSkin, skin))
-        let bitmap = try #require(renderer.cgImage.flatMap(SkinBitmap.init))
-        return bitmap[SkinPoint(x: 0, y: 0)]
+    private static func pixels(of artwork: Artwork, skin: WinampSkin?) throws -> SkinBitmap {
+        let renderer = ImageRenderer(content: Self.view(artwork).environment(\.winampSkin, skin).background(.white))
+        return try #require(renderer.cgImage.flatMap(SkinBitmap.init))
     }
 
     @ViewBuilder
