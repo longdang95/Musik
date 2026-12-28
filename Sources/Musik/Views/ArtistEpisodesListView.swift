@@ -20,6 +20,7 @@ struct ArtistEpisodesListView: View {
                 .padding(.vertical, 16)
                 .detailScrollContentInset()
             }
+            .winampScrollBar()
         }
     }
 
@@ -65,6 +66,6 @@ struct ArtistEpisodesListView: View {
                 .overlay { Image(systemName: "play.rectangle").font(.largeTitle).foregroundStyle(.artworkSecondary) }
         }
         .frame(width: 160, height: 90)
-        .clipShape(.rect(cornerRadius: 6))
+        .artworkShape(cornerRadius: 6)
     }
 }

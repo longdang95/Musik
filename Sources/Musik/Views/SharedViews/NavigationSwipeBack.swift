@@ -137,12 +137,15 @@ private struct SwipeBackNavigationDestinationModifier<D: Hashable, Destination: 
 
     @Environment(\.navigationSwipeBackAction) private var swipeBackAction
     @Environment(\.playerBarNavigationAction) private var playerBarNavigationAction
+    @Environment(\.winampSkin) private var skin
 
     func body(content: Content) -> some View {
         content.navigationDestination(for: D.self) { value in
             self.destination(value)
                 .navigationSwipeBackTarget(self.swipeBackAction)
                 .environment(\.playerBarNavigationAction, self.playerBarNavigationAction)
+                .environment(\.winampSkin, self.skin)
+                .toolbar(self.skin == nil ? .automatic : .hidden, for: .windowToolbar)
         }
     }
 }

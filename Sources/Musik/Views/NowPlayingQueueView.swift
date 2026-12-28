@@ -114,7 +114,7 @@ struct NowPlayingQueueView: View {
     }
 
     private func play(_ entry: QueueEntry) {
-        QueueList.play(entry.id, on: self.playerService)
+        QueueActions(player: self.playerService).play(entry.id)
     }
 }
 

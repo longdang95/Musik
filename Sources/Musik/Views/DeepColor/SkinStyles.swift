@@ -48,6 +48,7 @@ extension View {
     func stockSheet() -> some View {
         self
             .environment(\.deepColorTheme, nil)
+            .environment(\.winampSkin, nil)
             .tint(nil)
             .transformEnvironment(\.colorScheme) { scheme in
                 if ThemeStore.shared.activeSkin != nil {

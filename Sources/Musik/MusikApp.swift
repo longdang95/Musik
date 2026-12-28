@@ -17,6 +17,7 @@ struct MusikApp: App {
         self.model = MainWindowModel(services: self.services)
         self.appDelegate.playerService = self.services.player
         self.appDelegate.scrobblingCoordinator = self.services.scrobbling
+        self.appDelegate.mainWindowStyle = self.model.windowStyle
     }
 
     var body: some Scene {
@@ -67,12 +68,16 @@ struct MusikApp: App {
     }
 
     private func completeStartup() async {
+        guard let state = self.services.auth.startupState else { return }
+        await self.model.startup.run(for: state) { await self.finishStartup(in: state) }
+    }
+
+    private func finishStartup(in state: AuthService.State) async -> Bool {
         let auth = self.services.auth
-        guard let state = auth.startupState else { return }
         let didSignOut = auth.didSignOut
         guard await auth.checkLoginStatusForStartup(expectedState: state), !Task.isCancelled,
               auth.startupState == state, auth.didSignOut == didSignOut
-        else { return }
+        else { return false }
         if !self.model.isStartupComplete {
             self.clearStartupPlayback()
             self.model.isStartupComplete = true
@@ -85,6 +90,7 @@ struct MusikApp: App {
         {
             await FoundationModelsService.shared.warmup()
         }
+        return true
     }
 
     private func clearStartupPlayback() {

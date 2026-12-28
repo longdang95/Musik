@@ -4,16 +4,18 @@ struct LibraryView: View {
     @State private var viewModel: LibraryViewModel
     @Environment(PlayerService.self) private var playerService
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
+    @Environment(\.winampSkin) private var skin
+    @Environment(\.pageMetrics) private var metrics
     @State private var networkMonitor = NetworkMonitor.shared
 
-    @State private var navigationPath = NavigationPath()
-    @State private var selectedFilter: LibraryFilter = .all
+    @Binding private var navigationPath: NavigationPath
 
     private let libraryItemSize: CGFloat = 160
     private let libraryItemSpacing: CGFloat = 18
     private let libraryItemCardHeight: CGFloat = 222
 
-    init(viewModel: LibraryViewModel) {
+    init(viewModel: LibraryViewModel, path: Binding<NavigationPath>) {
+        self._navigationPath = path
         _viewModel = State(initialValue: viewModel)
     }
 
@@ -45,9 +47,8 @@ struct LibraryView: View {
                         )
                     )
                 }
-                .swipeBackNavigationDestination(for: PodcastShow.self) { show in
-                    PodcastShowView(show: show, client: self.viewModel.client)
-                }
+                .swipeBackNavigationDestination(for: PodcastShow.self) { PodcastShowView(show: $0, client: self.viewModel.client) }
+                .swipeBackNavigationDestination(for: AllEpisodesDestination.self) { AllEpisodesView($0, client: self.viewModel.client) }
                 .playerBarMusicNavigation(path: self.$navigationPath)
         }
         .playerBarMusicNavigation(path: self.$navigationPath)
@@ -117,23 +118,28 @@ struct LibraryView: View {
             .detailScrollContentInset()
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
     }
 
     private var filterChips: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: self.metrics.chipSpacing) {
             ForEach(LibraryFilter.allCases) { filter in
-                self.filterChip(filter)
+                if let skin {
+                    WinampChip(title: filter.displayName, isSelected: self.viewModel.selectedFilter == filter, skin: skin) { self.viewModel.selectedFilter = filter }
+                } else {
+                    self.filterChip(filter)
+                }
             }
             Spacer()
         }
     }
 
     private func filterChip(_ filter: LibraryFilter) -> some View {
-        let isSelected = self.selectedFilter == filter
+        let isSelected = self.viewModel.selectedFilter == filter
 
         return Button {
             withAnimation(.easeInOut(duration: 0.2)) {
-                self.selectedFilter = filter
+                self.viewModel.selectedFilter = filter
             }
         } label: {
             Text(filter.displayName)
@@ -155,7 +161,7 @@ struct LibraryView: View {
         let albums = self.viewModel.albums.map(LibraryItem.album)
         let artists = self.viewModel.artists.map(LibraryItem.artist)
         let podcasts = self.viewModel.podcastShows.map(LibraryItem.podcast)
-        switch self.selectedFilter {
+        switch self.viewModel.selectedFilter {
         case .all: return uploads + playlists + albums + artists + podcasts
         case .playlists: return playlists
         case .albums: return albums
@@ -170,13 +176,13 @@ struct LibraryView: View {
         let items = self.filteredItems
         if items.isEmpty {
             VStack(spacing: 12) {
-                Image(systemName: self.selectedFilter.icon)
+                Image(systemName: self.viewModel.selectedFilter.icon)
                     .font(.largeTitle)
                     .foregroundStyle(.artworkSecondary)
-                Text(self.selectedFilter.emptyTitle)
+                Text(self.viewModel.selectedFilter.emptyTitle)
                     .font(.headline)
                     .foregroundStyle(.artworkSecondary)
-                Text(self.selectedFilter.emptyMessage)
+                Text(self.viewModel.selectedFilter.emptyMessage)
                     .font(.subheadline)
                     .foregroundStyle(.artworkTertiary)
                     .multilineTextAlignment(.center)
@@ -209,7 +215,7 @@ struct LibraryView: View {
                 CachedAsyncImage(url: item.thumbnailURL) { image in
                     image.resizable().scaledToFill()
                 } placeholder: {
-                    shape.fill(.quaternary)
+                    Rectangle().fill(.quaternary)
                         .overlay {
                             Image(systemName: item.placeholderIcon)
                                 .font(.largeTitle)
@@ -217,7 +223,7 @@ struct LibraryView: View {
                         }
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
-                .clipShape(shape)
+                .artworkShape(shape)
                 Text(item.title)
                     .font(.system(size: 13, weight: .medium))
                     .lineLimit(2)
@@ -256,7 +262,7 @@ struct LibraryView: View {
 #Preview {
     let authService = AuthService()
     let client = YTMusicClient(authService: authService, webKitManager: .shared)
-    LibraryView(viewModel: LibraryViewModel(client: client))
+    LibraryView(viewModel: LibraryViewModel(client: client), path: .constant(NavigationPath()))
         .environment(PlayerService())
         .environment(FavoritesManager.shared)
 }

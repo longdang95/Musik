@@ -24,7 +24,7 @@ struct ArtistDetailView: View {
             from: self.viewModel.artistDetail?.thumbnailURL?.highQualityThumbnailURL,
             preview: self.artist.thumbnailURL?.highQualityThumbnailURL
         )
-        .navigationTitle(self.artist.name)
+        .pageTitle(self.artist.name)
         .toolbarBackgroundVisibility(.hidden, for: .automatic)
         .playerBarInset(hiddenOn: self.viewModel.loadingState)
         .environment(\.playerBarCurrentArtistID, self.artist.id)
@@ -72,6 +72,7 @@ struct ArtistDetailView: View {
             .deepColorText()
         }
         .topFade(style: .contentMask)
+        .winampScrollBar()
     }
 
     private func episodesShelf(_ detail: ArtistDetail) -> some View {
@@ -137,7 +138,7 @@ struct ArtistDetailView: View {
         if let author = playlist.author?.name, !author.isEmpty {
             return author
         }
-        return playlist.trackCount.map { $0 == 1 ? String(localized: "1 song") : String(localized: "\($0) songs") }
+        return playlist.trackCount.map(AppLocalization.songCount)
     }
 
     private static func albumShelfKind(for title: String) -> ArtistShelfKind {

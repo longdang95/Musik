@@ -11,7 +11,7 @@ struct PodcastEpisodeRow: View {
                     image.resizable().scaledToFill()
                 }
                 .frame(width: 80, height: 80)
-                .clipShape(.rect(cornerRadius: 6))
+                .artworkShape(cornerRadius: 6)
                 self.details
             }
             .contentShape(Rectangle())

@@ -42,8 +42,16 @@ extension View {
     }
 
     func sidebarListRow() -> some View {
-        self
-            .padding(.vertical, SidebarMetrics.gap / 2)
+        self.modifier(SidebarListRow())
+    }
+}
+
+private struct SidebarListRow: ViewModifier {
+    @Environment(\.winampSkin) private var skin
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.vertical, self.skin == nil ? SidebarMetrics.gap / 2 : 0)
             .listRowInsets(EdgeInsets(top: 0, leading: -SidebarMetrics.listMargin, bottom: 0, trailing: -SidebarMetrics.listMargin))
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
@@ -55,9 +63,18 @@ private struct SidebarChrome: ViewModifier {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.winampSkin) private var skin
     @State private var isHovering = false
 
     func body(content: Content) -> some View {
+        if self.skin == nil {
+            self.highlighted(content)
+        } else {
+            content
+        }
+    }
+
+    private func highlighted(_ content: Content) -> some View {
         content
             .background { self.surface }
             .contentShape(SidebarMetrics.shape)

@@ -127,6 +127,10 @@ enum AccessibilityID {
 
     enum MainWindow {
         static let aiButton = "mainWindow.aiButton"
+        static let backButton = "mainWindow.backButton"
+        static let forwardButton = "mainWindow.forwardButton"
+        static let pageSummary = "mainWindow.pageSummary"
+        static let libraryCloseButton = "mainWindow.libraryCloseButton"
         static let commandBarOverlay = "mainWindow.commandBarOverlay"
         static let commandBarInput = "mainWindow.commandBarInput"
     }

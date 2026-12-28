@@ -18,7 +18,7 @@ final class SettingsManager {
         case dynamicIslandEqualizerBarCount
         case deepColorMatchEnabled, matchesHomeBackground, animatesBackground, backgroundStyle, progressiveBlurEnabled
         case useLegacyMacOS15UI, transitionStyle, crossfadeSeconds
-        case collapsedSidebarSections, theme, winampVisualizerMode
+        case collapsedSidebarSections, theme, winampVisualizerMode, winampMainWindowLyrics
 
         var name: String {
             self == .useLegacyMacOS15UI ? "settings.debug.\(rawValue)" : "settings.\(rawValue)"

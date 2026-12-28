@@ -16,7 +16,6 @@ struct MainWindow: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var settings = SettingsManager.shared
     @State private var themes = ThemeStore.shared
-    @State private var failOpenIdentity: UInt64?
 
     private var auth: AuthService {
         self.model.services.auth
@@ -32,8 +31,14 @@ struct MainWindow: View {
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            self.content
-                .toolbarBackgroundVisibility(self.hidesToolbarBackground ? .hidden : .automatic, for: .windowToolbar)
+            if let skin = self.model.skin {
+                SkinnedMainWindow(model: self.model, skin: skin) {
+                    self.whenReady { WinampLibrary(model: self.model, skin: skin) }
+                }
+            } else {
+                self.whenReady { self.mainContent }
+                    .toolbarBackgroundVisibility(self.hidesToolbarBackground ? .hidden : .automatic, for: .windowToolbar)
+            }
             if self.mountsPersistentPlayer {
                 PersistentPlayerView(videoId: self.player.pendingPlayVideoId, isExpanded: false)
                     .frame(width: 1, height: 1)
@@ -59,15 +64,22 @@ struct MainWindow: View {
             AccountErrorToast()
                 .padding(.top, 60)
         }
-        .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
+        .frame(
+            minWidth: MainWindowLayout.minimumWidth,
+            minHeight: MainWindowLayout.minimumContentSize(isSkinned: self.model.skin != nil).height
+        )
+        .onChange(of: self.model.skin != nil, initial: true) { self.model.windowStyle.setSkinned($1) }
         .deepColorScope(.window(self.settings.appSource))
         .environment(\.sidebarNavigationReselectGenerations, self.$model.reselectGenerations)
         .task(id: self.accountResolutionGate) {
-            self.failOpenIdentity = nil
-            guard let identity = self.accountResolutionGate else { return }
+            guard let identity = self.accountResolutionGate else {
+                self.model.failOpenIdentity = nil
+                return
+            }
+            guard self.model.failOpenIdentity != identity else { return }
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
-            self.failOpenIdentity = identity
+            self.model.failOpenIdentity = identity
         }
         .onChange(of: self.isReady && self.auth.hasPersonalAccount, initial: true) { _, rendered in
             if rendered {
@@ -77,14 +89,14 @@ struct MainWindow: View {
         .modifier(SessionLifecycle(model: self.model))
     }
 
-    @ViewBuilder private var content: some View {
+    @ViewBuilder private func whenReady(@ViewBuilder _ content: () -> some View) -> some View {
         if self.auth.isCookieRestoreUnavailable {
             SignInRequiredView(
                 title: String(localized: "Sign-In Temporarily Unavailable"),
                 message: String(localized: "Musicc could not read saved sign-in data. Retry to restore your session.")
             )
         } else if self.isReady {
-            self.mainContent
+            content()
         } else {
             VStack(spacing: 16) {
                 CassetteIcon(size: 60)
@@ -104,7 +116,7 @@ struct MainWindow: View {
         guard self.auth.hasPersonalAccount else { return self.model.isStartupComplete }
         return UITestConfig.isUITestMode
             || self.model.services.accounts.didCompleteAccountResolution
-            || self.failOpenIdentity == self.auth.accountIdentityGeneration
+            || self.model.failOpenIdentity == self.auth.accountIdentityGeneration
     }
 
     private var accountResolutionGate: UInt64? {
@@ -144,7 +156,7 @@ struct MainWindow: View {
             NavigationSplitView {
                 ZStack {
                     if self.isMusic {
-                        Sidebar(model: self.model)
+                        Sidebar(route: self.$model.musicRoute, client: self.model.services.client, select: self.model.select)
                     } else {
                         YouTubeSidebar(selection: self.$model.videoRoute) { _ in
                             self.model.youtube.navigationPath = NavigationPath()
@@ -165,13 +177,8 @@ struct MainWindow: View {
 
             self.sidePanel
 
-            if self.isShowingFullScreenPlayer {
-                FullScreenPlayerView()
-                    .deepColorScope(.nowPlaying)
-                    .ignoresSafeArea()
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .zIndex(1)
-            }
+            FullScreenPlayerLayer(isPresented: self.isShowingFullScreenPlayer)
+                .zIndex(1)
         }
         .animation(.easeInOut(duration: 0.25), value: self.player.showLyrics)
         .animation(.easeInOut(duration: 0.25), value: self.player.showQueue)

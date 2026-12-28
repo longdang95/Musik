@@ -6,11 +6,11 @@ struct AllEpisodesView: View {
     @State private var episodes: [PodcastEpisode]
     @State private var continuationToken: String?
 
-    init(show: PodcastShow, initialEpisodes: [PodcastEpisode], continuationToken: String?, client: any YTMusicClientProtocol) {
-        self.show = show
+    init(_ destination: AllEpisodesDestination, client: any YTMusicClientProtocol) {
+        self.show = destination.show
         self.client = client
-        self._episodes = State(initialValue: initialEpisodes)
-        self._continuationToken = State(initialValue: continuationToken)
+        self._episodes = State(initialValue: destination.episodes)
+        self._continuationToken = State(initialValue: destination.continuationToken)
     }
 
     var body: some View {
@@ -29,6 +29,7 @@ struct AllEpisodesView: View {
             .deepColorText()
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
         .accentBackground(from: self.show.thumbnailURL)
         .localizedNavigationTitle("All Episodes")
         .playerBarSafeArea {

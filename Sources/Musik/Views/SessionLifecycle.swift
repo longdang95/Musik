@@ -123,6 +123,9 @@ struct SessionLifecycle: ViewModifier {
                 self.model.rebuildPages(accountId: account?.id)
             }
         }
+        if old != nil {
+            self.model.resetHistories()
+        }
         self.model.pages.library.activateAccountScope(new, isPrimary: account?.isPrimary == true)
         self.player.library.resetTrackStatus()
         self.model.pages.search.clear()

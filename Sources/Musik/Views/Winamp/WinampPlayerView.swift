@@ -19,7 +19,7 @@ struct WinampPlayerView: View {
         .frame(width: self.layout.playerSize.width, height: self.layout.playerSize.height)
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(String(localized: "Mini Player"))
+        .accessibilityLabel(self.winamp.place == .miniPlayer ? String(localized: "Mini Player") : String(localized: "Player Controls"))
         .accessibilityIdentifier(AccessibilityID.MiniPlayer.container)
     }
 

@@ -114,7 +114,7 @@ struct WinampLyricsTests {
         let selected = playlist.controls.first(where: \.isSelected)
         let current = try #require(selected)
         #expect(current.control.label == "Line 30")
-        #expect(abs(current.frame.midY - WinampPlaylist.listFrame.midY) <= 1)
+        #expect(abs(current.frame.midY - WinampLayout().listFrame.midY) <= 1)
 
         let next = try #require(playlist.controls.first { $0.control.label == "Line 32" })
         self.click(playlist, CGPoint(x: 100, y: next.frame.midY))

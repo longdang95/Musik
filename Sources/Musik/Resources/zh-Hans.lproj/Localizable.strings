@@ -1,9 +1,12 @@
 "Stop" = "停止";
+"Back" = "返回";
+"Forward" = "前进";
+"Full Screen" = "全屏幕";
+"Musicc Library" = "Musicc 音乐库";
 "Double Size" = "双倍大小";
 "Ad" = "广告";
 "Advertisement" = "广告";
 
-"%lld songs" = "%lld 首歌曲";
 "%lld songs listened today" = "今日已听 %lld 首歌曲";
 "AI responses follow your system language settings." = "AI 回复会遵循你的系统语言设置。";
 "About" = "关于";
@@ -616,6 +619,7 @@
 "Next Song" = "下一首歌曲";
 "Previous Song" = "上一首歌曲";
 "Like Song" = "喜欢歌曲";
+"Time" = "时长";
 "Title" = "标题";
 "Author" = "作者";
 "Play ${query}" = "播放 ${query}";

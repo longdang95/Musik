@@ -8,6 +8,7 @@ struct FullScreenPlayerView: View {
 
     private static let chromeInset: CGFloat = 8
 
+    let isWindowTitled: Bool
     @Environment(PlayerService.self) private var playerService
     @Environment(AuthService.self) private var authService
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
@@ -167,7 +168,7 @@ struct FullScreenPlayerView: View {
         .environment(\.playerControlStyle, .chrome)
         .padding(.horizontal, 2)
         .compatGlass(interactive: true, in: .capsule)
-        .padding(.leading, 78)
+        .padding(.leading, self.isWindowTitled ? 78 : Self.chromeInset)
         .padding(.top, Self.chromeInset)
     }
 

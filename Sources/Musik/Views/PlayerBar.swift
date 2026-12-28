@@ -2,9 +2,16 @@ import SwiftUI
 
 struct PlayerBar: View {
     @Environment(PlayerService.self) private var playerService
+    @Environment(\.winampSkin) private var skin
     @State private var settings = SettingsManager.shared
 
     var body: some View {
+        if self.skin == nil {
+            self.bar
+        }
+    }
+
+    private var bar: some View {
         CompatGlassContainer(spacing: 0) {
             GeometryReader { proxy in
                 let isCompact = proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint

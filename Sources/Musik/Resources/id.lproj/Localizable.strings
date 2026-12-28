@@ -1,9 +1,12 @@
 "Stop" = "Berhenti";
+"Back" = "Kembali";
+"Forward" = "Maju";
+"Full Screen" = "Layar Penuh";
+"Musicc Library" = "Pustaka Musicc";
 "Double Size" = "Ukuran Ganda";
 "Ad" = "Iklan";
 "Advertisement" = "Iklan";
 
-"%lld songs" = "%lld lagu";
 "%lld songs listened today" = "%lld lagu didengarkan hari ini";
 "About" = "Tentang";
 "About Extensions" = "Tentang Ekstensi";
@@ -617,6 +620,7 @@
 "Next Song" = "Lagu Berikutnya";
 "Previous Song" = "Lagu Sebelumnya";
 "Like Song" = "Sukai Lagu";
+"Time" = "Durasi";
 "Title" = "Judul";
 "Author" = "Pembuat";
 "Play ${query}" = "Putar ${query}";

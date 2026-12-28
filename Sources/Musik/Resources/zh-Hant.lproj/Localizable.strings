@@ -1,9 +1,12 @@
 "Stop" = "停止";
+"Back" = "返回";
+"Forward" = "前進";
+"Full Screen" = "全螢幕";
+"Musicc Library" = "Musicc 音樂庫";
 "Double Size" = "雙倍大小";
 "Ad" = "廣告";
 "Advertisement" = "廣告";
 
-"%lld songs" = "%lld 首歌曲";
 "%lld songs listened today" = "今日已聽 %lld 首歌曲";
 "AI responses follow your system language settings." = "AI 回覆會遵循你的系統語言設定。";
 "About" = "關於";
@@ -616,6 +619,7 @@
 "Next Song" = "下一首歌曲";
 "Previous Song" = "上一首歌曲";
 "Like Song" = "喜歡歌曲";
+"Time" = "時長";
 "Title" = "標題";
 "Author" = "作者";
 "Play ${query}" = "播放 ${query}";

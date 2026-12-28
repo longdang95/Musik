@@ -42,7 +42,7 @@ struct FavoriteItemCard: View {
             }
         }
         .frame(width: Self.cardWidth, height: Self.cardHeight)
-        .clipShape(.rect(cornerRadius: 8))
+        .artworkShape(cornerRadius: 8)
         .overlay {
             if case .song = self.item.itemType, self.isHovering {
                 Circle()

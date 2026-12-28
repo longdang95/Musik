@@ -2,14 +2,16 @@ import SwiftUI
 
 struct PodcastsView: View {
     @State private var viewModel: PodcastsViewModel
+    @Binding private var path: NavigationPath
     @Environment(PlayerService.self) private var playerService
 
-    init(viewModel: PodcastsViewModel) {
+    init(viewModel: PodcastsViewModel, path: Binding<NavigationPath>) {
+        self._path = path
         self._viewModel = State(initialValue: viewModel)
     }
 
     var body: some View {
-        MusicRootStack(item: .podcasts, title: "Podcasts", client: self.viewModel.client) { navigate in
+        MusicRootStack(item: .podcasts, title: "Podcasts", client: self.viewModel.client, navigationPath: self.$path) { navigate in
             FeedStateView(state: self.viewModel.loadingState, retry: self.refresh) {
                 LoadingView(String(localized: "Loading podcasts..."))
             } content: {
@@ -55,6 +57,7 @@ struct PodcastsView: View {
             .padding(.vertical, 20)
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
     }
 
     @ViewBuilder

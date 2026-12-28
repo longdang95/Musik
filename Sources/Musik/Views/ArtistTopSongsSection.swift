@@ -14,12 +14,14 @@ struct ArtistTopSongsSection: View {
             self.header
             let songs = self.viewModel.displayedSongs
             VStack(spacing: 0) {
-                ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
-                    SongListRow(song: song, density: .compact, client: self.viewModel.client) {
-                        self.play(song, displayedIndex: index, displayed: songs)
-                    }
-                    if index < songs.count - 1 {
-                        ArtworkDivider().padding(.leading, 44)
+                SongTable(SongTableColumns(songs)) {
+                    ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
+                        SongListRow(song: song, number: index + 1, density: .compact, client: self.viewModel.client) {
+                            self.play(song, displayedIndex: index, displayed: songs)
+                        }
+                        if index < songs.count - 1 {
+                            SongRowDivider(inset: 44)
+                        }
                     }
                 }
             }
@@ -41,9 +43,10 @@ struct ArtistTopSongsSection: View {
                     songsBrowseId: self.detail.songsBrowseId,
                     songsParams: self.detail.songsParams
                 )) {
-                    Text(String(localized: "See all")).font(.subheadline)
+                    Text(String(localized: "See all"))
                 }
-                .buttonStyle(.plain)
+                .winampButton(else: .plain)
+                .font(.subheadline)
                 .foregroundStyle(.artworkSystemAccent)
             }
         }

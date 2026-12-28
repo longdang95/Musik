@@ -1,9 +1,12 @@
 "Stop" = "Стоп";
+"Back" = "Назад";
+"Forward" = "Вперед";
+"Full Screen" = "Полный экран";
+"Musicc Library" = "Медиатека Musicc";
 "Double Size" = "Двойной размер";
 "Ad" = "Реклама";
 "Advertisement" = "Реклама";
 
-"%lld songs" = "%lld треков";
 "%lld songs listened today" = "Сегодня прослушано %lld треков";
 "About" = "О приложении";
 "About Extensions" = "О расширениях";
@@ -617,6 +620,7 @@
 "Next Song" = "Следующий трек";
 "Previous Song" = "Предыдущий трек";
 "Like Song" = "Нравится";
+"Time" = "Время";
 "Title" = "Название";
 "Author" = "Автор";
 "Play ${query}" = "Воспроизвести ${query}";

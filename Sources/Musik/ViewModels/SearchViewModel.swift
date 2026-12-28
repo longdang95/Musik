@@ -16,6 +16,7 @@ final class SearchViewModel {
 
     var query = "" {
         didSet {
+            guard self.query != oldValue else { return }
             self.cancelSearch()
             self.suggestionsTask?.cancel()
             if self.query != self.suppressedSuggestionsQuery {

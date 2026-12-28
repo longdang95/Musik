@@ -1,9 +1,12 @@
 "Stop" = "Stoppa";
+"Back" = "Tillbaka";
+"Forward" = "Framåt";
+"Full Screen" = "Helskärm";
+"Musicc Library" = "Musicc-bibliotek";
 "Double Size" = "Dubbel storlek";
 "Ad" = "Annons";
 "Advertisement" = "Annons";
 
-"%lld songs" = "%lld låtar";
 "%lld songs listened today" = "%lld låtar lyssnade på idag";
 "About" = "Om";
 "About Extensions" = "Om tillägg";
@@ -617,6 +620,7 @@
 "Next Song" = "Nästa låt";
 "Previous Song" = "Föregående låt";
 "Like Song" = "Gilla låt";
+"Time" = "Tid";
 "Title" = "Titel";
 "Author" = "Skapare";
 "Play ${query}" = "Spela ${query}";

@@ -35,7 +35,7 @@ struct AppLocalizationTests {
 
         for locale in locales {
             let url = Self.resources.appendingPathComponent("\(locale).lproj/Localizable.strings")
-            let strings = try #require(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: String])
+            let strings = try LocalizationCatalogParityTests.loadStrings(at: url)
             #expect(expected.subtracting(keysByLocale[locale] ?? []).isEmpty, "\(locale) catalog is missing keys")
             #expect(Set(strings.keys) == expected, "\(locale) strings file diverges from the catalog")
         }
@@ -141,5 +141,22 @@ struct AppLocalizationTests {
 
         AppLocalization.setLanguage(nil)
         #expect(AppLocalization.bundle.bundleURL == AppLocalization.baseBundle.bundleURL)
+    }
+}
+
+@Suite("Song count", .serialized, .tags(.service))
+struct SongCountTextTests {
+    @Test("The count uses the plural form of the language on screen, not of the system", arguments: [
+        ("en", 1, "1 song"), ("en", 2, "2 songs"), ("de", 2, "2 Titel"), ("nl", 1, "1 nummer"), ("fr", 0, "0 morceau"),
+        ("pl", 1, "1 utwór"), ("pl", 3, "3 utwory"), ("pl", 5, "5 utworów"), ("pl", 22, "22 utwory"),
+        ("ru", 1, "1 трек"), ("ru", 2, "2 трека"), ("ru", 11, "11 треков"), ("ru", 21, "21 трек"),
+        ("uk", 4, "4 пісні"), ("ar", 5, "5 أغانٍ"), ("ja", 1, "1曲"), ("zh-Hant", 2, "2 首歌曲"),
+    ])
+    func plurals(language: String, count: Int, expected: String) {
+        AppLocalization.setLanguage(language)
+        defer { AppLocalization.setLanguage(nil) }
+        let playlist = Playlist(id: "PL1", title: "Playlist", description: nil, thumbnailURL: nil, trackCount: count)
+        #expect(playlist.trackCountDisplay == expected)
+        #expect(PlaylistDetail(playlist: playlist, tracks: []).lengthSummary == expected)
     }
 }

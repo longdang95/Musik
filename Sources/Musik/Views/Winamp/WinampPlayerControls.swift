@@ -2,9 +2,8 @@ import CoreGraphics
 
 extension WinampPlayer {
     var displayControls: [WinampControl] {
-        [
-            self.doubleSizeControl, self.volumeControl, self.lyricsControl, self.mainWindowControl, self.equalizerControl, self.playlistControl,
-        ]
+        (self.place == .miniPlayer ? [self.doubleSizeControl] : [])
+            + [self.volumeControl, self.lyricsControl, self.windowControl, self.equalizerControl, self.playlistControl]
     }
 
     var modeControls: [WinampControl] {
@@ -118,10 +117,11 @@ extension WinampPlayer {
         return WinampControl(id: AccessibilityID.MiniPlayer.lyricsButton, button: .lyrics, control: control)
     }
 
-    private var mainWindowControl: WinampControl {
-        WinampControl(
+    private var windowControl: WinampControl {
+        let label = self.place == .miniPlayer ? String(localized: "Return to Musicc") : PlayerControl.miniPlayer(self.player).label
+        return WinampControl(
             id: AccessibilityID.MiniPlayer.mainWindowButton, button: .mainWindow,
-            control: PlayerControl(symbol: "macwindow", label: String(localized: "Return to Musicc"), action: self.actions.showMainWindow)
+            control: PlayerControl(symbol: "macwindow", label: label, action: self.actions.switchWindow)
         )
     }
 

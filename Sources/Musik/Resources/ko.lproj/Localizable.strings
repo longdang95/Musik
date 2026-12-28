@@ -1,9 +1,12 @@
 "Stop" = "정지";
+"Back" = "뒤로";
+"Forward" = "앞으로";
+"Full Screen" = "전체 화면";
+"Musicc Library" = "Musicc 보관함";
 "Double Size" = "두 배 크기";
 "Ad" = "광고";
 "Advertisement" = "광고";
 
-"%lld songs" = "%lld곡";
 "%lld songs listened today" = "오늘 %lld곡 감상";
 "About" = "정보";
 "About Extensions" = "확장 프로그램 정보";
@@ -617,6 +620,7 @@
 "Next Song" = "다음 노래";
 "Previous Song" = "이전 노래";
 "Like Song" = "좋아요";
+"Time" = "시간";
 "Title" = "제목";
 "Author" = "작성자";
 "Play ${query}" = "${query} 재생";

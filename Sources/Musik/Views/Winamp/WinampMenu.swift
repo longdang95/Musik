@@ -33,6 +33,7 @@ extension WinampPlayer {
             WinampMenuItem(dislike, isOn: dislike.isActive, isEnabled: canRate),
             WinampMenuItem(lyrics, isOn: lyrics.isActive),
             WinampMenuItem(airPlay, isOn: airPlay.isActive),
+        ] + self.actions.menuItems() + [
             WinampMenuItem(title: String(localized: "Theme"), submenu: self.themeItems),
         ]
     }

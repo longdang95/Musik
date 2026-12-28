@@ -26,6 +26,8 @@ struct InteractiveRowStyle: ButtonStyle {
 
     let cornerRadius: CGFloat
     let hover: Hover
+    @Environment(\.winampSkin) private var skin
+    @Environment(\.songTable) private var table
     @State private var isHovering = false
 
     @ViewBuilder
@@ -42,9 +44,9 @@ struct InteractiveRowStyle: ButtonStyle {
     private func label(_ configuration: Configuration, isHovered: Bool) -> some View {
         configuration.label
             .background(
-                RoundedRectangle(cornerRadius: self.cornerRadius)
+                RoundedRectangle(cornerRadius: self.skin == nil ? self.cornerRadius : 0)
                     .fill(.artwork(.surface, else: .primary.opacity(0.06)))
-                    .opacity(isHovered || configuration.isPressed ? 1 : 0)
+                    .opacity(self.table == nil && (isHovered || configuration.isPressed) ? 1 : 0)
             )
             .opacity(configuration.isPressed ? 0.8 : 1)
             .animation(AppAnimation.quick, value: configuration.isPressed)

@@ -35,8 +35,7 @@ struct Playlist: Identifiable, Codable, Hashable {
     }
 
     var trackCountDisplay: String {
-        guard let count = trackCount else { return "" }
-        return count == 1 ? "1 song" : "\(count) songs"
+        self.trackCount.map(AppLocalization.songCount) ?? ""
     }
 }
 
@@ -110,9 +109,12 @@ struct PlaylistDetail: Identifiable {
         self.playlist.trackCount ?? self.tracks.count
     }
 
+    var lengthSummary: String {
+        [self.trackCountDisplay, self.duration].compactMap(\.self).joined(separator: ", ")
+    }
+
     var trackCountDisplay: String {
-        let count = self.resolvedTrackCount
-        return count == 1 ? "1 song" : "\(count.formatted()) songs"
+        AppLocalization.songCount(self.resolvedTrackCount)
     }
 }
 

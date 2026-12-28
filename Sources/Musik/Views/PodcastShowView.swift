@@ -12,11 +12,9 @@ struct PodcastShowView: View {
     @Environment(AuthService.self) private var authService
     @Environment(PlayerService.self) private var playerService
     @Environment(\.libraryViewModel) private var libraryViewModel: LibraryViewModel?
-    @Environment(\.playerBarNavigationAction) private var playerBarNavigationAction
     @State private var phase = Phase.loading
     @State private var isSubscribed = false
     @State private var isSubscribing = false
-    @State private var showAllEpisodes = false
     @State private var subscriptionError: String?
 
     private var detail: PodcastShowDetail? {
@@ -43,16 +41,9 @@ struct PodcastShowView: View {
             .deepColorText()
         }
         .topFade(style: .themeOnly)
+        .winampScrollBar()
         .accentBackground(from: self.show.thumbnailURL)
-        .navigationTitle(self.show.title)
-        .navigationDestination(isPresented: self.$showAllEpisodes) {
-            AllEpisodesView(show: self.show, initialEpisodes: self.episodes, continuationToken: self.detail?.continuationToken, client: self.client)
-                .navigationSwipeBackTarget(NavigationSwipeBackAction(
-                    canGoBack: { self.showAllEpisodes },
-                    goBack: { self.showAllEpisodes = false }
-                ))
-                .environment(\.playerBarNavigationAction, self.playerBarNavigationAction)
-        }
+        .pageTitle(self.show.title)
         .playerBarSafeArea {
             PlayerBar()
         }
@@ -81,7 +72,7 @@ struct PodcastShowView: View {
                 image.resizable().scaledToFill()
             }
             .frame(width: 180, height: 180)
-            .clipShape(.rect(cornerRadius: 12))
+            .artworkShape(cornerRadius: 12)
             .contextMenu { FavoritesContextMenu(item: .podcastShow(self.show)) }
             VStack(alignment: .leading, spacing: 8) {
                 Text(self.show.title)
@@ -123,7 +114,7 @@ struct PodcastShowView: View {
                         Label(String(localized: "Add to Library"), systemImage: "plus")
                     }
                 }
-                .buttonStyle(.bordered)
+                .winampButton(else: .bordered)
                 .disabled(self.isSubscribing)
             }
         }
@@ -137,12 +128,13 @@ struct PodcastShowView: View {
                     .fontWeight(.bold)
                 Spacer()
                 if self.episodes.count > 5 || self.detail?.hasMore == true {
-                    Button {
-                        self.showAllEpisodes = true
-                    } label: {
-                        Text(String(localized: "Show All")).font(.subheadline).fontWeight(.medium)
+                    NavigationLink(value: AllEpisodesDestination(
+                        show: self.show, episodes: self.episodes, continuationToken: self.detail?.continuationToken
+                    )) {
+                        Text(String(localized: "Show All")).fontWeight(.medium)
                     }
-                    .buttonStyle(.plain)
+                    .winampButton(else: .plain)
+                    .font(.subheadline)
                     .foregroundStyle(.artworkSystemAccent)
                 }
             }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SkeletonView: View {
     let cornerRadius: CGFloat
+    @Environment(\.winampSkin) private var skin
 
     static func rectangle(cornerRadius: CGFloat = 8) -> SkeletonView {
         SkeletonView(cornerRadius: cornerRadius)
@@ -23,9 +24,10 @@ struct SkeletonView: View {
     }
 
     private func shape(_ fill: some ShapeStyle) -> some View {
-        RoundedRectangle(cornerRadius: self.cornerRadius)
+        let shape = RoundedRectangle(cornerRadius: self.skin == nil ? self.cornerRadius : 0)
+        return shape
             .fill(.quaternary)
-            .overlay(RoundedRectangle(cornerRadius: self.cornerRadius).fill(fill))
+            .overlay(shape.fill(fill))
     }
 }
 
@@ -40,6 +42,7 @@ struct SkeletonShelvesView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 20)
         }
+        .winampScrollBar()
     }
 
     private var shelf: some View {

@@ -13,7 +13,8 @@ struct ArtistShelfHeader: View {
             Spacer()
             if let more {
                 self.seeAll(more)
-                    .buttonStyle(.plain)
+                    .winampButton(else: .plain)
+                    .font(.subheadline)
                     .foregroundStyle(.artworkSystemAccent)
             }
         }
@@ -21,7 +22,7 @@ struct ArtistShelfHeader: View {
 
     @ViewBuilder
     private func seeAll(_ more: ShelfMoreEndpoint) -> some View {
-        let label = Text(String(localized: "See all")).font(.subheadline)
+        let label = Text(String(localized: "See all"))
         switch more.pageType {
         case .playlist:
             NavigationLink(value: Playlist(

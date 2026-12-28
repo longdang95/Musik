@@ -1,9 +1,12 @@
 "Stop" = "Stopp";
+"Back" = "Zurück";
+"Forward" = "Vorwärts";
+"Full Screen" = "Vollbild";
+"Musicc Library" = "Musicc-Mediathek";
 "Double Size" = "Doppelte Größe";
 "Ad" = "Werbung";
 "Advertisement" = "Werbung";
 
-"%lld songs" = "%lld Titel";
 "%lld songs listened today" = "%lld Titel heute gehört";
 "About" = "Über";
 "About Extensions" = "Über Erweiterungen";
@@ -617,6 +620,7 @@
 "Next Song" = "Nächster Titel";
 "Previous Song" = "Vorheriger Titel";
 "Like Song" = "Gefällt mir";
+"Time" = "Dauer";
 "Title" = "Titel";
 "Author" = "Autor";
 "Play ${query}" = "${query} wiedergeben";

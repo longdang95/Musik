@@ -132,9 +132,12 @@ private struct ArtworkButtonModifier: ViewModifier {
     let isProminent: Bool
 
     @Environment(\.deepColorTheme) private var theme
+    @Environment(\.winampSkin) private var skin
 
     func body(content: Content) -> some View {
-        if let theme {
+        if let skin {
+            content.buttonStyle(WinampButtonStyle(skin: skin))
+        } else if let theme {
             content.buttonStyle(DeepColorButtonStyle(theme: theme, isProminent: self.isProminent))
         } else {
             content.buttonStyle(.bordered)

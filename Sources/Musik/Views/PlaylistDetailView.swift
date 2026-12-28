@@ -15,6 +15,7 @@ struct PlaylistDetailView: View {
     @Environment(PlayerService.self) private var playerService
     @Environment(AuthService.self) private var authService
     @Environment(\.libraryViewModel) private var libraryViewModel: LibraryViewModel?
+    @Environment(\.pageMetrics) private var metrics
 
     init(playlist: Playlist, viewModel: PlaylistDetailViewModel) {
         self.playlist = playlist
@@ -45,7 +46,7 @@ struct PlaylistDetailView: View {
             from: detail?.thumbnailURL?.highQualityThumbnailURL,
             preview: self.playlist.thumbnailURL?.highQualityThumbnailURL
         )
-        .navigationTitle(self.playlist.title)
+        .pageTitle(self.playlist.title, summary: detail?.lengthSummary)
         .toolbarBackgroundVisibility(.hidden, for: .automatic)
         .playerBarSafeArea {
             switch self.viewModel.loadingState {
@@ -134,7 +135,7 @@ struct PlaylistDetailView: View {
 
     private func contentView(_ detail: PlaylistDetail) -> some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
                 PlaylistDetailHeader(
                     playlist: self.playlist,
                     detail: detail,
@@ -145,26 +146,30 @@ struct PlaylistDetailView: View {
                     },
                     onRefine: { self.showRefineSheet = true }
                 )
-                .padding(.bottom, 28)
-                self.trackRows(detail)
+                .padding(.bottom, self.metrics.playlist.bottom)
+                .padding(.horizontal, self.metrics.playlist.inset)
+                SongTable(SongTableColumns(detail)) { self.trackRows(detail) }
+                if self.viewModel.loadingState == .loadingMore {
+                    ProgressView().controlSize(.small).padding().frame(maxWidth: .infinity)
+                }
             }
-            .padding(.vertical, 24)
-            .detailScrollContentInset()
+            .padding(.vertical, self.metrics.vertical)
+            .padding(.horizontal, self.metrics.inset)
             .deepColorText()
         }
         .topFade(style: .contentMask)
+        .winampScrollBar()
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }
 
     @ViewBuilder
     private func trackRows(_ detail: PlaylistDetail) -> some View {
-        let albumArtists = TrackArtistSubtitle.cleaned(detail.author).flatMap { detail.isAlbum && $0.hasNavigableId ? [$0.name] : nil } ?? []
         let author = TrackArtistSubtitle.cleaned(detail.author)
         let canRemove = !self.viewModel.isRemovingTrack && detail.canDelete && !detail.isAlbum && !detail.isUploadedSongs
         ForEach(Array(detail.tracks.enumerated()), id: \.offset) { index, track in
             let artists = TrackArtistSubtitle.unique(track.artists)
             let fallbackName = TrackArtistSubtitle.cleanedName(detail.author?.name)
-            let names = artists.isEmpty ? [fallbackName].compactMap(\.self) : artists.map(\.name)
+            let names = detail.artistNames(of: track)
             let linkedAuthor = author.flatMap { $0.hasNavigableId && $0.name == fallbackName ? [$0] : nil }
             let play = { self.playAndLoadFullPlaylist(detail.tracks, startingAt: index, detail: detail) }
             VStack(spacing: 0) {
@@ -174,7 +179,7 @@ struct PlaylistDetailView: View {
                     isAlbum: detail.isAlbum,
                     subtitle: names.isEmpty ? nil : names.joined(separator: ", "),
                     artists: artists.isEmpty ? linkedAuthor ?? [] : artists,
-                    showsArtists: !(detail.isAlbum && TrackArtistSubtitle.isRedundant(trackArtists: names, albumArtists: albumArtists)),
+                    showsArtists: !detail.repeatsAlbumArtists(track),
                     allowsLikeActions: self.authService.hasPersonalAccount,
                     onPlay: play
                 ) {
@@ -182,13 +187,10 @@ struct PlaylistDetailView: View {
                 }
                 .staggeredAppearance(index: min(index, 10))
                 if index < detail.tracks.count - 1 {
-                    ArtworkDivider().padding(.leading, detail.isAlbum ? 40 : 96)
+                    SongRowDivider(inset: detail.isAlbum ? 40 : 96)
                 }
             }
             .onAppear { self.viewModel.loadMoreIfNeeded(appearingAt: index, of: detail.tracks.count) }
-        }
-        if self.viewModel.loadingState == .loadingMore {
-            ProgressView().controlSize(.small).padding().frame(maxWidth: .infinity)
         }
     }
 

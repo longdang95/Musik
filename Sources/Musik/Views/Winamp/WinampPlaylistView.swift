@@ -16,10 +16,10 @@ struct WinampPlaylistView: View {
         let scale = self.layout.scale
         ZStack(alignment: .topLeading) {
             WinampPlaylistFrame(playlist: self.playlist, skin: self.skin)
-            self.content.winampList(background: self.skin.playlistColors.background, scale: scale)
+            self.content.winampList(in: self.layout, background: self.skin.playlistColors.background)
             WinampPlaylistTime(playlist: self.playlist, skin: self.skin, scale: scale)
             WinampPlaylistControls(playlist: self.playlist, scale: scale)
-            WinampAirPlayAnchor(anchor: self.playlist.airPlayAnchor, button: WinampButton.airPlay.frame, scale: scale)
+            WinampAirPlayAnchor(anchor: self.playlist.airPlayAnchor, button: WinampButton.airPlay.frame.offsetBy(dx: 0, dy: self.layout.lowerStretch), scale: scale)
             WinampPlaylistPointerArea(playlist: self.playlist, scale: scale)
         }
         .frame(width: size.width, height: size.height)
@@ -45,7 +45,7 @@ private struct WinampPlaylistFrame: View {
     let skin: WinampSkin
 
     var body: some View {
-        let size = CGSize(width: WinampSkin.playerSize.width, height: WinampLayout.playlistHeight)
+        let size = CGSize(width: WinampSkin.playerSize.width, height: self.playlist.layout.lowerHeight)
         WinampImage(image: self.skin.draw(self.playlist.sprites, in: CGRect(origin: .zero, size: size)))
     }
 }
@@ -65,19 +65,26 @@ private struct WinampPlaylistRows: View {
     let scale: CGFloat
 
     var body: some View {
-        let frame = WinampPlaylist.listFrame
+        let width = WinampLayout.listWidth
         let offset = (self.playlist.offset * self.scale).rounded()
         let colors = self.skin.playlistColors
         ZStack(alignment: .topLeading) {
             if self.playlist.isEmpty {
                 WinampText(lettering: self.skin.lettering(String(localized: "No Queue"), color: colors.text), scale: self.scale)
-                    .frame(width: (frame.width - 4) * self.scale, height: WinampPlaylistRow.height * self.scale)
+                    .frame(width: (width - 4) * self.scale, height: WinampPlaylistRow.height * self.scale)
                     .offset(x: 2 * self.scale)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(String(localized: "No Queue"))
             }
             ForEach(self.playlist.rows) { row in
                 WinampPlaylistRowView(row: row, skin: self.skin, scale: self.scale) { self.playlist.play(row.id) }
+                    .accessibilityActions {
+                        if self.playlist.winamp.place == .mainWindow {
+                            ForEach(self.playlist.rowMenu(at: row.index).dropFirst().filter(\.isEnabled), id: \.title) { item in
+                                Button(item.title) { item.action?() }
+                            }
+                        }
+                    }
                     .offset(y: CGFloat(row.index) * WinampPlaylistRow.height * self.scale - offset)
             }
         }
@@ -85,8 +92,9 @@ private struct WinampPlaylistRows: View {
 }
 
 private extension View {
-    func winampList(background: SkinColor, scale: CGFloat) -> some View {
-        let frame = WinampPlaylist.listFrame
+    func winampList(in layout: WinampLayout, background: SkinColor) -> some View {
+        let frame = layout.listFrame
+        let scale = layout.scale
         return self
             .frame(width: frame.width * scale, height: frame.height * scale, alignment: .topLeading)
             .clipped()
@@ -105,7 +113,7 @@ private struct WinampPlaylistRowView: View {
     let play: () -> Void
 
     var body: some View {
-        let width = WinampPlaylist.listFrame.width - 2 * Self.margin
+        let width = WinampLayout.listWidth - 2 * Self.margin
         let number = CGFloat(self.row.number.count + 1) * WinampSkinFont.letterWidth
         let duration = CGFloat(self.row.duration.count) * WinampSkinFont.letterWidth
         HStack(spacing: 0) {
@@ -115,7 +123,7 @@ private struct WinampPlaylistRowView: View {
             self.text(self.row.duration, width: duration)
         }
         .padding(.horizontal, Self.margin * self.scale)
-        .frame(width: WinampPlaylist.listFrame.width * self.scale, height: WinampPlaylistRow.height * self.scale)
+        .frame(width: WinampLayout.listWidth * self.scale, height: WinampPlaylistRow.height * self.scale)
         .background(self.row.isSelected ? Color(cgColor: self.skin.playlistColors.selectedBackground.cgColor) : .clear)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: self.row.title))

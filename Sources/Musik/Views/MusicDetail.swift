@@ -43,16 +43,16 @@ struct MusicDetail: View {
             )
         } else {
             switch item {
-            case .home: MusicFeedView(.home, viewModel: self.pages.home)
-            case .explore: MusicFeedView(.explore, viewModel: self.pages.explore)
-            case .search: SearchView(viewModel: self.pages.search, focusTrigger: self.$model.searchFocusTrigger)
-            case .charts: MusicFeedView(.charts, viewModel: self.pages.charts)
-            case .moodsAndGenres: MusicFeedView(.moodsAndGenres, viewModel: self.pages.moodsAndGenres)
-            case .newReleases: MusicFeedView(.newReleases, viewModel: self.pages.newReleases)
-            case .podcasts: PodcastsView(viewModel: self.pages.podcasts)
+            case .home: MusicFeedView(.home, viewModel: self.pages.home, path: self.$model.pagePath)
+            case .explore: MusicFeedView(.explore, viewModel: self.pages.explore, path: self.$model.pagePath)
+            case .search: SearchView(viewModel: self.pages.search, path: self.$model.pagePath, focusTrigger: self.$model.searchFocusTrigger)
+            case .charts: MusicFeedView(.charts, viewModel: self.pages.charts, path: self.$model.pagePath)
+            case .moodsAndGenres: MusicFeedView(.moodsAndGenres, viewModel: self.pages.moodsAndGenres, path: self.$model.pagePath)
+            case .newReleases: MusicFeedView(.newReleases, viewModel: self.pages.newReleases, path: self.$model.pagePath)
+            case .podcasts: PodcastsView(viewModel: self.pages.podcasts, path: self.$model.pagePath)
             case .likedMusic: self.likedMusic
-            case .library: LibraryView(viewModel: self.pages.library)
-            case .history: HistoryView(viewModel: self.pages.history)
+            case .library: LibraryView(viewModel: self.pages.library, path: self.$model.pagePath)
+            case .history: HistoryView(viewModel: self.pages.history, path: self.$model.pagePath)
             }
         }
     }

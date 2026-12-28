@@ -1,9 +1,12 @@
 "Stop" = "Стоп";
+"Back" = "Назад";
+"Forward" = "Уперед";
+"Full Screen" = "Повний екран";
+"Musicc Library" = "Бібліотека Musicc";
 "Double Size" = "Подвійний розмір";
 "Ad" = "Реклама";
 "Advertisement" = "Реклама";
 
-"%lld songs" = "%lld пісень";
 "%lld songs listened today" = "%lld пісень прослухано сьогодні";
 "About" = "Про програму";
 "About Extensions" = "Про розширення";
@@ -617,6 +620,7 @@
 "Next Song" = "Наступна пісня";
 "Previous Song" = "Попередня пісня";
 "Like Song" = "Вподобати пісню";
+"Time" = "Час";
 "Title" = "Назва";
 "Author" = "Автор";
 "Play ${query}" = "Відтворити ${query}";

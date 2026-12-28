@@ -7,7 +7,8 @@ struct WinampClock: Equatable {
 
 extension WinampPlaylist {
     var bottomControls: [WinampControl] {
-        [self.likeControl, self.airPlayControl, self.muteControl, self.moreControl] + self.smallTransportControls + [self.listControl]
+        ([self.likeControl, self.airPlayControl, self.muteControl, self.moreControl] + self.smallTransportControls + [self.listControl])
+            .map { $0.moved(y: self.layout.lowerStretch) }
     }
 
     private var isSignedIn: Bool {
@@ -32,7 +33,7 @@ extension WinampPlaylist {
 
     private var moreControl: WinampControl {
         let control = PlayerControl(
-            symbol: "ellipsis", label: String(localized: "More"), isEnabled: self.player.currentTrack != nil && self.isSignedIn
+            symbol: "ellipsis", label: String(localized: "More"), isEnabled: self.player.currentTrack != nil && (self.isSignedIn || self.winamp.place == .mainWindow)
         ) { [weak self] in self?.openSongMenu?() }
         return WinampControl(id: AccessibilityID.MiniPlayer.moreButton, button: .more, control: control)
     }
@@ -49,13 +50,18 @@ extension WinampPlaylist {
 
     private var listControl: WinampControl {
         let pressed = WinampSprite.pressedList
-        let isShowing = self.winamp.layout.isShowingList
+        let isShowing = self.layout.isShowingList
         let control = PlayerControl(
             symbol: "list.bullet", label: String(localized: "Queue"),
             value: isShowing ? String(localized: "Showing") : String(localized: "Hidden"), isActive: isShowing
-        ) { [winamp = self.winamp] in
+        ) { [weak self] in
+            guard let self else { return }
             HapticService.toggle()
-            winamp.showList()
+            if isShowing, self.winamp.place == .mainWindow {
+                self.openQueueMenu?()
+            } else {
+                self.winamp.showList()
+            }
         }
         return WinampControl(id: AccessibilityID.MiniPlayer.queueListButton, frame: pressed.frame, pressedSprite: pressed, control: control)
     }

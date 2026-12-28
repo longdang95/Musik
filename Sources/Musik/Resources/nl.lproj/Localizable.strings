@@ -1,9 +1,12 @@
 "Stop" = "Stop";
+"Back" = "Terug";
+"Forward" = "Vooruit";
+"Full Screen" = "Volledig scherm";
+"Musicc Library" = "Musicc-bibliotheek";
 "Double Size" = "Dubbele grootte";
 "Ad" = "Advertentie";
 "Advertisement" = "Advertentie";
 
-"%lld songs" = "%lld nummers";
 "%lld songs listened today" = "%lld nummers vandaag beluisterd";
 "About" = "Info";
 "About Extensions" = "Over extensies";
@@ -617,6 +620,7 @@
 "Next Song" = "Volgend nummer";
 "Previous Song" = "Vorig nummer";
 "Like Song" = "Leuk vinden";
+"Time" = "Duur";
 "Title" = "Titel";
 "Author" = "Maker";
 "Play ${query}" = "${query} afspelen";
