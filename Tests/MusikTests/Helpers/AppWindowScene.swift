@@ -132,6 +132,13 @@ struct AppWindowScene {
         }
     }
 
+    func showAfterLookup(_ lyrics: SyncedLyrics) async {
+        _ = await self.settles(timeout: .seconds(5)) { self.services.syncedLyrics.isLoading }
+        _ = await self.settles(timeout: .seconds(30)) { !self.services.syncedLyrics.isLoading }
+        await self.draws()
+        self.services.syncedLyrics.currentLyrics = .synced(lyrics)
+    }
+
     func reattachContent() {
         self.window.contentView = NSView()
         self.window.contentView = self.host

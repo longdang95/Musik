@@ -48,7 +48,10 @@ struct SyncedLyricsDisplayView: View {
                     proxy.scrollTo(newId, anchor: .center)
                 }
             }
-            .onChange(of: self.metrics) { self.currentLineId.map { proxy.scrollTo($0, anchor: .center) } }
+            .task(id: self.metrics) {
+                guard let currentLineId else { return }
+                await proxy.settle(on: currentLineId, anchor: .center)
+            }
         }
     }
 

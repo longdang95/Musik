@@ -140,15 +140,14 @@ struct WinampTextSizeTests {
             let playlist = try #require(area.playlist)
             await scene.draws()
             playlist.scroll(by: -1_000_000)
-            #expect(playlist.rows.first?.index == 0)
+            playlist.scroll(by: 45 * playlist.metrics.rowHeight - playlist.layout.listFrame.height)
+            #expect(playlist.rows.last?.index == 44)
             SettingsManager.shared.textSizes.queueAndLyrics = .largest
             #expect(await scene.settles { scene.elements.contains { $0.identifier == AccessibilityID.MiniPlayer.queueRow(index: 44) } })
 
             ThemeStore.shared.mainWindowShowsLyrics = true
-            #expect(await scene.settles { playlist.lyrics.content == .message("No Lyrics Available") })
-            await scene.draws()
-            scene.services.syncedLyrics.currentLyrics = .synced(Self.synced(count: 60))
-            #expect(await scene.settles { playlist.lyrics.currentLine == 5 })
+            await scene.showAfterLookup(Self.synced(count: 60))
+            #expect(await scene.settles { playlist.lyrics.currentLine == 5 && playlist.controls.contains(where: \.isSelected) })
             playlist.scroll(by: 1_000_000)
             let isShown = playlist.controls.contains(where: \.isSelected)
             #expect(!isShown)

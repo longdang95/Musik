@@ -7,6 +7,16 @@ extension View {
 }
 
 @MainActor
+extension ScrollViewProxy {
+    func settle(on id: some Hashable, anchor: UnitPoint?) async {
+        for _ in 0 ..< 5 {
+            self.scrollTo(id, anchor: anchor)
+            guard await (try? Task.sleep(for: .milliseconds(50))) != nil else { return }
+        }
+    }
+}
+
+@MainActor
 extension [Song] {
     func playingIndex(in player: PlayerService) -> Int? {
         self.firstIndex { $0.videoId == player.currentTrack?.videoId }
@@ -39,12 +49,13 @@ private struct KeepsRowsInView<Row: Hashable>: ViewModifier {
                 .onChange(of: self.metrics) { old, new in
                     let shown = self.visible.ids[old] ?? []
                     self.visible.ids = [new: self.visible.ids[new] ?? shown]
-                    self.place = self.place(of: Set(shown), metrics: new)
-                    self.place.map { proxy.scrollTo($0.row, anchor: $0.anchor) }
+                    self.place = self.place.map { Place(row: $0.row, anchor: $0.anchor, metrics: new) }
+                        ?? self.place(of: Set(shown), metrics: new)
                 }
                 .task(id: self.place) {
-                    guard let place, await (try? Task.sleep(for: .milliseconds(50))) != nil else { return }
-                    proxy.scrollTo(place.row, anchor: place.anchor)
+                    guard let place else { return }
+                    await proxy.settle(on: place.row, anchor: place.anchor)
+                    guard !Task.isCancelled else { return }
                     self.place = nil
                 }
         }

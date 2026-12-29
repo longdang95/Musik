@@ -200,6 +200,7 @@ private struct SidebarProfileLabel<Avatar: View>: View {
                 }
             }
             .lineLimit(1)
+            .minimumScaleFactor(self.textMetrics.minimumScaleFactor)
             .frame(maxWidth: .infinity, alignment: .leading)
             if self.showsSwitcher {
                 Image(systemName: "chevron.up.chevron.down")

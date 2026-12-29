@@ -119,7 +119,7 @@ private struct WinampPlaylistRowView: View {
         let number = self.metrics.width(of: self.row.number) + WinampSkinFont.letterWidth
         let duration = self.metrics.width(of: self.row.duration)
         HStack(spacing: 0) {
-            self.text(self.row.number, width: number)
+            self.text(self.metrics.usesSkinFont ? self.row.number : "\u{200E}\(self.row.number)\u{200E}", width: number)
             self.text(self.row.title, width: width - number - duration - WinampSkinFont.letterWidth)
             Spacer(minLength: 0)
             self.text(self.row.duration, width: duration)

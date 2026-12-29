@@ -16,6 +16,8 @@ struct TextSizeSection: View {
             Text(String(localized: "Text Size"))
         } footer: {
             Text(String(localized: "In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 

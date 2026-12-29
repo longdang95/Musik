@@ -39,16 +39,10 @@ struct PanelTextSizeTests {
         try await AppWindowScene.run(theme: nil) { scene in
             await scene.play("a")
             scene.player.showLyrics = true
-            #expect(await scene.settles { scene.hasText("No Lyrics Available") })
-            let lyrics = LyricResult.synced(SyncedLyrics(lines: (0 ..< 60).map {
+            await scene.showAfterLookup(SyncedLyrics(lines: (0 ..< 60).map {
                 SyncedLyricLine(timeInMs: $0 <= 25 ? $0 * 400 : $0 * 4000, duration: 400, text: "Line \($0)")
             }, source: "Test"))
-            #expect(await scene.settles {
-                if scene.services.syncedLyrics.currentLyrics != lyrics {
-                    scene.services.syncedLyrics.currentLyrics = lyrics
-                }
-                return scene.player.currentLyricsLineIndex == 25
-            })
+            #expect(await scene.settles { scene.player.currentLyricsLineIndex == 25 })
             #expect(await scene.settles { Self.isCentered("Line 25", in: scene) })
             let line = scene.element("Line 25")
             let standard = try #require(line).frame.height
