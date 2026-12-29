@@ -5,15 +5,15 @@ struct QueueList: View {
 
     @Environment(PlayerService.self) private var playerService
     @Environment(\.textMetrics) private var metrics
+    @State private var visible = VisibleRows<QueueEntry.ID>([])
+    @State private var table = ListTable()
 
     var body: some View {
         if self.playerService.queue.isEmpty {
             self.emptyState
         } else {
-            ScrollViewReader { proxy in
-                self.list.onChange(of: self.metrics) {
-                    self.playerService.queueEntryIDOwningCurrentPlayback.map { proxy.scrollTo($0, anchor: .center) }
-                }
+            self.list.keepsRowsInView(self.visible) { self.playerService.queueEntries.map(\.id) } playing: {
+                self.playerService.queueEntryIDOwningCurrentPlayback.map { [$0] } ?? []
             }
         }
     }
@@ -27,7 +27,15 @@ struct QueueList: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .onScrollGeometryChange(for: ScrollGeometry.self, of: { $0 }, action: { [metrics = self.metrics] _, _ in
+            self.visible.update(at: metrics) { $0 = self.shownEntries }
+        })
         .accessibilityIdentifier(AccessibilityID.Queue.scrollView)
+    }
+
+    private var shownEntries: Set<QueueEntry.ID> {
+        let entries = self.playerService.queueEntries
+        return Set(entries.indices.clamped(to: self.table.visibleRows).map { entries[$0].id })
     }
 
     private var actions: QueueActions {
@@ -36,6 +44,11 @@ struct QueueList: View {
 
     private func row(_ entry: QueueEntry, index: Int, isCurrent: Bool) -> some View {
         QueueRow(entry: entry, index: index, isCurrent: isCurrent)
+            .background {
+                if index == 0 {
+                    ListTableReader(table: self.table)
+                }
+            }
             .moveDisabled(!self.isEditable || isCurrent)
             .swipeActions {
                 if self.isEditable, !isCurrent {

@@ -94,7 +94,7 @@ struct PlaylistTrackRow<Menu: View>: View {
                     .foregroundStyle(.artworkSecondary)
             }
         }
-        .frame(width: self.metrics.scaled(28), alignment: .trailing)
+        .numberColumn(28, self.metrics)
         .allowsHitTesting(false)
     }
 

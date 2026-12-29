@@ -29,7 +29,7 @@ struct TopSongsView: View {
                 .padding(.horizontal, self.metrics.inset)
             }
             .winampScrollBar()
-            .keepsRowsInView { Array(songs.indices) } playing: { songs.playingIndex(in: self.playerService) }
+            .keepsRowsInView { Array(songs.indices) } playing: { songs.playingIndices(in: self.playerService) }
         }
         .textSize(\.songLists)
     }

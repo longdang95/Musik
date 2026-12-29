@@ -27,5 +27,9 @@ struct TextSizeSettingsTests {
         isolated.set(3, .textSizeSearchResults)
         isolated.set("large", .textSizeSidebar)
         #expect(isolated.make().textSizes == TextSizes(sidebar: .large))
+        #expect(isolated.stored(.textSizeSongLists) as? String == "enormous")
+        #expect(isolated.stored(.textSizeQueueAndLyrics) == nil)
+        isolated.make().textSizes.sidebar = .small
+        #expect(isolated.stored(.textSizeSongLists) as? String == "enormous")
     }
 }

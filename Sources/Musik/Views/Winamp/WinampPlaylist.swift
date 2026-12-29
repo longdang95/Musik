@@ -76,7 +76,9 @@ final class WinampPlaylist: WinampPointerModel {
         let end = Int(((offset + self.listFrame.height) / height).rounded(.up))
         return entries.indices.clamped(to: first ..< end).map { index in
             let entry = entries[index]
-            return WinampPlaylistRow(entry, index: index, isCurrent: entry.id == current, isSelected: entry.id == self.selection)
+            return WinampPlaylistRow(
+                entry, index: index, isTitleFirst: !self.metrics.usesSkinFont, isCurrent: entry.id == current, isSelected: entry.id == self.selection
+            )
         }
     }
 
@@ -95,6 +97,10 @@ final class WinampPlaylist: WinampPointerModel {
         } else {
             self.scroll(to: self.offset + distance)
         }
+    }
+
+    func keepPlace() {
+        self.position = Position(offset: self.offset, rowHeight: self.metrics.rowHeight)
     }
 
     func showCurrentSong() {

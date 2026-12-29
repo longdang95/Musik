@@ -8,6 +8,7 @@ struct SyncedLyricsDisplayView: View {
 
     @Environment(\.textMetrics) private var metrics
     @State private var currentLineId: UUID?
+    @State private var resized: TextMetrics?
 
     private var effectiveDisplayTimeMs: Int {
         self.displayTimeMs ?? -1
@@ -36,10 +37,9 @@ struct SyncedLyricsDisplayView: View {
             }
             .scrollIndicators(.hidden)
             .onChange(of: self.currentLineIndex, initial: true) { self.follow($1, proxy) }
-            .task(id: self.metrics) {
-                guard let currentLineId else { return }
-                await proxy.settle(on: currentLineId, anchor: .center)
-            }
+            .onScrollByHand { self.resized = nil }
+            .onChange(of: self.metrics) { self.resized = $1 }
+            .task(id: self.resized) { await self.settle(proxy) }
         }
     }
 
@@ -49,6 +49,16 @@ struct SyncedLyricsDisplayView: View {
         withAnimation(.spring(response: 0.8, dampingFraction: 0.8)) {
             proxy.scrollTo(id, anchor: .center)
         }
+    }
+
+    private func settle(_ proxy: ScrollViewProxy) async {
+        await ScrollSettling.repeat {
+            guard self.resized != nil, let currentLineId else { return false }
+            proxy.scrollTo(currentLineId, anchor: .center)
+            return true
+        }
+        guard !Task.isCancelled else { return }
+        self.resized = nil
     }
 
     private func currentStatus(for line: SyncedLyricLine, at lineIndex: Int) -> SyncedLyrics.LineStatus {

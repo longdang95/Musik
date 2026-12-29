@@ -31,6 +31,58 @@ struct WinampTextSizeTests {
         #expect(main.rows.count == 11)
     }
 
+    @Test("The main window puts the title first at every size but Standard, on screen and for VoiceOver")
+    func titleOrder() async {
+        let harness = await Self.playing([TestFixtures.makeSong(id: "a", title: "Example song", artistName: "Example artist")])
+        defer { harness.tearDown() }
+        let themes = harness.makeThemes()
+        let main = WinampPlaylist(harness.makeWinamp(themes: themes, place: .mainWindow))
+        let mini = WinampPlaylist(harness.makeWinamp(themes: themes))
+        for size in TextSize.allCases {
+            themes.settings.textSizes.queueAndLyrics = size
+            #expect(main.rows.map(\.title) == [size == .standard ? "Example artist - Example song" : "Example song - Example artist"])
+            #expect(mini.rows.map(\.title) == ["Example artist - Example song"])
+        }
+
+        let sizes = SettingsManager.shared.textSizes
+        defer { SettingsManager.shared.textSizes = sizes }
+        await AppWindowScene.run { scene in
+            await scene.player.playQueue([TestFixtures.makeSong(id: "a", title: "Example song", artistName: "Example artist")], startingAt: 0)
+            scene.confirm()
+            let row = { scene.elements.first { $0.identifier == AccessibilityID.MiniPlayer.queueRow(index: 0) }?.label }
+            #expect(await scene.settles { row() == "Example artist - Example song" })
+            SettingsManager.shared.textSizes.queueAndLyrics = .largest
+            #expect(await scene.settles { row() == "Example song - Example artist" })
+        }
+    }
+
+    @Test("After a size change, playing another song that is already in view leaves the list where it is")
+    func nextSong() async throws {
+        let sizes = SettingsManager.shared.textSizes
+        defer { SettingsManager.shared.textSizes = sizes }
+        SettingsManager.shared.textSizes = TextSizes()
+        try await AppWindowScene.run { scene in
+            await scene.player.playQueue(TestFixtures.makeSongs(count: 200), startingAt: 100)
+            scene.confirm()
+            let playlist = try #require(await scene.playlistArea()?.playlist)
+            await scene.draws()
+            let rows = Int(playlist.layout.listFrame.height / 13)
+            playlist.scroll(by: -1_000_000)
+            playlist.scroll(by: CGFloat(101 - rows) * 13)
+            let isShown = playlist.rows.contains(where: \.isCurrent)
+            #expect(isShown)
+            SettingsManager.shared.textSizes.queueAndLyrics = .largest
+            await scene.draws()
+            let offset = playlist.offset
+            let index = try #require(playlist.rows.dropFirst(2).first?.index)
+            await scene.player.playFromQueue(at: index)
+            scene.confirm()
+            await scene.draws()
+            #expect(playlist.rows.first(where: \.isCurrent)?.index == index)
+            #expect(playlist.offset == offset)
+        }
+    }
+
     @Test("Clicks, right-clicks and double-clicks hit the row that is drawn there", arguments: TextSize.allCases)
     func clicks(size: TextSize) async {
         let harness = await Self.playing(TestFixtures.makeSongs(count: 100))
@@ -160,7 +212,7 @@ struct WinampTextSizeTests {
             #expect(await scene.settles { scene.elements.contains { $0.identifier == AccessibilityID.MiniPlayer.queueRow(index: 44) } })
 
             ThemeStore.shared.mainWindowShowsLyrics = true
-            await scene.showAfterLookup(Self.synced(count: 60))
+            await scene.showAfterLookup(.synced(Self.synced(count: 60)))
             #expect(await scene.settles { playlist.lyrics.currentLine == 5 && playlist.controls.contains(where: \.isSelected) })
             playlist.scroll(by: 1_000_000)
             let isShown = playlist.controls.contains(where: \.isSelected)

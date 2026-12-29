@@ -42,7 +42,7 @@ struct LyricsView: View {
     private var headerView: some View {
         HStack {
             Text(String(localized: "Lyrics"))
-                .font(.headline)
+                .font(self.metrics.font(.headline))
                 .foregroundStyle(.skinPrimary)
             Spacer()
 
@@ -58,6 +58,7 @@ struct LyricsView: View {
                             .frame(width: 10, height: 10)
                     } else {
                         Image(systemName: self.explainer.isShown ? "sparkles.rectangle.stack.fill" : "sparkles")
+                            .font(self.metrics.isStandard ? nil : self.metrics.font(.body))
                     }
                 }
                 .buttonStyle(.plain)
@@ -155,6 +156,7 @@ struct LyricsView: View {
                 }
             }
         }
+        .keepsRelativePosition()
     }
 
     private var explanationView: some View {

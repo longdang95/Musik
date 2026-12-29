@@ -16,7 +16,7 @@ struct SongTableCells<ArtistCell: View>: View {
             ForEach(self.table.columns.columns, id: \.self) { column in
                 self.cell(column, isCurrent: isCurrent)
                     .lineLimit(1)
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, SongTableColumns.padding)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: column == .time ? .trailing : .leading)
             }
         }
@@ -116,7 +116,7 @@ struct SongTableItemCells: View {
                 Text(self.detail)
             }
             .lineLimit(1)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, SongTableColumns.padding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
         .font(self.metrics.font(12))

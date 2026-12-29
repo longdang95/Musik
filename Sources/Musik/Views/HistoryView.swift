@@ -107,7 +107,7 @@ struct HistoryView: View {
         }
         .topFade(style: .themeOnly)
         .winampScrollBar()
-        .keepsRowsInView { self.viewModel.items.flatMap(\.rowIDs) } playing: { self.playingRow }
+        .keepsRowsInView { self.viewModel.items.flatMap(\.rowIDs) } playing: { self.playingRows }
         .accessibilityIdentifier(AccessibilityID.History.scrollView)
     }
 
@@ -124,10 +124,8 @@ struct HistoryView: View {
         }
     }
 
-    private var playingRow: String? {
-        self.viewModel.items.lazy
-            .compactMap { section in section.songs.playingIndex(in: self.playerService).map(section.rowID) }
-            .first
+    private var playingRows: [String] {
+        self.viewModel.items.flatMap { section in section.songs.playingIndices(in: self.playerService).map(section.rowID) }
     }
 
     private func row(_ song: Song, queue: [Song], index: Int) -> some View {

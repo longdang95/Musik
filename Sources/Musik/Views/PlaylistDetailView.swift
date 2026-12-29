@@ -160,7 +160,7 @@ struct PlaylistDetailView: View {
         }
         .topFade(style: .contentMask)
         .winampScrollBar()
-        .keepsRowsInView { Array(detail.tracks.indices) } playing: { detail.tracks.playingIndex(in: self.playerService) }
+        .keepsRowsInView { Array(detail.tracks.indices) } playing: { detail.tracks.playingIndices(in: self.playerService) }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }
 

@@ -11,11 +11,14 @@ struct SettingsSaver {
         self.save(winamp.visualizerMode.rawValue, .winampVisualizerMode)
     }
 
-    func save(_ sizes: TextSizes) {
-        self.save(sizes.songLists.rawValue, .textSizeSongLists)
-        self.save(sizes.searchResults.rawValue, .textSizeSearchResults)
-        self.save(sizes.sidebar.rawValue, .textSizeSidebar)
-        self.save(sizes.queueAndLyrics.rawValue, .textSizeQueueAndLyrics)
+    func save(_ sizes: TextSizes, replacing old: TextSizes) {
+        let areas: [(KeyPath<TextSizes, TextSize>, SettingsManager.Key)] = [
+            (\.songLists, .textSizeSongLists), (\.searchResults, .textSizeSearchResults),
+            (\.sidebar, .textSizeSidebar), (\.queueAndLyrics, .textSizeQueueAndLyrics),
+        ]
+        for (area, key) in areas where sizes[keyPath: area] != old[keyPath: area] {
+            self.save(sizes[keyPath: area].rawValue, key)
+        }
     }
 
     func save(_ island: DynamicIslandAppearance) {

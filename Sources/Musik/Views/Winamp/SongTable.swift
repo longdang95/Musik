@@ -63,7 +63,7 @@ private struct SongTableHeader: View {
                 Text(verbatim: column.title)
                     .lineLimit(1)
                     .minimumScaleFactor(self.metrics.minimumScaleFactor)
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, SongTableColumns.padding)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: column == .time ? .trailing : .leading)
                     .background(alignment: .leading) { Self.edge(header.topEdge).frame(width: 1) }
                     .background(alignment: .trailing) { Self.edge(header.bottomEdge).frame(width: 1) }

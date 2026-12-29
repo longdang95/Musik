@@ -70,7 +70,7 @@ struct SimplePlaylistDetailView: View {
             .deepColorText()
         }
         .winampScrollBar()
-        .keepsRowsInView { Array(detail.tracks.indices) } playing: { detail.tracks.playingIndex(in: self.playerService) }
+        .keepsRowsInView { Array(detail.tracks.indices) } playing: { detail.tracks.playingIndices(in: self.playerService) }
     }
 
     private func table(_ detail: PlaylistDetail) -> some View {
@@ -175,7 +175,7 @@ private struct SimplePlaylistRowLabel: View {
             Text("\(self.index + 1)")
                 .font(self.metrics.font(.callout).monospacedDigit())
                 .foregroundStyle(.artworkSecondary)
-                .frame(width: self.metrics.scaled(28), alignment: .trailing)
+                .numberColumn(28, self.metrics)
             SimplePlaylistDetailView.artwork(self.track.thumbnailURL, size: self.metrics.scaled(36), radius: 4)
             VStack(alignment: .leading, spacing: 2) {
                 Text(self.track.title).lineLimit(1)
@@ -216,7 +216,7 @@ struct SimpleLyricsView: View {
         CompatGlassContainer(spacing: 0) {
             VStack(spacing: 0) {
                 if self.showsHeader {
-                    Text(String(localized: "Lyrics")).font(.headline).frame(maxWidth: .infinity, alignment: .leading).padding()
+                    Text(String(localized: "Lyrics")).font(self.metrics.font(.headline)).frame(maxWidth: .infinity, alignment: .leading).padding()
                     Divider().opacity(0.3)
                 }
                 self.content.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -267,6 +267,7 @@ struct SimpleLyricsView: View {
             }
             .padding(.horizontal, 16)
         }
+        .keepsRelativePosition()
     }
 
     private func message(_ icon: String, _ title: String, _ detail: String) -> some View {

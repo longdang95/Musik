@@ -10,7 +10,9 @@ struct SongTableColumns: Hashable {
         case time
     }
 
-    private static let timeWidth: CGFloat = 52
+    static let padding: CGFloat = 6
+    private static let timeWidth: CGFloat = 40
+    private static let resizedTimeWidth: CGFloat = 44
     private static let digitWidth: CGFloat = 8
 
     let columns: [Column]
@@ -23,7 +25,7 @@ struct SongTableColumns: Hashable {
             (.number, true), (.title, true), (.artist, hasArtist), (.album, hasAlbum), (.time, songs.contains { $0.duration != nil }),
         ]
         self.columns = available.filter { $0.hasData && !omitted.contains($0.column) }.map(\.column)
-        self.numberWidth = CGFloat(max(String(rowCount ?? songs.count).count, 2)) * Self.digitWidth + 12
+        self.numberWidth = CGFloat(max(String(rowCount ?? songs.count).count, 2)) * Self.digitWidth
     }
 
     init(_ detail: PlaylistDetail) {
@@ -37,7 +39,7 @@ struct SongTableColumns: Hashable {
 
     func widths(in width: CGFloat, metrics: TextMetrics = .standard) -> [CGFloat] {
         let shares = self.columns.map(Self.share)
-        let fixed = self.columns.map { metrics.scaled($0 == .number ? self.numberWidth : $0 == .time ? Self.timeWidth : 0) }
+        let fixed = self.columns.map { self.textWidth($0, metrics).map { metrics.scaled($0) + 2 * Self.padding } ?? 0 }
         let flexible = max(0, width - fixed.reduce(0, +))
         let total = shares.reduce(0, +)
         var used: CGFloat = 0
@@ -48,6 +50,14 @@ struct SongTableColumns: Hashable {
             let end = (flexible * used / total).rounded()
             defer { placed = end }
             return end - placed
+        }
+    }
+
+    private func textWidth(_ column: Column, _ metrics: TextMetrics) -> CGFloat? {
+        switch column {
+        case .number: self.numberWidth
+        case .time: metrics.isStandard ? Self.timeWidth : Self.resizedTimeWidth
+        case .title, .artist, .album: nil
         }
     }
 

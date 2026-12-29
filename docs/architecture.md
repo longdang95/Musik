@@ -412,9 +412,9 @@ Wraps the song rows of a page. Under a skin it adds a pinned header and sets `\.
 
 ### TextMetrics
 
-**Files**: `Sources/Musik/Views/TextMetrics.swift`, `KeepsRowsInView.swift`, `Sources/Musik/Models/TextSizes.swift`, `Sources/Musik/Views/Winamp/WinampTextMetrics.swift`
+**Files**: `Sources/Musik/Models/TextSizes.swift`, `TextMetrics.swift`, `WinampTextMetrics.swift`, `Sources/Musik/Views/TextSizeArea.swift`, `KeepsRowsInView.swift`, `KeepsRelativePosition.swift`
 
-Scales fonts, row heights, column widths and symbols to the size chosen in Settings → Themes. A page, the Music sidebar or a side panel calls `textSize(_:)` with its area, and the rows inside read `\.textMetrics`. `keepsRowsInView` holds the reading position when the size changes. The playlist and lyrics in the Winamp main window use `WinampTextMetrics` instead. See [ADR-0074](adr/0074-text-size.md).
+Scales fonts, row heights, column widths and symbols to the size chosen in Settings → Themes. A page, the Music sidebar or a side panel calls `textSize(_:)` with its area, and the rows inside read `\.textMetrics`. `keepsRowsInView`, or `keepsRelativePosition` for plain text, holds the reading position when the size changes. The playlist and lyrics in the Winamp main window use `WinampTextMetrics` instead. See [ADR-0074](adr/0074-text-size.md).
 
 ### SettingsManager
 

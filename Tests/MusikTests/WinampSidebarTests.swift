@@ -61,7 +61,7 @@ struct WinampSidebarTests {
     func textSize(isSkinned: Bool) async throws {
         let sizes = SettingsManager.shared.textSizes
         defer { SettingsManager.shared.textSizes = sizes }
-        for (rowSize, row) in [(SidebarRowSize.medium, isSkinned ? 20.0 : 28), (.large, isSkinned ? 26.0 : 34)] {
+        for (rowSize, row) in [(SidebarRowSize.small, isSkinned ? 16.0 : 24), (.medium, isSkinned ? 20 : 28), (.large, isSkinned ? 26 : 34)] {
             SettingsManager.shared.textSizes = TextSizes(songLists: .largest, searchResults: .largest, queueAndLyrics: .largest)
             let scene = try await SidebarScene(isSkinned: isSkinned, rowSize: rowSize)
             defer { scene.close() }

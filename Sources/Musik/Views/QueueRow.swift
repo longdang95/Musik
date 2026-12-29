@@ -13,7 +13,7 @@ struct QueueRow: View {
     var body: some View {
         let song = self.entry.song
         HStack(spacing: 12) {
-            self.indicator.frame(width: self.metrics.scaled(24))
+            self.indicator.numberColumn(24, self.metrics, alignment: .center)
             SongThumbnailView(song: song, size: self.metrics.scaled(40), cornerRadius: 4)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {

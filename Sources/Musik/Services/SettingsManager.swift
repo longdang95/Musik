@@ -49,7 +49,7 @@ final class SettingsManager {
     }
 
     var textSizes = TextSizes() {
-        didSet { SettingsSaver(defaults: self.defaults).save(self.textSizes) }
+        didSet { SettingsSaver(defaults: self.defaults).save(self.textSizes, replacing: oldValue) }
     }
 
     var appExperience: AppExperience {

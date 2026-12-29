@@ -26,6 +26,16 @@ enum TextSize: String, CaseIterable, Identifiable, Sendable {
         case .largest: 1.5
         }
     }
+
+    var winampPoints: CGFloat {
+        switch self {
+        case .small: 8
+        case .standard: 9
+        case .large: 12
+        case .extraLarge: 14
+        case .largest: 17
+        }
+    }
 }
 
 struct TextSizes: Equatable, Sendable {

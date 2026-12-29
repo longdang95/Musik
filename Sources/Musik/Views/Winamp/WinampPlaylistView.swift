@@ -23,6 +23,7 @@ struct WinampPlaylistView: View {
             WinampPlaylistPointerArea(playlist: self.playlist, scale: scale)
         }
         .frame(width: size.width, height: size.height)
+        .onChange(of: self.playlist.metrics) { self.playlist.keepPlace() }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(self.playlist.isShowingLyrics ? String(localized: "Lyrics") : String(localized: "Queue"))

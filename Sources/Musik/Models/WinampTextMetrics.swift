@@ -1,7 +1,6 @@
 import AppKit
 
 struct WinampTextMetrics: Equatable {
-    private static let standardPoints: CGFloat = 9
     static let standard = WinampTextMetrics(.standard)
 
     let size: TextSize
@@ -29,7 +28,7 @@ struct WinampTextMetrics: Equatable {
     func font(scale: CGFloat) -> NSFont {
         self.usesSkinFont
             ? .systemFont(ofSize: 3 + 6 * scale, weight: .medium)
-            : .monospacedDigitSystemFont(ofSize: self.points * scale, weight: .medium)
+            : .monospacedDigitSystemFont(ofSize: self.size.winampPoints * scale, weight: .medium)
     }
 
     func width(of text: String) -> CGFloat {
@@ -44,17 +43,7 @@ struct WinampTextMetrics: Equatable {
         return (text as NSString).substring(to: length).trimmingCharacters(in: .whitespaces) + "…"
     }
 
-    private var points: CGFloat {
-        switch self.size {
-        case .small: 8
-        case .standard: Self.standardPoints
-        case .large: 12
-        case .extraLarge: 14
-        case .largest: 17
-        }
-    }
-
     private func scaled(_ length: CGFloat) -> CGFloat {
-        self.usesSkinFont ? length : (length * self.points / Self.standardPoints).rounded(.up)
+        self.usesSkinFont ? length : (length * self.size.winampPoints / TextSize.standard.winampPoints).rounded(.up)
     }
 }

@@ -8,13 +8,15 @@ struct QueueFooterIconButton: View {
     var isEnabled = true
     var tint = AnyShapeStyle(.skin(\.secondary, else: Color.secondary))
     let action: () -> Void
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
+        let side = self.metrics.scaled(20)
         Button(action: self.action) {
             Image(systemName: self.systemImage)
-                .font(.system(size: 12, weight: .medium))
+                .font(self.metrics.font(12, weight: .medium))
                 .foregroundStyle(self.tint)
-                .frame(width: 20, height: 20)
+                .frame(width: side, height: side)
         }
         .buttonStyle(.plain)
         .disabled(!self.isEnabled)
