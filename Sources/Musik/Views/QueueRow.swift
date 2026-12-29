@@ -7,23 +7,24 @@ struct QueueRow: View {
 
     @Environment(PlayerService.self) private var playerService
     @Environment(AuthService.self) private var authService
+    @Environment(\.textMetrics) private var metrics
     @State private var isHovering = false
 
     var body: some View {
         let song = self.entry.song
         HStack(spacing: 12) {
-            self.indicator.frame(width: 24)
-            SongThumbnailView(song: song, size: 40, cornerRadius: 4)
+            self.indicator.numberColumn(24, self.metrics, alignment: .center)
+            SongThumbnailView(song: song, size: self.metrics.scaled(40), cornerRadius: 4)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(song.title)
-                        .font(.system(size: 13, weight: self.isCurrent ? .semibold : .regular))
+                        .font(self.metrics.font(13, weight: self.isCurrent ? .semibold : .regular))
                     if song.isExplicit {
                         ExplicitBadge()
                     }
                 }
                 Text(song.artistsDisplay.isEmpty ? String(localized: "Unknown Artist") : song.artistsDisplay)
-                    .font(.system(size: 11))
+                    .font(self.metrics.font(11))
                     .foregroundStyle(.artworkSecondary)
             }
             .lineLimit(1)
@@ -31,7 +32,7 @@ struct QueueRow: View {
             LikeButton(song: song, isRowHovered: self.isHovering, allowsActions: self.authService.hasPersonalAccount, isNestedInButton: false)
             if let duration = song.duration {
                 Text(duration.playbackClock)
-                    .font(.system(size: 11))
+                    .font(self.metrics.font(11))
                     .foregroundStyle(.artworkTertiary)
             }
         }
@@ -58,20 +59,20 @@ struct QueueRow: View {
         if self.isCurrent {
             if self.playerService.isPlaying {
                 EqualizerView()
-                    .frame(height: 12)
+                    .frame(height: self.metrics.scaled(12))
             } else {
                 Image(systemName: "waveform")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(self.metrics.font(12, weight: .medium))
                     .foregroundStyle(.skinTertiary)
             }
         } else if self.entry.source == .suggested {
             Image(systemName: "sparkles")
-                .font(.system(size: 12, weight: .semibold))
+                .font(self.metrics.font(12, weight: .semibold))
                 .foregroundStyle(.artworkAccent)
                 .accessibilityLabel(Text(String(localized: "Suggested")))
         } else {
             Text("\(self.index + 1)")
-                .font(.system(size: 12))
+                .font(self.metrics.font(12))
                 .foregroundStyle(.artworkTertiary)
         }
     }

@@ -21,7 +21,7 @@ struct SearchView: View {
                 SearchBar(viewModel: self.viewModel, isFocused: self.$isSearchFieldFocused)
                     .zIndex(1)
                 ArtworkDivider()
-                self.content(navigate: navigate)
+                self.content(navigate: navigate).textSize(\.searchResults)
             }
         }
         .onAppear { self.isSearchFieldFocused = self.skin == nil }
@@ -41,12 +41,12 @@ struct SearchView: View {
             switch self.viewModel.loadingState {
             case .idle:
                 let prompt = self.viewModel.query.isEmpty ? String(localized: "Search for your favorite music") : String(localized: "Press Enter to search")
-                Self.placeholder(prompt, detail: String(localized: "Find songs, albums, artists, and playlists"))
+                SearchPlaceholder(title: prompt, detail: String(localized: "Find songs, albums, artists, and playlists"))
             case .loading:
                 LoadingView(String(localized: "Searching..."))
             case .loaded, .loadingMore:
                 if self.viewModel.filteredItems.isEmpty {
-                    Self.placeholder(String(localized: "No results found"), detail: String(localized: "Try searching for something else"))
+                    SearchPlaceholder(title: String(localized: "No results found"), detail: String(localized: "Try searching for something else"))
                 } else {
                     self.results(navigate: navigate)
                 }
@@ -54,21 +54,6 @@ struct SearchView: View {
                 ErrorView(error: error) { self.viewModel.search() }
             }
         }
-    }
-
-    private static func placeholder(_ title: String, detail: String) -> some View {
-        VStack(spacing: 16) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 48))
-                .foregroundStyle(.artworkTertiary)
-            Text(title)
-                .font(.title3)
-                .foregroundStyle(.artworkSecondary)
-            Text(detail)
-                .font(.subheadline)
-                .foregroundStyle(.artworkTertiary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func results(navigate: @escaping ContextMenuNavigate) -> some View {
@@ -82,13 +67,17 @@ struct SearchView: View {
                     SongTable(SongTableColumns(songs, rowCount: items.count)) { self.rows(items, navigate: navigate) }
                 }
                 if self.viewModel.hasMoreResults {
-                    self.loadMore
+                    SearchLoadMore(viewModel: self.viewModel)
                 }
             }
+            .scrollTargetLayout()
             .padding(.vertical, self.skin == nil || songs.isEmpty ? 8 : 0)
         }
         .topFade(style: .themeOnly)
         .winampScrollBar()
+        .keepsRowsInView { items.map(\.id) } playing: {
+            items.filter { $0.song != nil && $0.song?.videoId == self.playerService.currentTrack?.videoId }.map(\.id)
+        }
     }
 
     private func rows(_ items: [SearchResultItem], navigate: @escaping ContextMenuNavigate) -> some View {
@@ -96,35 +85,7 @@ struct SearchView: View {
             SearchResultRow(item: item, index: index, client: self.viewModel.client, navigate: navigate) {
                 self.open(item, navigate: navigate)
             }
-            SongRowDivider(inset: 72)
-        }
-    }
-
-    @ViewBuilder
-    private var loadMore: some View {
-        if self.viewModel.loadingState == .loadingMore {
-            HStack {
-                ProgressView().controlSize(.small)
-                Text("Loading more...", comment: "Shown while loading more search results")
-                    .font(.subheadline)
-                    .foregroundStyle(.artworkSecondary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-        } else {
-            Button {
-                Task { await self.viewModel.loadMore() }
-            } label: {
-                Text("Load More", comment: "Button to load more search results")
-                    .frame(maxWidth: self.skin == nil ? .infinity : nil)
-                    .padding(.vertical, self.skin == nil ? 16 : 0)
-            }
-            .winampButton(else: .plain)
-            .font(.subheadline)
-            .foregroundStyle(.artworkSecondary)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, self.skin == nil ? 0 : 8)
-            .task { await self.viewModel.loadMore() }
+            SongRowDivider(inset: 24, content: 48)
         }
     }
 

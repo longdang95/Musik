@@ -7,6 +7,7 @@ struct CollapsibleSidebarSection<Rows: View, Accessory: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.winampSkin) private var skin
+    @Environment(\.textMetrics) private var metrics
     @State private var settings = SettingsManager.shared
 
     var body: some View {
@@ -45,18 +46,18 @@ struct CollapsibleSidebarSection<Rows: View, Accessory: View>: View {
     private var label: some View {
         HStack(spacing: SidebarMetrics.gap) {
             Image(systemName: "chevron.down")
-                .font(.system(size: 8, weight: .semibold))
+                .font(self.metrics.font(8, weight: .semibold))
                 .rotationEffect(.degrees(self.isCollapsed ? -90 : 0))
                 .flipsForRightToLeftLayoutDirection(true)
-                .frame(width: 12)
+                .frame(width: self.metrics.scaled(12))
                 .accessibilityHidden(true)
             Text(self.section.title)
-                .font(.system(size: 11, weight: .medium))
-                .lineLimit(1)
+                .font(self.metrics.font(11, weight: .medium))
+                .fitsSidebar(self.section.title, self.metrics)
             Spacer(minLength: SidebarMetrics.gap)
         }
         .padding(.leading, SidebarMetrics.gap)
-        .frame(minHeight: 24)
+        .frame(minHeight: self.metrics.scaled(24))
         .contentShape(Rectangle())
     }
 
@@ -77,13 +78,14 @@ struct SidebarHeaderIcon: View {
     let systemImage: String
 
     @Environment(\.winampSkin) private var skin
+    @Environment(\.textMetrics) private var metrics
     @State private var isHovering = false
 
     var body: some View {
         Image(systemName: self.systemImage)
-            .font(.system(size: 11, weight: .medium))
+            .font(self.metrics.font(11, weight: .medium))
             .foregroundStyle(self.isHovering ? .artworkPrimary : .artworkSecondary)
-            .frame(width: 26, height: self.skin == nil ? 24 : 20)
+            .frame(width: self.metrics.scaled(26), height: self.metrics.scaled(self.skin == nil ? 24 : 20))
             .contentShape(Rectangle())
             .onHover { self.isHovering = $0 }
     }

@@ -10,14 +10,15 @@ struct WinampTreeRow: View {
 
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.sidebarRowSize) private var rowSize
+    @Environment(\.textMetrics) private var textMetrics
 
     var body: some View {
-        let metrics = WinampTreeMetrics(self.rowSize)
+        let metrics = WinampTreeMetrics(self.rowSize, self.textMetrics)
         let colors = self.skin.windowColors.list
         Text(self.title)
             .font(.system(size: metrics.textSize))
             .foregroundStyle(Color(cgColor: (self.isSelected ? colors.currentText : colors.text).cgColor))
-            .lineLimit(1)
+            .fitsSidebar(self.title, self.textMetrics)
             .truncationMode(.tail)
             .padding(.leading, WinampTreeMetrics.margin + (self.isNested ? Self.indent : 0))
             .padding(.trailing, WinampTreeMetrics.margin)
@@ -39,19 +40,20 @@ struct WinampTreeHeader: View {
     let skin: WinampSkin
 
     @Environment(\.sidebarRowSize) private var rowSize
+    @Environment(\.textMetrics) private var textMetrics
 
     var body: some View {
-        let metrics = WinampTreeMetrics(self.rowSize)
+        let metrics = WinampTreeMetrics(self.rowSize, self.textMetrics)
         HStack(spacing: 4) {
             Image(systemName: "arrowtriangle.down.fill")
-                .font(.system(size: 6))
+                .font(self.textMetrics.font(6))
                 .rotationEffect(.degrees(self.isCollapsed ? -90 : 0))
                 .flipsForRightToLeftLayoutDirection(true)
-                .frame(width: 8)
+                .frame(width: self.textMetrics.scaled(8))
                 .accessibilityHidden(true)
             Text(self.title)
                 .font(.system(size: metrics.textSize, weight: .bold))
-                .lineLimit(1)
+                .fitsSidebar(self.title, self.textMetrics)
             Spacer(minLength: 0)
         }
         .foregroundStyle(Color(cgColor: self.skin.windowColors.list.secondaryText.cgColor))
@@ -67,9 +69,9 @@ struct WinampTreeMetrics {
     let rowHeight: CGFloat
     let textSize: CGFloat
 
-    init(_ size: SidebarRowSize) {
+    init(_ size: SidebarRowSize, _ text: TextMetrics) {
         let stock = SidebarMetrics(size)
-        self.rowHeight = stock.rowHeight - 8
-        self.textSize = stock.textSize - 1
+        self.rowHeight = text.scaled(stock.rowHeight - 8)
+        self.textSize = text.points(stock.textSize - 1)
     }
 }

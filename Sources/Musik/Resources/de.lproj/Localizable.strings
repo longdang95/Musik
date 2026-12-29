@@ -826,3 +826,11 @@
 "Hide Queue" = "Warteschlange ausblenden";
 "Scroll Queue" = "Warteschlange scrollen";
 "Scroll Lyrics" = "Songtext scrollen";
+"Text Size" = "Textgröße";
+"Song Lists" = "Titellisten";
+"Search Results" = "Suchergebnisse";
+"Sidebar" = "Seitenleiste";
+"Queue and Lyrics" = "Warteschlange und Songtext";
+"Standard" = "Standard";
+"Largest" = "Am größten";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "In den Winamp-Themes verwenden Wiedergabeliste und Songtext neben der Mediathek bei „Standard“ die Schrift des Themes und bei anderen Größen die Systemschrift.";

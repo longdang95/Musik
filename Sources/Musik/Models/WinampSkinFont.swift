@@ -84,12 +84,13 @@ struct WinampLettering: Equatable {
 
     let text: String
     let font: Font
+    var metrics = WinampTextMetrics.standard
 }
 
 extension WinampSkin {
-    func lettering(_ text: String, color: SkinColor? = nil) -> WinampLettering {
-        guard let font = self.font, font.canDraw(text) else {
-            return WinampLettering(text: text, font: .system(color ?? self.font?.color ?? self.playlistColors.text))
+    func lettering(_ text: String, color: SkinColor? = nil, metrics: WinampTextMetrics = .standard) -> WinampLettering {
+        guard metrics.usesSkinFont, let font = self.font, font.canDraw(text) else {
+            return WinampLettering(text: text, font: .system(color ?? self.font?.color ?? self.playlistColors.text), metrics: metrics)
         }
         return WinampLettering(text: text, font: .skin(font, tint: color))
     }

@@ -8,18 +8,19 @@ struct SongTableCells<ArtistCell: View>: View {
     var isVideo = false
     @ViewBuilder let artist: () -> ArtistCell
     @Environment(PlayerService.self) private var playerService
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
         let isCurrent = self.playerService.currentTrack?.videoId == self.song.videoId
-        SongTableRowLayout(columns: self.table.columns) {
+        SongTableRowLayout(columns: self.table.columns, metrics: self.metrics) {
             ForEach(self.table.columns.columns, id: \.self) { column in
                 self.cell(column, isCurrent: isCurrent)
                     .lineLimit(1)
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, SongTableColumns.padding)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: column == .time ? .trailing : .leading)
             }
         }
-        .font(.system(size: 12))
+        .font(self.metrics.font(12))
         .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
     }
 
@@ -43,7 +44,7 @@ struct SongTableCells<ArtistCell: View>: View {
     private func numberCell(isCurrent: Bool) -> some View {
         if isCurrent {
             Image(systemName: self.playerService.isPlaying ? "play.fill" : "pause.fill")
-                .font(.system(size: 9))
+                .font(self.metrics.font(9))
                 .foregroundStyle(.songTable(\.currentText, else: .artworkAccent))
                 .accessibilityLabel(Text(String(localized: "Now Playing")))
                 .allowsHitTesting(false)
@@ -105,19 +106,20 @@ struct SongTableItemCells: View {
     let symbol: String
     let title: String
     let detail: String
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
-        SongTableRowLayout(columns: self.table.columns) {
+        SongTableRowLayout(columns: self.table.columns, metrics: self.metrics) {
             Group {
-                Image(systemName: self.symbol).font(.system(size: 10)).accessibilityHidden(true)
+                Image(systemName: self.symbol).font(self.metrics.font(10)).accessibilityHidden(true)
                 Text(self.title).foregroundStyle(.songTable(\.text, else: .primary))
                 Text(self.detail)
             }
             .lineLimit(1)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, SongTableColumns.padding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .font(.system(size: 12))
+        .font(self.metrics.font(12))
         .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
     }
 }
@@ -140,11 +142,13 @@ extension ShapeStyle where Self == SongTableTextStyle {
 
 struct SongRowDivider: View {
     let inset: CGFloat
+    let content: CGFloat
     @Environment(\.songTable) private var table
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
         if self.table == nil {
-            ArtworkDivider().padding(.leading, self.inset)
+            ArtworkDivider().padding(.leading, self.inset + self.metrics.scaled(self.content))
         }
     }
 }

@@ -4,6 +4,7 @@ import SwiftUI
 struct LyricsExplanationView: View {
     let state: LyricsExplainer.State
     let onRetry: () -> Void
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
         switch self.state {
@@ -18,7 +19,7 @@ struct LyricsExplanationView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                 Text(message)
-                    .font(.subheadline)
+                    .font(self.metrics.font(.subheadline))
                     .foregroundStyle(.artworkSecondary)
                 Spacer()
                 Button(String(localized: "Retry"), action: self.onRetry)
@@ -44,7 +45,7 @@ struct LyricsExplanationView: View {
                     .foregroundStyle(.skin(\.accent, else: .pink))
                 if let mood {
                     Text(mood.capitalized)
-                        .font(.subheadline.weight(.medium))
+                        .font(self.metrics.font(.subheadline).weight(.medium))
                 } else {
                     self.spinner
                 }
@@ -68,7 +69,7 @@ struct LyricsExplanationView: View {
             HStack(spacing: 8) {
                 ForEach(themes, id: \.self) { theme in
                     Text(theme)
-                        .font(.caption)
+                        .font(self.metrics.font(.caption))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background(.skinSurface(else: .purple.opacity(0.2)))
@@ -83,13 +84,13 @@ struct LyricsExplanationView: View {
     private func explanationRow(_ explanation: String?) -> some View {
         if let explanation {
             Text(explanation)
-                .font(.subheadline)
+                .font(self.metrics.font(.subheadline))
                 .foregroundStyle(.artworkSecondary)
         } else {
             HStack(spacing: 8) {
                 self.spinner
                 Text(String(localized: "Analyzing..."))
-                    .font(.subheadline)
+                    .font(self.metrics.font(.subheadline))
                     .foregroundStyle(.artworkTertiary)
             }
         }

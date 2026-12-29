@@ -57,10 +57,10 @@ private struct WinampLyricsLineView: View {
             self.isCurrent ? Color(cgColor: background.cgColor) : .clear
             ForEach(self.line.rows) { row in
                 WinampText(lettering: row.lettering(color: colors.text, background: background), scale: self.scale)
-                    .frame(width: row.width * self.scale, height: WinampLyricsLayout.rowHeight * self.scale)
+                    .frame(width: row.width * self.scale, height: row.metrics.lyricsRowHeight * self.scale)
                     .offset(
                         x: ((width - row.width) / 2).rounded() * self.scale,
-                        y: (CGFloat(row.id) * WinampLyricsLayout.rowHeight + WinampLyricsLayout.lineGap / 2) * self.scale
+                        y: (CGFloat(row.id) * row.metrics.lyricsRowHeight + row.metrics.lineGap / 2) * self.scale
                     )
             }
         }

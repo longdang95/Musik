@@ -80,6 +80,14 @@ struct PageScene {
         self.elements.first { $0.role == NSAccessibility.Role.button.rawValue && $0.label.contains(text) }
     }
 
+    var scrollView: NSScrollView? {
+        Self.scrollView(in: self.host)
+    }
+
+    private static func scrollView(in view: NSView) -> NSScrollView? {
+        view as? NSScrollView ?? view.subviews.lazy.compactMap { self.scrollView(in: $0) }.first
+    }
+
     func click(_ element: PageElement) {
         let point = self.window.convertPoint(fromScreen: NSPoint(x: element.frame.minX + element.frame.width / 5, y: element.frame.midY))
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
@@ -111,6 +119,10 @@ struct PageElement {
         return label.isEmpty && self.role == NSAccessibility.Role.staticText.rawValue ? self.read("accessibilityValue") ?? "" : label
     }
 
+    var value: String {
+        self.read("accessibilityValue") ?? ""
+    }
+
     var identifier: String {
         self.read("accessibilityIdentifier") ?? ""
     }
@@ -124,7 +136,8 @@ struct PageElement {
     }
 
     var frame: CGRect {
-        (self.object.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue ?? .zero
+        guard self.object.responds(to: NSSelectorFromString("accessibilityFrame")) else { return .zero }
+        return (self.object.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue ?? .zero
     }
 
     var descendants: [PageElement] {

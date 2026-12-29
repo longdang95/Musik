@@ -153,12 +153,14 @@ struct PlaylistDetailView: View {
                     ProgressView().controlSize(.small).padding().frame(maxWidth: .infinity)
                 }
             }
+            .scrollTargetLayout()
             .padding(.vertical, self.metrics.vertical)
             .padding(.horizontal, self.metrics.inset)
             .deepColorText()
         }
         .topFade(style: .contentMask)
         .winampScrollBar()
+        .keepsRowsInView { Array(detail.tracks.indices) } playing: { detail.tracks.playingIndices(in: self.playerService) }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }
 
@@ -187,7 +189,7 @@ struct PlaylistDetailView: View {
                 }
                 .staggeredAppearance(index: min(index, 10))
                 if index < detail.tracks.count - 1 {
-                    SongRowDivider(inset: detail.isAlbum ? 40 : 96)
+                    SongRowDivider(inset: detail.isAlbum ? 12 : 28, content: detail.isAlbum ? 28 : 68)
                 }
             }
             .onAppear { self.viewModel.loadMoreIfNeeded(appearingAt: index, of: detail.tracks.count) }

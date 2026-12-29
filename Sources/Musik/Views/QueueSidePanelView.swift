@@ -3,6 +3,7 @@ import SwiftUI
 struct QueueSidePanelView: View {
     @Environment(PlayerService.self) private var playerService
     @Environment(\.deepColorTheme) private var theme
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,10 +23,10 @@ struct QueueSidePanelView: View {
     private var header: some View {
         HStack {
             Text(String(localized: "Up Next"))
-                .font(.headline)
+                .font(self.metrics.font(.headline))
             Spacer()
             Text(AppLocalization.songCount(self.playerService.queue.count))
-                .font(.caption)
+                .font(self.metrics.font(.caption))
                 .foregroundStyle(.artworkSecondary)
             QueueFooterIconButton(
                 systemImage: "arrow.triangle.merge",
@@ -40,13 +41,14 @@ struct QueueSidePanelView: View {
                 self.playerService.presentation.toggleQueueDisplayMode()
             } label: {
                 Label(String(localized: "Done"), systemImage: "checkmark")
-                    .font(.system(size: 12))
+                    .font(self.metrics.font(12))
                     .foregroundStyle(.artworkSecondary)
             }
             .buttonStyle(.plain)
             .help(String(localized: "Close side panel"))
             .accessibilityLabel(String(localized: "Close side panel"))
         }
+        .fitsHeader(self.metrics)
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
     }

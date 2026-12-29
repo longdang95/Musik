@@ -826,3 +826,11 @@
 "Hide Queue" = "Сховати чергу";
 "Scroll Queue" = "Прокрутити чергу";
 "Scroll Lyrics" = "Прокрутити текст пісні";
+"Text Size" = "Розмір тексту";
+"Song Lists" = "Списки пісень";
+"Search Results" = "Результати пошуку";
+"Sidebar" = "Бічна панель";
+"Queue and Lyrics" = "Черга й текст пісні";
+"Standard" = "Стандартний";
+"Largest" = "Найбільший";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "У темах Winamp список відтворення й текст пісні поруч із бібліотекою мають шрифт теми за стандартного розміру та системний шрифт за інших розмірів.";

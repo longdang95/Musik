@@ -23,12 +23,6 @@ struct WinampText: NSViewRepresentable {
     }
 }
 
-extension WinampLettering {
-    static func systemFont(scale: CGFloat) -> NSFont {
-        .systemFont(ofSize: 3 + 6 * scale, weight: .medium)
-    }
-}
-
 final class WinampTextView: NSView {
     struct Configuration: Equatable {
         let lettering: WinampLettering
@@ -146,13 +140,13 @@ final class WinampTextView: NSView {
             layer.bounds.size = CGSize(width: CGFloat(image.width) * configuration.scale, height: CGFloat(image.height) * configuration.scale)
             return layer
         case let .system(color):
-            return self.makeSystemCopy(configuration.lettering.text, color: color, scale: configuration.scale)
+            return self.makeSystemCopy(configuration.lettering, color: color, scale: configuration.scale)
         }
     }
 
-    private func makeSystemCopy(_ text: String, color: SkinColor, scale: CGFloat) -> CALayer {
-        let line = NSAttributedString(string: text.split(whereSeparator: \.isNewline).joined(separator: " "), attributes: [
-            .font: WinampLettering.systemFont(scale: scale),
+    private func makeSystemCopy(_ lettering: WinampLettering, color: SkinColor, scale: CGFloat) -> CALayer {
+        let line = NSAttributedString(string: lettering.text.split(whereSeparator: \.isNewline).joined(separator: " "), attributes: [
+            .font: lettering.metrics.font(scale: scale),
             .foregroundColor: NSColor(cgColor: color.cgColor) ?? .labelColor,
         ])
         let size = line.size()

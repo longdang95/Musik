@@ -25,6 +25,7 @@ struct HistoryView: View {
                 }
             }
         }
+        .textSize(\.songLists)
         .task {
             if self.viewModel.loadingState == .idle {
                 await self.viewModel.load()
@@ -101,30 +102,30 @@ struct HistoryView: View {
                     }
                 }
             }
+            .scrollTargetLayout()
             .padding(.vertical, 20)
         }
         .topFade(style: .themeOnly)
         .winampScrollBar()
+        .keepsRowsInView { self.viewModel.items.flatMap(\.rowIDs) } playing: { self.playingRows }
         .accessibilityIdentifier(AccessibilityID.History.scrollView)
     }
 
     @ViewBuilder
     private func section(_ section: HomeSection) -> some View {
-        Text(section.title)
-            .font(self.skin == nil ? .title3 : .system(size: 12))
-            .fontWeight(.semibold)
-            .padding(.horizontal, self.metrics.history.inset)
-            .padding(.top, self.metrics.history.top)
-            .padding(.bottom, self.metrics.history.bottom)
-            .accessibilityAddTraits(self.skin == nil ? [] : .isHeader)
+        HistoryDateHeader(title: section.title)
         let songs = section.songs
         ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
             self.row(song, queue: songs, index: index)
-                .id("\(section.id)-\(index)")
+                .id(section.rowID(index))
             if index < songs.count - 1 {
-                SongRowDivider(inset: 72)
+                SongRowDivider(inset: 24, content: 48)
             }
         }
+    }
+
+    private var playingRows: [String] {
+        self.viewModel.items.flatMap { section in section.songs.playingIndices(in: self.playerService).map(section.rowID) }
     }
 
     private func row(_ song: Song, queue: [Song], index: Int) -> some View {
@@ -133,7 +134,7 @@ struct HistoryView: View {
             Button {
                 self.play(queue, at: index)
             } label: {
-                SongTableLabel(song: song, number: index + 1, like: like) { Self.standardLabel(song, like: like) }
+                SongTableLabel(song: song, number: index + 1, like: like) { HistoryRowLabel(song: song, like: like) }
             }
             .buttonStyle(.plain)
             .songTableHighlight(isShown: isHovered)
@@ -143,36 +144,67 @@ struct HistoryView: View {
         }
     }
 
-    private static func standardLabel(_ song: Song, like: LikeButton) -> some View {
-        HStack(spacing: 12) {
-            SongThumbnailView(song: song)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(song.title).font(.system(size: 14)).lineLimit(1)
-                    if song.isExplicit {
-                        ExplicitBadge()
-                    }
-                }
-                Text(song.artistsDisplay).foregroundStyle(.artworkSecondary).lineLimit(1)
-            }
-            Spacer()
-            Text(song.durationDisplay).foregroundStyle(.artworkSecondary)
-            like
-            Image(systemName: "play.circle")
-                .font(.title2)
-                .foregroundStyle(.artworkSecondary)
-        }
-        .font(.system(size: 12))
-        .padding(.horizontal, 24)
-        .padding(.vertical, 8)
-    }
-
     private func play(_ queue: [Song], at index: Int) {
         Task { await self.playerService.playQueue(queue, startingAt: index) }
     }
 }
 
+private struct HistoryDateHeader: View {
+    let title: String
+    @Environment(\.winampSkin) private var skin
+    @Environment(\.pageMetrics) private var page
+    @Environment(\.textMetrics) private var metrics
+
+    var body: some View {
+        Text(self.title)
+            .font(self.skin == nil ? self.metrics.font(.title3) : self.metrics.font(12))
+            .fontWeight(.semibold)
+            .padding(.horizontal, self.page.history.inset)
+            .padding(.top, self.page.history.top)
+            .padding(.bottom, self.page.history.bottom)
+            .accessibilityAddTraits(self.skin == nil ? [] : .isHeader)
+    }
+}
+
+private struct HistoryRowLabel: View {
+    let song: Song
+    let like: LikeButton
+    @Environment(\.textMetrics) private var metrics
+
+    var body: some View {
+        HStack(spacing: 12) {
+            SongThumbnailView(song: self.song, size: self.metrics.scaled(48))
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(self.song.title).font(self.metrics.font(14)).lineLimit(1)
+                    if self.song.isExplicit {
+                        ExplicitBadge()
+                    }
+                }
+                Text(self.song.artistsDisplay).foregroundStyle(.artworkSecondary).lineLimit(1)
+            }
+            Spacer()
+            Text(self.song.durationDisplay).foregroundStyle(.artworkSecondary)
+            self.like
+            Image(systemName: "play.circle")
+                .font(self.metrics.font(.title2))
+                .foregroundStyle(.artworkSecondary)
+        }
+        .font(self.metrics.font(12))
+        .padding(.horizontal, 24)
+        .padding(.vertical, 8)
+    }
+}
+
 private extension HomeSection {
+    var rowIDs: [String] {
+        self.songs.indices.map(self.rowID)
+    }
+
+    func rowID(_ index: Int) -> String {
+        "\(self.id)-\(index)"
+    }
+
     var songs: [Song] {
         self.items.compactMap { item in
             if case let .song(song) = item {

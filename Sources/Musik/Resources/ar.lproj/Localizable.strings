@@ -826,3 +826,11 @@
 "Hide Queue" = "إخفاء قائمة الانتظار";
 "Scroll Queue" = "تمرير قائمة الانتظار";
 "Scroll Lyrics" = "تمرير الكلمات";
+"Text Size" = "حجم النص";
+"Song Lists" = "قوائم الأغاني";
+"Search Results" = "نتائج البحث";
+"Sidebar" = "الشريط الجانبي";
+"Queue and Lyrics" = "قائمة الانتظار وكلمات الأغنية";
+"Standard" = "قياسي";
+"Largest" = "الأكبر";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "في سمات Winamp، تستخدم قائمة التشغيل وكلمات الأغنية بجانب المكتبة خط السمة عند الحجم القياسي، وخط النظام عند الأحجام الأخرى.";

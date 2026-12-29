@@ -8,6 +8,7 @@ struct ThemesSettingsView: View {
             Section {
                 ForEach(self.store.themes, content: self.row)
             }
+            TextSizeSection(settings: self.store.settings)
         }
         .formStyle(.grouped)
         .localizedNavigationTitle("Themes")

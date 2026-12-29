@@ -826,3 +826,11 @@
 "Hide Queue" = "대기열 숨기기";
 "Scroll Queue" = "대기열 스크롤";
 "Scroll Lyrics" = "가사 스크롤";
+"Text Size" = "텍스트 크기";
+"Song Lists" = "노래 목록";
+"Search Results" = "검색 결과";
+"Sidebar" = "사이드바";
+"Queue and Lyrics" = "대기열 및 가사";
+"Standard" = "표준";
+"Largest" = "가장 크게";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "Winamp 테마에서 보관함 옆의 재생목록과 가사는 ‘표준’일 때 테마 글꼴을, 다른 크기일 때 시스템 글꼴을 사용합니다.";

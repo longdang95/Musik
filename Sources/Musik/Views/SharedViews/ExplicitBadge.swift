@@ -1,11 +1,13 @@
 import SwiftUI
 
 struct ExplicitBadge: View {
+    @Environment(\.textMetrics) private var metrics
+
     var body: some View {
         Text(String(localized: "E"))
-            .font(.system(size: 8, weight: .semibold))
+            .font(self.metrics.font(8, weight: .semibold))
             .foregroundStyle(.background)
-            .frame(width: 12, height: 12)
+            .frame(width: self.metrics.scaled(12), height: self.metrics.scaled(12))
             .background(.secondary, in: .rect(cornerRadius: 2.5))
             .accessibilityLabel(Text(String(localized: "Explicit")))
     }

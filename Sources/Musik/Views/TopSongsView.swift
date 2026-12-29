@@ -19,15 +19,18 @@ struct TopSongsView: View {
                                 Task { await self.playerService.playQueue(songs, startingAt: index) }
                             }
                             if index < songs.count - 1 {
-                                SongRowDivider(inset: 56)
+                                SongRowDivider(inset: 12, content: 44)
                             }
                         }
                     }
                 }
+                .scrollTargetLayout()
                 .padding(.vertical, self.metrics.listVertical)
                 .padding(.horizontal, self.metrics.inset)
             }
             .winampScrollBar()
+            .keepsRowsInView { Array(songs.indices) } playing: { songs.playingIndices(in: self.playerService) }
         }
+        .textSize(\.songLists)
     }
 }

@@ -825,3 +825,11 @@
 "Hide Queue" = "隐藏队列";
 "Scroll Queue" = "滚动队列";
 "Scroll Lyrics" = "滚动歌词";
+"Text Size" = "文字大小";
+"Song Lists" = "歌曲列表";
+"Search Results" = "搜索结果";
+"Sidebar" = "边栏";
+"Queue and Lyrics" = "队列和歌词";
+"Standard" = "标准";
+"Largest" = "最大";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "在 Winamp 主题中，音乐库旁边的播放列表和歌词在“标准”大小下使用主题自带的字体，其他大小使用系统字体。";

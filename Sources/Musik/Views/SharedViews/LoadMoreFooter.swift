@@ -8,6 +8,7 @@ struct LoadMoreFooter: View {
     var autoLoadTrigger = 0
     let action: @MainActor () async -> Void
 
+    @Environment(\.textMetrics) private var metrics
     @State private var attemptedTrigger: Int?
     @State private var isAttempting = false
     @State private var isVisible = false
@@ -18,7 +19,7 @@ struct LoadMoreFooter: View {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text(self.loadingTitle)
-                        .font(.callout)
+                        .font(self.metrics.font(.callout))
                         .foregroundStyle(.artworkSecondary)
                 }
             } else {
@@ -26,6 +27,7 @@ struct LoadMoreFooter: View {
                     Task { await self.action() }
                 } label: {
                     Label(self.title, systemImage: "arrow.down.circle")
+                        .font(self.metrics.isStandard ? nil : self.metrics.font(.body))
                 }
                 .winampButton(else: .borderless)
             }

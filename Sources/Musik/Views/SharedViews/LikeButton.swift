@@ -6,8 +6,10 @@ struct LikeButton: View {
     var allowsActions = true
     var isNestedInButton = true
     @Environment(SongLikeStatusManager.self) private var likeStatusManager
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
+        let side = self.metrics.scaled(22)
         if self.allowsActions {
             let isLiked = self.likeStatusManager.isLiked(self.song)
             let title = isLiked ? String(localized: "Unlike") : String(localized: "Like")
@@ -16,9 +18,9 @@ struct LikeButton: View {
                 self.likeStatusManager.enqueueRating(self.song, status: isLiked ? .indifferent : .like)
             } label: {
                 Image(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup")
-                    .font(.system(size: 13))
+                    .font(self.metrics.font(13))
                     .foregroundStyle(isLiked ? AnyShapeStyle(.songTable(\.currentText, else: .artworkAccent)) : AnyShapeStyle(.songTable(\.secondaryText, else: .artworkSecondary)))
-                    .frame(width: 22, height: 22)
+                    .frame(width: side, height: side)
                     .contentShape(Rectangle())
             })
             .opacity(isLiked || self.isRowHovered ? 1 : 0)
@@ -28,7 +30,7 @@ struct LikeButton: View {
             .help(title)
         } else {
             Color.clear
-                .frame(width: 22, height: 22)
+                .frame(width: side, height: side)
                 .accessibilityHidden(true)
         }
     }

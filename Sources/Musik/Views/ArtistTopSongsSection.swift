@@ -3,6 +3,7 @@ import SwiftUI
 struct ArtistTopSongsSection: View {
     let detail: ArtistDetail
     let viewModel: ArtistDetailViewModel
+    let visible: VisibleRows<String>
     @Environment(PlayerService.self) private var playerService
 
     private var title: String {
@@ -19,13 +20,19 @@ struct ArtistTopSongsSection: View {
                         SongListRow(song: song, number: index + 1, density: .compact, client: self.viewModel.client) {
                             self.play(song, displayedIndex: index, displayed: songs)
                         }
+                        .id(Self.rowID(index))
+                        .reportsVisibility(of: Self.rowID(index), to: self.visible)
                         if index < songs.count - 1 {
-                            SongRowDivider(inset: 44)
+                            SongRowDivider(inset: 4, content: 40)
                         }
                     }
                 }
             }
         }
+    }
+
+    nonisolated static func rowID(_ index: Int) -> String {
+        "song-\(index)"
     }
 
     private var header: some View {

@@ -132,6 +132,13 @@ struct AppWindowScene {
         }
     }
 
+    func showAfterLookup(_ lyrics: LyricResult) async {
+        _ = await self.settles(timeout: .seconds(5)) { self.services.syncedLyrics.isLoading }
+        _ = await self.settles(timeout: .seconds(30)) { !self.services.syncedLyrics.isLoading }
+        await self.draws()
+        self.services.syncedLyrics.currentLyrics = lyrics
+    }
+
     func reattachContent() {
         self.window.contentView = NSView()
         self.window.contentView = self.host
@@ -229,7 +236,8 @@ struct AppWindowScene {
 
     func rowMenu(_ row: Int, in area: WinampPlaylistPointerView) -> NSMenu? {
         let list = area.playlist?.layout.listFrame ?? .zero
-        let point = NSPoint(x: 100 * area.scale, y: (list.minY + (CGFloat(row) + 0.5) * WinampPlaylistRow.height) * area.scale)
+        let height = area.playlist?.metrics.rowHeight ?? 0
+        let point = NSPoint(x: 100 * area.scale, y: (list.minY + (CGFloat(row) + 0.5) * height) * area.scale)
         return self.contextMenu(of: area, at: area.convert(point, to: nil))
     }
 

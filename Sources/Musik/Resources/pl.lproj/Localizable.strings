@@ -826,3 +826,11 @@
 "Hide Queue" = "Ukryj kolejkę";
 "Scroll Queue" = "Przewiń kolejkę";
 "Scroll Lyrics" = "Przewiń tekst";
+"Text Size" = "Rozmiar tekstu";
+"Song Lists" = "Listy utworów";
+"Search Results" = "Wyniki wyszukiwania";
+"Sidebar" = "Pasek boczny";
+"Queue and Lyrics" = "Kolejka i tekst";
+"Standard" = "Standardowy";
+"Largest" = "Największy";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "W motywach Winamp playlista i tekst obok biblioteki używają czcionki motywu w rozmiarze standardowym, a w innych rozmiarach czcionki systemowej.";

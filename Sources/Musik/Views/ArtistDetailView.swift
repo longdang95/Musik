@@ -1,8 +1,11 @@
 import SwiftUI
 
 struct ArtistDetailView: View {
+    private static let headerID = "header"
+
     let artist: Artist
     @State private var viewModel: ArtistDetailViewModel
+    @State private var visible = VisibleRows<String>([])
     @Environment(PlayerService.self) private var playerService
 
     init(artist: Artist, viewModel: ArtistDetailViewModel) {
@@ -47,9 +50,11 @@ struct ArtistDetailView: View {
             VStack(alignment: .leading, spacing: 24) {
                 Group {
                     ArtistHeaderView(detail: detail, viewModel: self.viewModel)
+                        .id(Self.headerID)
+                        .reportsVisibility(of: Self.headerID, to: self.visible)
                     ArtworkDivider()
                     if !detail.songs.isEmpty {
-                        ArtistTopSongsSection(detail: detail, viewModel: self.viewModel)
+                        ArtistTopSongsSection(detail: detail, viewModel: self.viewModel, visible: self.visible)
                     }
                 }
                 .padding(.horizontal, DetailContentLayout.horizontalInset)
@@ -57,7 +62,7 @@ struct ArtistDetailView: View {
                     self.episodesShelf(detail)
                 }
                 ForEach(detail.orderedSections) { section in
-                    self.section(section, detail: detail)
+                    self.section(section, detail: detail).reportsVisibility(of: section.id, to: self.visible)
                 }
                 if !detail.podcasts.isEmpty {
                     self.shelf(detail, title: "Podcasts", kind: .podcasts, items: detail.podcasts) { show in
@@ -73,6 +78,14 @@ struct ArtistDetailView: View {
         }
         .topFade(style: .contentMask)
         .winampScrollBar()
+        .keepsRowsInView(self.visible) { self.rows(of: detail) } playing: {
+            self.viewModel.displayedSongs.playingIndices(in: self.playerService).map(ArtistTopSongsSection.rowID)
+        }
+        .textSize(\.songLists)
+    }
+
+    private func rows(of detail: ArtistDetail) -> [String] {
+        [Self.headerID] + self.viewModel.displayedSongs.indices.map(ArtistTopSongsSection.rowID) + detail.orderedSections.map(\.id)
     }
 
     private func episodesShelf(_ detail: ArtistDetail) -> some View {

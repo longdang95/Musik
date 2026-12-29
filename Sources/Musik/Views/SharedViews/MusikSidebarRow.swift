@@ -9,6 +9,7 @@ struct MusikSidebarRow: View {
 
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.sidebarRowSize) private var rowSize
+    @Environment(\.textMetrics) private var textMetrics
     @Environment(\.winampSkin) private var skin
 
     var body: some View {
@@ -25,7 +26,7 @@ struct MusikSidebarRow: View {
     }
 
     private var label: some View {
-        let metrics = SidebarMetrics(self.rowSize)
+        let metrics = SidebarMetrics(self.rowSize, self.textMetrics)
         return HStack(spacing: SidebarMetrics.gap) {
             Image(systemName: self.systemImage)
                 .font(.system(size: metrics.iconSize))
@@ -35,7 +36,7 @@ struct MusikSidebarRow: View {
             Text(self.title)
                 .font(.system(size: metrics.textSize))
                 .foregroundStyle(.artworkPrimary)
-                .lineLimit(1)
+                .fitsSidebar(self.title, self.textMetrics)
                 .truncationMode(.tail)
         }
         .padding(.horizontal, SidebarMetrics.gap)

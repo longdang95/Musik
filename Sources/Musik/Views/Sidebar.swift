@@ -38,6 +38,7 @@ struct Sidebar: View {
         .sidebarSurface()
         .accessibilityIdentifier(AccessibilityID.Sidebar.container)
         .winampScrollBar()
+        .textSize(\.sidebar)
     }
 
     private func rows(_ items: [NavigationItem], isNested: Bool = true) -> some View {

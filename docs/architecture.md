@@ -410,6 +410,12 @@ Replaces the standard content of `MainWindow` while a skin is active and Music i
 
 Wraps the song rows of a page. Under a skin it adds a pinned header and sets `\.songTable`, which makes the page's own rows draw as table cells; in Default it returns the rows unchanged. `SongTableColumns` picks the columns that have data and their widths. `artworkShape(cornerRadius:)` gives artwork square corners and a border under a skin. See [ADR-0073](adr/0073-winamp-song-tables.md).
 
+### TextMetrics
+
+**Files**: `Sources/Musik/Models/TextSizes.swift`, `TextMetrics.swift`, `WinampTextMetrics.swift`, `Sources/Musik/Views/TextSizeArea.swift`, `KeepsRowsInView.swift`, `KeepsRelativePosition.swift`
+
+Scales fonts, row heights, column widths and symbols to the size chosen in Settings → Themes. A page, the Music sidebar or a side panel calls `textSize(_:)` with its area, and the rows inside read `\.textMetrics`. `keepsRowsInView`, or `keepsRelativePosition` for plain text, holds the reading position when the size changes. The playlist and lyrics in the Winamp main window use `WinampTextMetrics` instead. See [ADR-0074](adr/0074-text-size.md).
+
 ### SettingsManager
 
 **File**: `Sources/Musik/Services/SettingsManager.swift`
@@ -425,6 +431,7 @@ Manages user preferences persisted via `UserDefaults`:
 | `rememberPlaybackSettings` | `Bool` | `false` | Persist shuffle/repeat state |
 | `themeID` | `Theme.ID` | `default` | Selected theme |
 | `winamp` | `WinampSettings` | double size, playlist and lyrics closed, spectrum, list in the main window | Size, playlist, lyrics and visualizer of the Winamp mini player, and whether the main window shows the list or lyrics |
+| `textSizes` | `TextSizes` | `standard` for every area | Text size of song lists, search results, the sidebar, and the queue with the lyrics |
 | `syncedLyricsEnabled` | `Bool` | `true` | Enable synced lyrics provider lookup before plain lyrics fallback |
 | `popOutVideoOnNavigateAway` | `Bool` | `true` | Pop a playing YouTube video into the floating window when navigating away; when off, playback stops |
 | `autoAdvanceShorts` | `Bool` | `true` | Move the Shorts pager to the next short when the playing one ends |

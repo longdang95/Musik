@@ -826,3 +826,11 @@
 "Hide Queue" = "Wachtrij verbergen";
 "Scroll Queue" = "Door wachtrij scrollen";
 "Scroll Lyrics" = "Door songteksten scrollen";
+"Text Size" = "Tekstgrootte";
+"Song Lists" = "Nummerlijsten";
+"Search Results" = "Zoekresultaten";
+"Sidebar" = "Zijbalk";
+"Queue and Lyrics" = "Wachtrij en songteksten";
+"Standard" = "Standaard";
+"Largest" = "Grootst";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "In de Winamp-thema’s gebruiken de afspeellijst en songteksten naast de bibliotheek bij Standaard het lettertype van het thema en bij andere groottes het systeemlettertype.";

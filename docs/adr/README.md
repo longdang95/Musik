@@ -108,3 +108,4 @@ What becomes easier or more difficult because of this change?
 | [0071](0071-winamp-main-window-layout.md) | Winamp layout and window style of the main window | Accepted |
 | [0072](0072-winamp-library-controls.md) | Sidebar tree, toolbar and scroll bars of the skinned library | Accepted |
 | [0073](0073-winamp-song-tables.md) | Song tables and square artwork in the skinned library | Accepted |
+| [0074](0074-text-size.md) | One text size per area | Accepted |
