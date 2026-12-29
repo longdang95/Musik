@@ -60,6 +60,10 @@ extension View {
         self.modifier(TextSizeArea(area: area))
     }
 
+    func fitsSidebar(_ title: String, _ metrics: TextMetrics) -> some View {
+        self.lineLimit(metrics.size.factor > 1 && title.contains(" ") ? 2 : 1).minimumScaleFactor(metrics.minimumScaleFactor)
+    }
+
     func column(_ width: CGFloat, _ metrics: TextMetrics) -> some View {
         self.frame(minWidth: metrics.isStandard ? width : 0, maxWidth: metrics.scaled(width), alignment: .leading)
     }

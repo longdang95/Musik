@@ -36,8 +36,7 @@ struct MusikSidebarRow: View {
             Text(self.title)
                 .font(.system(size: metrics.textSize))
                 .foregroundStyle(.artworkPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(self.textMetrics.minimumScaleFactor)
+                .fitsSidebar(self.title, self.textMetrics)
                 .truncationMode(.tail)
         }
         .padding(.horizontal, SidebarMetrics.gap)

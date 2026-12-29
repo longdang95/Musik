@@ -40,7 +40,7 @@ struct PanelTextSizeTests {
             await scene.play("a")
             scene.player.showLyrics = true
             await scene.showAfterLookup(SyncedLyrics(lines: (0 ..< 60).map {
-                SyncedLyricLine(timeInMs: $0 <= 25 ? $0 * 400 : $0 * 4000, duration: 400, text: "Line \($0)")
+                SyncedLyricLine(timeInMs: $0 <= 25 ? $0 * 400 : $0 * 4000, duration: $0 == 25 ? 90000 : 400, text: "Line \($0)")
             }, source: "Test"))
             #expect(await scene.settles { scene.player.currentLyricsLineIndex == 25 })
             #expect(await scene.settles { Self.isCentered("Line 25", in: scene) })
