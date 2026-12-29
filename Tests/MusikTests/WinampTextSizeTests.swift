@@ -139,6 +139,7 @@ struct WinampTextSizeTests {
             let area = try #require(await scene.playlistArea())
             let playlist = try #require(area.playlist)
             await scene.draws()
+            playlist.scroll(by: -1_000_000)
             #expect(playlist.rows.first?.index == 0)
             SettingsManager.shared.textSizes.queueAndLyrics = .largest
             #expect(await scene.settles { scene.elements.contains { $0.identifier == AccessibilityID.MiniPlayer.queueRow(index: 44) } })

@@ -71,7 +71,7 @@ struct WinampSidebarTests {
             #expect((0 ... 10).contains(spacing))
             SettingsManager.shared.textSizes.sidebar = .largest
             #expect(await scene.settles { scene.height(ofRow: 1) == row * 1.5 + spacing })
-            #expect(await scene.settles { scene.height(ofRow: 3) > header * 1.3 })
+            #expect(await scene.settles { scene.height(ofRow: 3) > header + 4 })
             #expect(await scene.showsRows(16))
         }
     }

@@ -11,19 +11,21 @@ struct PanelTextSizeTests {
         defer { SettingsManager.shared.textSizes = sizes }
         SettingsManager.shared.textSizes = TextSizes()
         await AppWindowScene.run(theme: nil) { scene in
-            await scene.player.playQueue(TestFixtures.makeSongs(count: 60), startingAt: 8)
+            await scene.player.playQueue(TestFixtures.makeSongs(count: 60), startingAt: 20)
             scene.confirm()
             scene.player.queueDisplayMode = mode
             scene.player.showQueue = true
-            #expect(await scene.settles { Self.isShown(8, in: scene) })
-            let standard = Self.height(ofRow: 8, in: scene)
+            #expect(await scene.settles { Self.table(in: scene) != nil })
+            Self.table(in: scene)?.scrollRowToVisible(20)
+            #expect(await scene.settles { Self.isShown(20, in: scene) })
+            let standard = Self.height(ofRow: 20, in: scene)
             SettingsManager.shared.textSizes = TextSizes(songLists: .largest, searchResults: .largest, sidebar: .largest)
             await scene.draws()
-            #expect(await scene.settles { Self.height(ofRow: 8, in: scene) == standard })
+            #expect(await scene.settles { Self.height(ofRow: 20, in: scene) == standard })
             for size in [TextSize.largest, .small, .extraLarge] {
                 SettingsManager.shared.textSizes.queueAndLyrics = size
-                #expect(await scene.settles { Self.height(ofRow: 8, in: scene) == standard - 40 + (40 * size.factor).rounded() })
-                #expect(await scene.settles { Self.isShown(8, in: scene) })
+                #expect(await scene.settles { Self.height(ofRow: 20, in: scene) == standard - 40 + (40 * size.factor).rounded() })
+                #expect(await scene.settles { Self.isShown(20, in: scene) })
             }
             scene.player.showQueue = false
         }
@@ -38,11 +40,15 @@ struct PanelTextSizeTests {
             await scene.play("a")
             scene.player.showLyrics = true
             #expect(await scene.settles { scene.hasText("No Lyrics Available") })
-            try await Task.sleep(for: .milliseconds(300))
-            scene.services.syncedLyrics.currentLyrics = .synced(SyncedLyrics(lines: (0 ..< 60).map {
+            let lyrics = LyricResult.synced(SyncedLyrics(lines: (0 ..< 60).map {
                 SyncedLyricLine(timeInMs: $0 <= 25 ? $0 * 400 : $0 * 4000, duration: 400, text: "Line \($0)")
             }, source: "Test"))
-            #expect(await scene.settles { scene.player.currentLyricsLineIndex == 25 })
+            #expect(await scene.settles {
+                if scene.services.syncedLyrics.currentLyrics != lyrics {
+                    scene.services.syncedLyrics.currentLyrics = lyrics
+                }
+                return scene.player.currentLyricsLineIndex == 25
+            })
             #expect(await scene.settles { Self.isCentered("Line 25", in: scene) })
             let line = scene.element("Line 25")
             let standard = try #require(line).frame.height
