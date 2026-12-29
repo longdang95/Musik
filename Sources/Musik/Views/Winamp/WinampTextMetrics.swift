@@ -37,6 +37,13 @@ struct WinampTextMetrics: Equatable {
         return NSAttributedString(string: text, attributes: [.font: self.font(scale: 1)]).size().width.rounded(.up)
     }
 
+    func cut(_ text: String, to width: CGFloat) -> String {
+        guard !self.usesSkinFont, self.width(of: text) > width else { return text }
+        let typesetter = CTTypesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: self.font(scale: 1)]))
+        let length = CTTypesetterSuggestClusterBreak(typesetter, 0, max(0, width - self.width(of: "…")))
+        return (text as NSString).substring(to: length).trimmingCharacters(in: .whitespaces) + "…"
+    }
+
     private var points: CGFloat {
         switch self.size {
         case .small: 8

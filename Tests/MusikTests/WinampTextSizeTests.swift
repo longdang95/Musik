@@ -113,6 +113,20 @@ struct WinampTextSizeTests {
         #expect(await eventually { harness.web.calls == [.seek(62)] })
     }
 
+    @Test("A long title ends in an ellipsis inside its column, and the skin font keeps it whole", arguments: TextSize.allCases)
+    func longTitle(size: TextSize) {
+        let metrics = WinampTextMetrics(size)
+        let long = "Example artist - A sample title that is much too long for the column"
+        let cut = metrics.cut(long, to: 150)
+        #expect(metrics.cut("Demo", to: 150) == "Demo")
+        if size == .standard {
+            #expect(cut == long)
+        } else {
+            #expect(cut.hasSuffix("…") && cut.hasPrefix("Example artist"))
+            #expect(metrics.width(of: cut) <= 150)
+        }
+    }
+
     @Test("Changing the size keeps the first visible line of unsynced lyrics")
     func plainLyrics() async {
         let harness = await Self.playing(PlayerHarness.songs("a"))

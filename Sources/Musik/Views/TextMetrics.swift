@@ -11,10 +11,6 @@ struct TextMetrics: Hashable {
         self.size == .standard
     }
 
-    var lineLimit: Int {
-        self.size.factor > 1 ? 2 : 1
-    }
-
     var minimumScaleFactor: CGFloat {
         min(1, 1 / self.size.factor)
     }

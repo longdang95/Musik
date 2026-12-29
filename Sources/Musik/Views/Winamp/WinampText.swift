@@ -39,7 +39,6 @@ final class WinampTextView: NSView {
     private let scrollLayer = CALayer()
     private var copies: [CALayer] = []
     private var isRightToLeft = false
-    private var textWidth: CGFloat = 0
     private var travel: Int?
 
     var configuration: Configuration? {
@@ -79,9 +78,8 @@ final class WinampTextView: NSView {
 
     override func layout() {
         super.layout()
-        guard let scale = self.configuration?.scale, let textSize = self.copies.first.map({ CGSize(width: self.textWidth, height: $0.bounds.height) }) else { return }
-        let isCut = self.configuration?.scrolls == false && self.configuration?.lettering.metrics.usesSkinFont == false
-        let overflows = textSize.width > self.bounds.width && !isCut
+        guard let scale = self.configuration?.scale, let textSize = self.copies.first?.bounds.size else { return }
+        let overflows = textSize.width > self.bounds.width
         let step = Int((textSize.width / scale).rounded(.up)) + Self.gap
         let direction: CGFloat = self.isRightToLeft ? -1 : 1
         CATransaction.begin()
@@ -90,7 +88,6 @@ final class WinampTextView: NSView {
         let start = overflows && self.isRightToLeft ? self.bounds.width - textSize.width : 0
         let bottom = ((self.bounds.height - textSize.height) / 2 / scale).rounded() * scale
         for (index, copy) in self.copies.enumerated() {
-            copy.bounds.size.width = isCut ? min(textSize.width, self.bounds.width) : textSize.width
             copy.position = CGPoint(x: start + direction * CGFloat(index * step) * scale, y: bottom)
             copy.contentsScale = self.window?.backingScaleFactor ?? 2
             copy.isHidden = index > 0 && !overflows
@@ -127,7 +124,6 @@ final class WinampTextView: NSView {
         self.copies.forEach { $0.removeFromSuperlayer() }
         self.isRightToLeft = false
         self.copies = (0 ..< 2).compactMap { _ in self.configuration.flatMap(self.makeCopy) }
-        self.textWidth = self.copies.first?.bounds.width ?? 0
         for copy in self.copies {
             copy.anchorPoint = .zero
             self.scrollLayer.addSublayer(copy)
@@ -157,7 +153,6 @@ final class WinampTextView: NSView {
         self.isRightToLeft = CTLineGetOffsetForStringIndex(CTLineCreateWithAttributedString(line), 0, nil) > size.width / 2
         let layer = CATextLayer()
         layer.string = line
-        layer.truncationMode = lettering.metrics.usesSkinFont ? .none : .end
         layer.bounds.size = CGSize(width: size.width.rounded(.up), height: size.height.rounded(.up))
         return layer
     }

@@ -40,5 +40,6 @@ Default's queue always goes to the playing song.
 - A new page with songs needs `textSize`, and `keepsRowsInView` with `scrollTargetLayout` if its list is long.
 - A fixed font or height inside one of the areas has to go through `TextMetrics`, or it stays behind.
 - Default's queue and lyrics panels widen with the text, up to 400 pt, and cover more of a narrow page.
-- At the bigger sizes the Winamp playlist ends a long title with an ellipsis, and Default's sidebar may use two lines.
+- Except at Standard, the Winamp playlist ends a long title with an ellipsis. A long sidebar label shrinks to fit, down
+  to its size at Standard.
 - Unsynced lyrics in Default have no current line, so their scroll position isn't adjusted.

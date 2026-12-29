@@ -35,23 +35,19 @@ struct SyncedLyricsDisplayView: View {
                 .padding(.horizontal, 24)
             }
             .scrollIndicators(.hidden)
-            .onChange(of: self.currentLineIndex, initial: true) { _, newLineIndex in
-                guard let newLineIndex,
-                      self.lyrics.lines.indices.contains(newLineIndex)
-                else { return }
-
-                let newId = self.lyrics.lines[newLineIndex].id
-                guard newId != self.currentLineId else { return }
-
-                self.currentLineId = newId
-                withAnimation(.spring(response: 0.8, dampingFraction: 0.8)) {
-                    proxy.scrollTo(newId, anchor: .center)
-                }
-            }
+            .onChange(of: self.currentLineIndex, initial: true) { self.follow($1, proxy) }
             .task(id: self.metrics) {
                 guard let currentLineId else { return }
                 await proxy.settle(on: currentLineId, anchor: .center)
             }
+        }
+    }
+
+    private func follow(_ lineIndex: Int?, _ proxy: ScrollViewProxy) {
+        guard let lineIndex, let id = self.lyrics.lines[safe: lineIndex]?.id, id != self.currentLineId else { return }
+        self.currentLineId = id
+        withAnimation(.spring(response: 0.8, dampingFraction: 0.8)) {
+            proxy.scrollTo(id, anchor: .center)
         }
     }
 

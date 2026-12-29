@@ -53,7 +53,8 @@ struct CollapsibleSidebarSection<Rows: View, Accessory: View>: View {
                 .accessibilityHidden(true)
             Text(self.section.title)
                 .font(self.metrics.font(11, weight: .medium))
-                .lineLimit(self.metrics.lineLimit)
+                .lineLimit(1)
+                .minimumScaleFactor(self.metrics.minimumScaleFactor)
             Spacer(minLength: SidebarMetrics.gap)
         }
         .padding(.leading, SidebarMetrics.gap)
