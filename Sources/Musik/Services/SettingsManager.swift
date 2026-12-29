@@ -19,6 +19,7 @@ final class SettingsManager {
         case deepColorMatchEnabled, matchesHomeBackground, animatesBackground, backgroundStyle, progressiveBlurEnabled
         case useLegacyMacOS15UI, transitionStyle, crossfadeSeconds
         case collapsedSidebarSections, theme, winampVisualizerMode, winampMainWindowLyrics
+        case textSizeSongLists, textSizeSearchResults, textSizeSidebar, textSizeQueueAndLyrics
 
         var name: String {
             self == .useLegacyMacOS15UI ? "settings.debug.\(rawValue)" : "settings.\(rawValue)"
@@ -45,6 +46,10 @@ final class SettingsManager {
             guard self.winamp != oldValue else { return }
             SettingsSaver(defaults: self.defaults).save(self.winamp)
         }
+    }
+
+    var textSizes = TextSizes() {
+        didSet { SettingsSaver(defaults: self.defaults).save(self.textSizes) }
     }
 
     var appExperience: AppExperience {
@@ -196,14 +201,7 @@ final class SettingsManager {
     }
 
     var dynamicIslandAppearance: DynamicIslandAppearance {
-        didSet {
-            self.save(self.dynamicIslandAppearance.background.rawValue, .dynamicIslandBackground)
-            self.save(self.dynamicIslandAppearance.textColor.rawValue, .dynamicIslandTextColor)
-            self.save(self.dynamicIslandAppearance.captionSize.rawValue, .dynamicIslandCaptionSize)
-            self.save(self.dynamicIslandAppearance.fontStyle.rawValue, .dynamicIslandFontStyle)
-            self.save(self.dynamicIslandAppearance.equalizerSkin.rawValue, .dynamicIslandEqualizerSkin)
-            self.save(self.dynamicIslandAppearance.equalizerBarCount, .dynamicIslandEqualizerBarCount)
-        }
+        didSet { SettingsSaver(defaults: self.defaults).save(self.dynamicIslandAppearance) }
     }
 
     var deepColorMatchEnabled: Bool {
@@ -230,6 +228,7 @@ final class SettingsManager {
         let load = SettingsLoader(defaults: defaults)
         self.init(load: load, applyLocalization: applyLocalization ?? load.applyLocalization)
         self.winamp = load.winampSettings()
+        self.textSizes = load.textSizes()
         self.applyLocalization(self.contentLanguage.languageCode)
     }
 

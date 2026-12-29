@@ -4,6 +4,16 @@ import Observation
 @MainActor
 @Observable
 final class WinampPlaylist: WinampPointerModel {
+    private struct Position: Equatable {
+        var offset: CGFloat = 0
+        var rowHeight: CGFloat
+
+        func frame(of row: Int) -> ClosedRange<CGFloat> {
+            let top = CGFloat(row) * self.rowHeight - self.offset
+            return top ... top + self.rowHeight
+        }
+    }
+
     let hold = WinampHold()
     @ObservationIgnored let lyrics: WinampLyrics
     @ObservationIgnored let winamp: WinampPlayer
@@ -12,11 +22,12 @@ final class WinampPlaylist: WinampPointerModel {
     @ObservationIgnored var openSongMenu: (() -> Void)?
     @ObservationIgnored var openQueueMenu: (() -> Void)?
     private var selection: QueueEntry.ID?
-    private var position: CGFloat = 0
+    private var position: Position
 
     init(_ winamp: WinampPlayer) {
         self.winamp = winamp
         self.lyrics = WinampLyrics(winamp)
+        self.position = Position(rowHeight: winamp.textMetrics.rowHeight)
     }
 
     var player: PlayerService {
@@ -39,6 +50,10 @@ final class WinampPlaylist: WinampPointerModel {
         self.winamp.layout
     }
 
+    var metrics: WinampTextMetrics {
+        self.winamp.textMetrics
+    }
+
     var clock: WinampClock? {
         self.winamp.clock
     }
@@ -48,14 +63,17 @@ final class WinampPlaylist: WinampPointerModel {
     }
 
     var offset: CGFloat {
-        min(self.position, self.maximumOffset)
+        let height = self.metrics.rowHeight
+        guard self.position.rowHeight != height else { return min(self.position.offset, self.maximumOffset) }
+        return self.resizedOffset(from: self.position, to: height)
     }
 
     var rows: [WinampPlaylistRow] {
         let entries = self.player.queueEntries
         let current = self.player.queueEntryIDOwningCurrentPlayback
-        let first = Int(self.offset / WinampPlaylistRow.height)
-        let end = Int(((self.offset + self.listFrame.height) / WinampPlaylistRow.height).rounded(.up))
+        let (offset, height) = (self.offset, self.metrics.rowHeight)
+        let first = Int(offset / height)
+        let end = Int(((offset + self.listFrame.height) / height).rounded(.up))
         return entries.indices.clamped(to: first ..< end).map { index in
             let entry = entries[index]
             return WinampPlaylistRow(entry, index: index, isCurrent: entry.id == current, isSelected: entry.id == self.selection)
@@ -81,10 +99,23 @@ final class WinampPlaylist: WinampPointerModel {
 
     func showCurrentSong() {
         guard let index = self.player.activePlaybackQueueIndex else { return }
-        let top = CGFloat(index) * WinampPlaylistRow.height
-        let bottom = top + WinampPlaylistRow.height
+        let height = self.metrics.rowHeight
+        let top = CGFloat(index) * height
+        let bottom = top + height
         guard bottom <= self.offset || top >= self.offset + self.listFrame.height else { return }
         self.scroll(to: (top + bottom - self.listFrame.height) / 2)
+    }
+
+    private func resizedOffset(from old: Position, to height: CGFloat) -> CGFloat {
+        let list = self.listFrame.height
+        var resized = Position(offset: min((old.offset / old.rowHeight * height).rounded(), self.maximumOffset), rowHeight: height)
+        if let index = self.player.activePlaybackQueueIndex {
+            let (before, after) = (old.frame(of: index), resized.frame(of: index))
+            if before.upperBound > 0, before.lowerBound < list, after.lowerBound < 0 || after.upperBound > list {
+                resized.offset = min(max(((CGFloat(index) + 0.5) * height - list / 2).rounded(), 0), self.maximumOffset)
+            }
+        }
+        return resized.offset
     }
 
     func play(_ id: QueueEntry.ID) {
@@ -118,14 +149,14 @@ final class WinampPlaylist: WinampPointerModel {
     }
 
     private var maximumOffset: CGFloat {
-        max(0, CGFloat(self.player.queueEntries.count) * WinampPlaylistRow.height - self.listFrame.height)
+        max(0, CGFloat(self.player.queueEntries.count) * self.metrics.rowHeight - self.listFrame.height)
     }
 
     private var scrollControl: WinampControl {
         let maximum = self.maximumOffset
         let offset = self.offset
-        let page = self.listFrame.height - WinampPlaylistRow.height
-        let first = Int((offset / WinampPlaylistRow.height).rounded(.up)) + 1
+        let page = self.listFrame.height - self.metrics.rowHeight
+        let first = Int((offset / self.metrics.rowHeight).rounded(.up)) + 1
         return self.layout.scroller(
             label: String(localized: "Scroll Queue"), text: self.isEmpty ? nil : "\(first) / \(self.player.queueEntries.count)",
             value: maximum > 0 ? offset / maximum : 0, step: maximum > 0 ? page / maximum : 0
@@ -142,13 +173,13 @@ final class WinampPlaylist: WinampPointerModel {
     }
 
     private func scroll(to position: CGFloat) {
-        let position = min(max(position, 0), self.maximumOffset)
+        let position = Position(offset: min(max(position, 0), self.maximumOffset), rowHeight: self.metrics.rowHeight)
         guard position != self.position else { return }
         self.position = position
     }
 
     private func index(at y: CGFloat) -> Int {
-        Int((y - self.listFrame.minY + self.offset) / WinampPlaylistRow.height)
+        Int((y - self.listFrame.minY + self.offset) / self.metrics.rowHeight)
     }
 
     private func clickRow(at y: CGFloat, clickCount: Int) {

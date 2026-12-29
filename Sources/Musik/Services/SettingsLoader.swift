@@ -52,6 +52,15 @@ struct SettingsLoader {
         )
     }
 
+    func textSizes() -> TextSizes {
+        TextSizes(
+            songLists: self.raw(.textSizeSongLists, .standard),
+            searchResults: self.raw(.textSizeSearchResults, .standard),
+            sidebar: self.raw(.textSizeSidebar, .standard),
+            queueAndLyrics: self.raw(.textSizeQueueAndLyrics, .standard)
+        )
+    }
+
     func source() -> AppSource {
         let experience = self.raw(.appExperience, AppExperience.both)
         let source = experience.resolvedSource(for: self.raw(.appSource, .music))

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct QueueView: View {
     @Environment(PlayerService.self) private var playerService
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
         CompatGlassContainer(spacing: 0) {
@@ -33,7 +34,7 @@ struct QueueView: View {
                 Divider().opacity(0.3)
                 QueueList(isEditable: false)
             }
-            .frame(width: 280)
+            .frame(width: self.metrics.panelWidth(280))
             .compatGlass(interactive: true, in: .rect(cornerRadius: 20))
         }
         .compatGlassTransition(.materialize)

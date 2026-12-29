@@ -8,6 +8,7 @@ struct SearchResultRow: View {
     let open: () -> Void
     @Environment(AuthService.self) private var authService
     @Environment(\.songTable) private var table
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
         HoverObservingRow { isHovered in
@@ -40,22 +41,23 @@ struct SearchResultRow: View {
     }
 
     private func standardLabel(like: LikeButton?) -> some View {
-        HStack(spacing: 12) {
-            CachedAsyncImage(url: self.item.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: 48, height: 48)) { image in
+        let side = self.metrics.scaled(48)
+        return HStack(spacing: 12) {
+            CachedAsyncImage(url: self.item.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: side, height: side)) { image in
                 image.resizable().scaledToFill()
             } placeholder: {
                 Rectangle()
                     .fill(.quaternary)
                     .overlay { Image(systemName: self.placeholderSymbol).foregroundStyle(.artworkSecondary) }
             }
-            .frame(width: 48, height: 48)
-            .artworkShape(cornerRadius: self.item.usesCircularThumbnail ? 24 : 6)
+            .frame(width: side, height: side)
+            .artworkShape(cornerRadius: self.item.usesCircularThumbnail ? side / 2 : 6)
             self.labels
             Spacer()
             like
             if self.item.videoId != nil {
                 Image(systemName: "play.circle")
-                    .font(.title2)
+                    .font(self.metrics.font(.title2))
                     .foregroundStyle(.artworkSecondary)
             }
         }
@@ -67,7 +69,7 @@ struct SearchResultRow: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Text(self.item.title)
-                    .font(.system(size: 14))
+                    .font(self.metrics.font(14))
                     .lineLimit(1)
                 if self.item.song?.isExplicit == true {
                     ExplicitBadge()
@@ -84,7 +86,7 @@ struct SearchResultRow: View {
                         .lineLimit(1)
                 }
             }
-            .font(.system(size: 11))
+            .font(self.metrics.font(11))
         }
     }
 

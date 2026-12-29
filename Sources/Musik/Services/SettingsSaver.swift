@@ -11,6 +11,22 @@ struct SettingsSaver {
         self.save(winamp.visualizerMode.rawValue, .winampVisualizerMode)
     }
 
+    func save(_ sizes: TextSizes) {
+        self.save(sizes.songLists.rawValue, .textSizeSongLists)
+        self.save(sizes.searchResults.rawValue, .textSizeSearchResults)
+        self.save(sizes.sidebar.rawValue, .textSizeSidebar)
+        self.save(sizes.queueAndLyrics.rawValue, .textSizeQueueAndLyrics)
+    }
+
+    func save(_ island: DynamicIslandAppearance) {
+        self.save(island.background.rawValue, .dynamicIslandBackground)
+        self.save(island.textColor.rawValue, .dynamicIslandTextColor)
+        self.save(island.captionSize.rawValue, .dynamicIslandCaptionSize)
+        self.save(island.fontStyle.rawValue, .dynamicIslandFontStyle)
+        self.save(island.equalizerSkin.rawValue, .dynamicIslandEqualizerSkin)
+        self.save(island.equalizerBarCount, .dynamicIslandEqualizerBarCount)
+    }
+
     private func save(_ value: some Any, _ key: SettingsManager.Key) {
         self.defaults.set(value, forKey: key.name)
     }

@@ -824,3 +824,11 @@
 "Hide Queue" = "キューを隠す";
 "Scroll Queue" = "キューをスクロール";
 "Scroll Lyrics" = "歌詞をスクロール";
+"Text Size" = "文字サイズ";
+"Song Lists" = "曲のリスト";
+"Search Results" = "検索結果";
+"Sidebar" = "サイドバー";
+"Queue and Lyrics" = "キューと歌詞";
+"Standard" = "標準";
+"Largest" = "最大";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "Winamp のテーマでは、ライブラリの横にあるプレイリストと歌詞は、「標準」ではテーマのフォント、それ以外のサイズではシステムフォントで表示されます。";

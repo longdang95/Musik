@@ -826,3 +826,11 @@
 "Hide Queue" = "Dölj kö";
 "Scroll Queue" = "Rulla i kön";
 "Scroll Lyrics" = "Rulla i sångtexten";
+"Text Size" = "Textstorlek";
+"Song Lists" = "Låtlistor";
+"Search Results" = "Sökresultat";
+"Sidebar" = "Sidofält";
+"Queue and Lyrics" = "Kö och sångtext";
+"Standard" = "Standard";
+"Largest" = "Störst";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "I Winamp-temana använder spellistan och sångtexten bredvid biblioteket temats eget typsnitt i storleken Standard och systemtypsnittet i andra storlekar.";

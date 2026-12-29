@@ -20,6 +20,7 @@ struct WinampLyricsLayout {
     struct Source: Equatable {
         let content: WinampLyricsContent
         let font: WinampSkinFont?
+        let metrics: WinampTextMetrics
         let scale: CGFloat
         let isRomanized: Bool
     }
@@ -28,11 +29,8 @@ struct WinampLyricsLayout {
         let id: Int
         let text: String
         let top: CGFloat
+        let height: CGFloat
         let rows: [Row]
-
-        var height: CGFloat {
-            CGFloat(max(self.rows.count, 1)) * WinampLyricsLayout.rowHeight + WinampLyricsLayout.lineGap
-        }
 
         var bottom: CGFloat {
             self.top + self.height
@@ -47,15 +45,14 @@ struct WinampLyricsLayout {
         let width: CGFloat
         let font: WinampSkinFont?
         let isRomanized: Bool
+        let metrics: WinampTextMetrics
 
         func lettering(color: SkinColor, background: SkinColor) -> WinampLettering {
             let color = self.isRomanized ? color.mixed(with: background, by: Self.romanizedFade) : color
-            return WinampLettering(text: self.text, font: self.font.map { .skin($0, tint: color) } ?? .system(color))
+            return WinampLettering(text: self.text, font: self.font.map { .skin($0, tint: color) } ?? .system(color), metrics: self.metrics)
         }
     }
 
-    static let rowHeight: CGFloat = 11
-    static let lineGap: CGFloat = 4
     static let width: CGFloat = 235
 
     let source: Source
@@ -74,16 +71,20 @@ struct WinampLyricsLayout {
     init(_ source: Source) {
         self.source = source
         let texts = source.content.lines
-        let font = source.font.flatMap { font in texts.allSatisfy { $0 == "♪" || font.canDraw($0) } ? font : nil }
+        let metrics = source.metrics
+        let systemFont = metrics.font(scale: source.scale)
+        let skinFont = metrics.usesSkinFont ? source.font : nil
+        let font = skinFont.flatMap { font in texts.allSatisfy { $0 == "♪" || font.canDraw($0) } ? font : nil }
         var top: CGFloat = 0
         self.lines = texts.enumerated().map { index, text in
             let font = font.flatMap { $0.canDraw(text) ? $0 : nil }
-            let pieces = font == nil ? Self.wrap(text, scale: source.scale) : Self.wrap(text)
-            let romanized = source.romanized(text).map { Self.wrap($0, scale: source.scale) } ?? []
+            let pieces = font == nil ? Self.wrap(text, font: systemFont, scale: source.scale) : Self.wrap(text)
+            let romanized = source.romanized(text).map { Self.wrap($0, font: systemFont, scale: source.scale) } ?? []
             let rows = (pieces + romanized).enumerated().map { row, piece in
-                Row(id: row, text: piece.text, width: piece.width, font: font, isRomanized: row >= pieces.count)
+                Row(id: row, text: piece.text, width: piece.width, font: font, isRomanized: row >= pieces.count, metrics: metrics)
             }
-            let line = Line(id: index, text: text, top: top, rows: rows)
+            let height = CGFloat(max(rows.count, 1)) * metrics.lyricsRowHeight + metrics.lineGap
+            let line = Line(id: index, text: text, top: top, height: height, rows: rows)
             top = line.bottom
             return line
         }
@@ -102,8 +103,8 @@ struct WinampLyricsLayout {
         return rows.map { Piece(text: $0, width: CGFloat($0.count) * WinampSkinFont.letterWidth) }
     }
 
-    private static func wrap(_ text: String, scale: CGFloat) -> [Piece] {
-        let string = NSAttributedString(string: text, attributes: [.font: WinampLettering.systemFont(scale: scale)])
+    private static func wrap(_ text: String, font: NSFont, scale: CGFloat) -> [Piece] {
+        let string = NSAttributedString(string: text, attributes: [.font: font])
         let typesetter = CTTypesetterCreateWithAttributedString(string)
         var rows: [Piece] = []
         var start = 0

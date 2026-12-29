@@ -5,6 +5,7 @@ import SwiftUI
 struct LyricsView: View {
     @Environment(PlayerService.self) private var playerService
     @Environment(SyncedLyricsService.self) private var syncedLyricsService
+    @Environment(\.textMetrics) private var metrics
 
     let client: any YTMusicClientProtocol
     var showsHeader = true
@@ -27,7 +28,7 @@ struct LyricsView: View {
 
                 self.contentView
             }
-            .frame(width: self.preferredWidth)
+            .frame(width: self.preferredWidth.map(self.metrics.panelWidth))
             .compatGlass(interactive: true, in: .rect(cornerRadius: 20), isEnabled: self.showsPanel)
             .compatGlassID("lyricsPanel", in: self.lyricsNamespace)
         }
@@ -95,7 +96,7 @@ struct LyricsView: View {
                 .controlSize(.regular)
                 .frame(width: 20, height: 20)
             Text("Loading lyrics...", comment: "Lyrics panel loading state")
-                .font(.subheadline)
+                .font(self.metrics.font(.subheadline))
                 .foregroundStyle(.artworkSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -133,7 +134,7 @@ struct LyricsView: View {
                 }
 
                 Text(lyrics.text)
-                    .font(.system(size: self.showsPanel ? 15 : 20, weight: self.showsPanel ? .medium : .semibold))
+                    .font(self.metrics.font(self.showsPanel ? 15 : 20, weight: self.showsPanel ? .medium : .semibold))
                     .lineSpacing(self.showsPanel ? 8 : 12)
                     .foregroundStyle(self.showsPanel ? .artworkPrimary : .artworkSecondary)
                     .multilineTextAlignment(self.showsPanel ? .leading : .center)
@@ -147,7 +148,7 @@ struct LyricsView: View {
                         .padding(.horizontal, 16)
 
                     Text(source)
-                        .font(.caption)
+                        .font(self.metrics.font(.caption))
                         .foregroundStyle(.artworkTertiary)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
@@ -184,11 +185,11 @@ struct LyricsView: View {
                 .foregroundStyle(.artworkTertiary)
 
             Text(String(localized: "No Lyrics Available"))
-                .font(.headline)
+                .font(self.metrics.font(.headline))
                 .foregroundStyle(.artworkSecondary)
 
             Text("There aren't any lyrics available for this song.", comment: "Lyrics unavailable message")
-                .font(.subheadline)
+                .font(self.metrics.font(.subheadline))
                 .foregroundStyle(.artworkTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
@@ -203,11 +204,11 @@ struct LyricsView: View {
                 .foregroundStyle(.artworkTertiary)
 
             Text(String(localized: "No Song Playing"))
-                .font(.headline)
+                .font(self.metrics.font(.headline))
                 .foregroundStyle(.artworkSecondary)
 
             Text("Play a song to view its lyrics here.", comment: "No song playing lyrics message")
-                .font(.subheadline)
+                .font(self.metrics.font(.subheadline))
                 .foregroundStyle(.artworkTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)

@@ -6,6 +6,7 @@ struct SyncedLyricsDisplayView: View {
     let displayTimeMs: Int?
     let onSeek: (Int) -> Void
 
+    @Environment(\.textMetrics) private var metrics
     @State private var currentLineId: UUID?
 
     private var effectiveDisplayTimeMs: Int {
@@ -47,6 +48,7 @@ struct SyncedLyricsDisplayView: View {
                     proxy.scrollTo(newId, anchor: .center)
                 }
             }
+            .onChange(of: self.metrics) { self.currentLineId.map { proxy.scrollTo($0, anchor: .center) } }
         }
     }
 
@@ -69,18 +71,19 @@ struct SyncedLineView: View {
     let line: SyncedLyricLine
     let status: SyncedLyrics.LineStatus
     let onTap: () -> Void
+    @Environment(\.textMetrics) private var metrics
 
     private let animation = Animation.spring(response: 0.4, dampingFraction: 0.8)
 
     var body: some View {
         VStack(spacing: 4) {
             Text(self.line.text.isEmpty ? "♪" : self.line.text)
-                .font(.system(size: self.status == .current ? 26 : 20, weight: self.status == .current ? .bold : .medium, design: .default))
+                .font(self.metrics.font(self.status == .current ? 26 : 20, weight: self.status == .current ? .bold : .medium))
                 .foregroundStyle(self.status == .current ? .artworkPrimary : (self.status == .previous ? .artworkSecondary : .artworkTertiary))
 
             if SettingsManager.shared.romanizationEnabled, let romaji = Romanizer.romanize(self.line.text) {
                 Text(romaji)
-                    .font(.system(size: self.status == .current ? 18 : 14, weight: .regular, design: .default))
+                    .font(self.metrics.font(self.status == .current ? 18 : 14))
                     .italic()
                     .foregroundStyle(self.status == .current ? .artworkSecondary : .artworkTertiary)
                     .opacity(self.status == .current ? 0.8 : 0.5)

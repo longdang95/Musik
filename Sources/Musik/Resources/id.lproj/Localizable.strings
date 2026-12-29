@@ -826,3 +826,11 @@
 "Hide Queue" = "Sembunyikan Antrean";
 "Scroll Queue" = "Gulir Antrean";
 "Scroll Lyrics" = "Gulir Lirik";
+"Text Size" = "Ukuran Teks";
+"Song Lists" = "Daftar Lagu";
+"Search Results" = "Hasil Pencarian";
+"Sidebar" = "Bilah Samping";
+"Queue and Lyrics" = "Antrean dan Lirik";
+"Standard" = "Standar";
+"Largest" = "Terbesar";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "Pada tema Winamp, daftar putar dan lirik di samping pustaka memakai font tema pada ukuran Standar dan font sistem pada ukuran lainnya.";

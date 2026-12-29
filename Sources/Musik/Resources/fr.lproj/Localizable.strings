@@ -826,3 +826,11 @@
 "Hide Queue" = "Masquer la file d'attente";
 "Scroll Queue" = "Faire défiler la file d'attente";
 "Scroll Lyrics" = "Faire défiler les paroles";
+"Text Size" = "Taille du texte";
+"Song Lists" = "Listes de morceaux";
+"Search Results" = "Résultats de recherche";
+"Sidebar" = "Barre latérale";
+"Queue and Lyrics" = "File d’attente et paroles";
+"Standard" = "Standard";
+"Largest" = "Le plus grand";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "Dans les thèmes Winamp, la liste de lecture et les paroles à côté de la bibliothèque utilisent la police du thème en taille Standard et celle du système pour les autres tailles.";

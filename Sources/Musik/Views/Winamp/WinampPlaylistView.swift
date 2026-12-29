@@ -67,17 +67,18 @@ private struct WinampPlaylistRows: View {
     var body: some View {
         let width = WinampLayout.listWidth
         let offset = (self.playlist.offset * self.scale).rounded()
+        let metrics = self.playlist.metrics
         let colors = self.skin.playlistColors
         ZStack(alignment: .topLeading) {
             if self.playlist.isEmpty {
-                WinampText(lettering: self.skin.lettering(String(localized: "No Queue"), color: colors.text), scale: self.scale)
-                    .frame(width: (width - 4) * self.scale, height: WinampPlaylistRow.height * self.scale)
+                WinampText(lettering: self.skin.lettering(String(localized: "No Queue"), color: colors.text, metrics: metrics), scale: self.scale)
+                    .frame(width: (width - 4) * self.scale, height: metrics.rowHeight * self.scale)
                     .offset(x: 2 * self.scale)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(String(localized: "No Queue"))
             }
             ForEach(self.playlist.rows) { row in
-                WinampPlaylistRowView(row: row, skin: self.skin, scale: self.scale) { self.playlist.play(row.id) }
+                WinampPlaylistRowView(row: row, skin: self.skin, metrics: metrics, scale: self.scale) { self.playlist.play(row.id) }
                     .accessibilityActions {
                         if self.playlist.winamp.place == .mainWindow {
                             ForEach(self.playlist.rowMenu(at: row.index).dropFirst().filter(\.isEnabled), id: \.title) { item in
@@ -85,7 +86,7 @@ private struct WinampPlaylistRows: View {
                             }
                         }
                     }
-                    .offset(y: CGFloat(row.index) * WinampPlaylistRow.height * self.scale - offset)
+                    .offset(y: CGFloat(row.index) * metrics.rowHeight * self.scale - offset)
             }
         }
     }
@@ -109,13 +110,14 @@ private struct WinampPlaylistRowView: View {
 
     let row: WinampPlaylistRow
     let skin: WinampSkin
+    let metrics: WinampTextMetrics
     let scale: CGFloat
     let play: () -> Void
 
     var body: some View {
         let width = WinampLayout.listWidth - 2 * Self.margin
-        let number = CGFloat(self.row.number.count + 1) * WinampSkinFont.letterWidth
-        let duration = CGFloat(self.row.duration.count) * WinampSkinFont.letterWidth
+        let number = self.metrics.width(of: self.row.number) + WinampSkinFont.letterWidth
+        let duration = self.metrics.width(of: self.row.duration)
         HStack(spacing: 0) {
             self.text(self.row.number, width: number)
             self.text(self.row.title, width: width - number - duration - WinampSkinFont.letterWidth)
@@ -123,7 +125,7 @@ private struct WinampPlaylistRowView: View {
             self.text(self.row.duration, width: duration)
         }
         .padding(.horizontal, Self.margin * self.scale)
-        .frame(width: WinampLayout.listWidth * self.scale, height: WinampPlaylistRow.height * self.scale)
+        .frame(width: WinampLayout.listWidth * self.scale, height: self.metrics.rowHeight * self.scale)
         .background(self.row.isSelected ? Color(cgColor: self.skin.playlistColors.selectedBackground.cgColor) : .clear)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: self.row.title))
@@ -135,7 +137,8 @@ private struct WinampPlaylistRowView: View {
 
     private func text(_ text: String, width: CGFloat) -> some View {
         let colors = self.skin.playlistColors
-        return WinampText(lettering: self.skin.lettering(text, color: self.row.isCurrent ? colors.currentText : colors.text), scale: self.scale)
-            .frame(width: width * self.scale, height: WinampPlaylistRow.height * self.scale)
+        let lettering = self.skin.lettering(text, color: self.row.isCurrent ? colors.currentText : colors.text, metrics: self.metrics)
+        return WinampText(lettering: lettering, scale: self.scale)
+            .frame(width: width * self.scale, height: self.metrics.rowHeight * self.scale)
     }
 }

@@ -826,3 +826,11 @@
 "Hide Queue" = "Sırayı Gizle";
 "Scroll Queue" = "Sırayı Kaydır";
 "Scroll Lyrics" = "Şarkı Sözlerini Kaydır";
+"Text Size" = "Metin Boyutu";
+"Song Lists" = "Şarkı Listeleri";
+"Search Results" = "Arama Sonuçları";
+"Sidebar" = "Kenar Çubuğu";
+"Queue and Lyrics" = "Sıra ve Şarkı Sözleri";
+"Standard" = "Standart";
+"Largest" = "En Büyük";
+"In the Winamp themes, the playlist and lyrics next to the library use the theme’s own font at Standard and the system font at other sizes." = "Winamp temalarında kitaplığın yanındaki çalma listesi ve şarkı sözleri, Standart boyutta temanın yazı tipini, diğer boyutlarda sistem yazı tipini kullanır.";

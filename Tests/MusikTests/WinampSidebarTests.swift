@@ -57,6 +57,25 @@ struct WinampSidebarTests {
         #expect(await scene.showsRows(9))
     }
 
+    @Test("Rows and headers grow with the text size, on top of the system's sidebar size", arguments: [true, false])
+    func textSize(isSkinned: Bool) async throws {
+        let sizes = SettingsManager.shared.textSizes
+        defer { SettingsManager.shared.textSizes = sizes }
+        for (rowSize, row) in [(SidebarRowSize.medium, isSkinned ? 20.0 : 28), (.large, isSkinned ? 26.0 : 34)] {
+            SettingsManager.shared.textSizes = TextSizes(songLists: .largest, searchResults: .largest, queueAndLyrics: .largest)
+            let scene = try await SidebarScene(isSkinned: isSkinned, rowSize: rowSize)
+            defer { scene.close() }
+            #expect(await scene.showsRows(16))
+            let spacing = scene.height(ofRow: 1) - row
+            let header = scene.height(ofRow: 3)
+            #expect((0 ... 10).contains(spacing))
+            SettingsManager.shared.textSizes.sidebar = .largest
+            #expect(await scene.settles { scene.height(ofRow: 1) == row * 1.5 + spacing })
+            #expect(await scene.settles { scene.height(ofRow: 3) > header * 1.3 })
+            #expect(await scene.showsRows(16))
+        }
+    }
+
     @Test("Default keeps the standard sidebar, with the same rows")
     func stock() async throws {
         let stock = try await SidebarScene(isSkinned: false)
@@ -123,7 +142,7 @@ private struct SidebarScene {
     private let window: NSWindow
     private let host: NSView
 
-    init(isSignedIn: Bool = true, isSkinned: Bool = true) async throws {
+    init(isSignedIn: Bool = true, isSkinned: Bool = true, rowSize: SidebarRowSize = .medium) async throws {
         SettingsManager.shared.collapsedSidebarSections = []
         let client = MockYTMusicClient()
         let auth = AuthService(webKitManager: MockWebKitManager())
@@ -136,6 +155,7 @@ private struct SidebarScene {
         let skin = isSkinned ? try await SkinFixture.bundled() : nil
         let root = SidebarHost(state: self.state, client: client)
             .environment(\.winampSkin, skin)
+            .environment(\.sidebarRowSize, rowSize)
             .environment(auth)
             .environment(AccountService(ytMusicClient: client, authService: auth))
             .environment(self.harness.player)
@@ -163,6 +183,17 @@ private struct SidebarScene {
         self.window.close()
         self.harness.tearDown()
         SettingsManager.shared.collapsedSidebarSections = self.collapsed
+    }
+
+    func height(ofRow row: Int) -> CGFloat {
+        self.table?.rect(ofRow: row).height ?? 0
+    }
+
+    func settles(_ condition: @escaping @MainActor () -> Bool) async -> Bool {
+        await eventually {
+            self.host.layoutSubtreeIfNeeded()
+            return condition()
+        }
     }
 
     func showsRows(_ count: Int) async -> Bool {

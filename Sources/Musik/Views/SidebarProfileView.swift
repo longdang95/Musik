@@ -176,12 +176,13 @@ private struct SidebarProfileLabel<Avatar: View>: View {
     @ViewBuilder let avatar: (CGFloat) -> Avatar
 
     @Environment(\.sidebarRowSize) private var rowSize
+    @Environment(\.textMetrics) private var textMetrics
     @Environment(\.winampSkin) private var skin
     @State private var isHovering = false
 
     var body: some View {
-        let metrics = SidebarMetrics(self.rowSize)
-        let subtitleSize = max(metrics.textSize - 2, 10)
+        let metrics = SidebarMetrics(self.rowSize, self.textMetrics)
+        let subtitleSize = max(metrics.textSize - self.textMetrics.points(2), self.textMetrics.points(10))
         let avatarSize = metrics.textSize + subtitleSize + 7
         HStack(spacing: 10) {
             self.avatar(avatarSize)
@@ -202,7 +203,7 @@ private struct SidebarProfileLabel<Avatar: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if self.showsSwitcher {
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 10, weight: .medium))
+                    .font(self.textMetrics.font(10, weight: .medium))
                     .foregroundStyle(self.isHovering ? .artworkPrimary : .artworkTertiary)
                     .accessibilityHidden(true)
             }

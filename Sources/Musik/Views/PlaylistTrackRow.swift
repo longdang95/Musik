@@ -16,6 +16,7 @@ struct PlaylistTrackRow<Menu: View>: View {
     @Environment(PlayerService.self) private var playerService
     @Environment(\.deepColorTheme) private var theme
     @Environment(\.songTable) private var table
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
         self.rowContent
@@ -58,12 +59,13 @@ struct PlaylistTrackRow<Menu: View>: View {
         HStack(spacing: 12) {
             self.indexColumn
             if !self.isAlbum {
-                CachedAsyncImage(url: self.track.thumbnailURL, targetSize: CGSize(width: 40, height: 40)) { image in
+                let side = self.metrics.scaled(40)
+                CachedAsyncImage(url: self.track.thumbnailURL, targetSize: CGSize(width: side, height: side)) { image in
                     image.resizable().scaledToFill()
                 } placeholder: {
                     Rectangle().fill(.quaternary)
                 }
-                .frame(width: 40, height: 40)
+                .frame(width: side, height: side)
                 .clipShape(.rect(cornerRadius: 4))
                 .allowsHitTesting(false)
             }
@@ -72,9 +74,9 @@ struct PlaylistTrackRow<Menu: View>: View {
                 .disabled(!self.track.isPlayable)
                 .allowsHitTesting(self.allowsLikeActions && self.track.isPlayable)
             Text(self.track.durationDisplay)
-                .font(.system(size: 12))
+                .font(self.metrics.font(12))
                 .foregroundStyle(.artworkSecondary)
-                .frame(width: 45, alignment: .trailing)
+                .frame(width: self.metrics.scaled(45), alignment: .trailing)
                 .allowsHitTesting(false)
         }
         .padding(.vertical, self.isAlbum ? 6 : 8)
@@ -85,14 +87,14 @@ struct PlaylistTrackRow<Menu: View>: View {
     private var indexColumn: some View {
         Group {
             if self.playerService.currentTrack?.videoId == self.track.videoId {
-                NowPlayingIndicator(isPlaying: self.playerService.isPlaying, size: 14)
+                NowPlayingIndicator(isPlaying: self.playerService.isPlaying, size: self.metrics.scaled(14))
             } else {
                 Text("\(self.index + 1)")
-                    .font(.system(size: 14))
+                    .font(self.metrics.font(14))
                     .foregroundStyle(.artworkSecondary)
             }
         }
-        .frame(width: 28, alignment: .trailing)
+        .frame(width: self.metrics.scaled(28), alignment: .trailing)
         .allowsHitTesting(false)
     }
 
@@ -100,7 +102,7 @@ struct PlaylistTrackRow<Menu: View>: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Text(self.track.title)
-                    .font(.system(size: 14))
+                    .font(self.metrics.font(14))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .accessibilityHidden(true)
@@ -123,7 +125,7 @@ struct PlaylistTrackRow<Menu: View>: View {
                 self.artistLinksView
             } else {
                 Text(subtitle)
-                    .font(.system(size: 12))
+                    .font(self.metrics.font(12))
                     .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
                     .lineLimit(1)
                     .allowsHitTesting(false)
@@ -160,11 +162,11 @@ struct PlaylistTrackRow<Menu: View>: View {
                         HoverUnderlineNavigationLink(
                             value: artist,
                             title: artist.name,
-                            font: .system(size: 12)
+                            font: self.metrics.font(12)
                         )
                     } else {
                         Text(artist.name)
-                            .font(.system(size: 12))
+                            .font(self.metrics.font(12))
                             .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
                             .lineLimit(1)
                             .allowsHitTesting(false)
@@ -174,7 +176,7 @@ struct PlaylistTrackRow<Menu: View>: View {
 
                 if index < artists.count - 1 {
                     Text(verbatim: ", ")
-                        .font(.system(size: 12))
+                        .font(self.metrics.font(12))
                         .foregroundStyle(.songTable(\.secondaryText, else: .artworkSecondary))
                         .lineLimit(1)
                         .allowsHitTesting(false)

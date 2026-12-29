@@ -85,6 +85,10 @@ final class WinampPlayer: WinampPointerModel {
         }
     }
 
+    var textMetrics: WinampTextMetrics {
+        self.place == .mainWindow ? WinampTextMetrics(self.themes.settings.textSizes.queueAndLyrics) : .standard
+    }
+
     func showList() {
         self.layout.showList()
     }

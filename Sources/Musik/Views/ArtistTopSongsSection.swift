@@ -20,11 +20,12 @@ struct ArtistTopSongsSection: View {
                             self.play(song, displayedIndex: index, displayed: songs)
                         }
                         if index < songs.count - 1 {
-                            SongRowDivider(inset: 44)
+                            SongRowDivider(inset: 4, content: 40)
                         }
                     }
                 }
             }
+            .textSize(\.songLists)
         }
     }
 

@@ -102,7 +102,8 @@ final class WinampPlaylistPointerView: WinampPointerView {
     }
 
     override func scrollWheel(with event: NSEvent) {
-        let unit = event.hasPreciseScrollingDeltas ? 1 / self.scale : WinampPlaylistRow.height
-        self.playlist?.scroll(by: -event.scrollingDeltaY * unit)
+        guard let playlist else { return }
+        let unit = event.hasPreciseScrollingDeltas ? 1 / self.scale : playlist.metrics.rowHeight
+        playlist.scroll(by: -event.scrollingDeltaY * unit)
     }
 }

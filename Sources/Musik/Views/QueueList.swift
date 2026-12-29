@@ -4,21 +4,30 @@ struct QueueList: View {
     let isEditable: Bool
 
     @Environment(PlayerService.self) private var playerService
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
         if self.playerService.queue.isEmpty {
             self.emptyState
         } else {
-            List {
-                ForEach(Array(self.playerService.queueEntries.enumerated()), id: \.element.id) { index, entry in
-                    self.row(entry, index: index, isCurrent: index == self.playerService.activePlaybackQueueIndex)
+            ScrollViewReader { proxy in
+                self.list.onChange(of: self.metrics) {
+                    self.playerService.queueEntryIDOwningCurrentPlayback.map { proxy.scrollTo($0, anchor: .center) }
                 }
-                .onMove(perform: self.moveAction)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .accessibilityIdentifier(AccessibilityID.Queue.scrollView)
         }
+    }
+
+    private var list: some View {
+        List {
+            ForEach(Array(self.playerService.queueEntries.enumerated()), id: \.element.id) { index, entry in
+                self.row(entry, index: index, isCurrent: index == self.playerService.activePlaybackQueueIndex)
+            }
+            .onMove(perform: self.moveAction)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .accessibilityIdentifier(AccessibilityID.Queue.scrollView)
     }
 
     private var actions: QueueActions {
@@ -54,10 +63,10 @@ struct QueueList: View {
                 .font(.system(size: 40))
                 .foregroundStyle(.artworkTertiary)
             Text(String(localized: "No Queue"))
-                .font(.headline)
+                .font(self.metrics.font(.headline))
                 .foregroundStyle(.artworkSecondary)
             Text(String(localized: "Play songs from a playlist or album to build your queue."))
-                .font(.subheadline)
+                .font(self.metrics.font(.subheadline))
                 .foregroundStyle(.artworkTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)

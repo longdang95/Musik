@@ -218,6 +218,7 @@ struct MainWindow: View {
                     }
                 }
                 .foregroundStyle(.skinPrimary)
+                .textSize(\.queueAndLyrics)
                 .frame(maxHeight: .infinity)
                 .padding(.top, 12)
                 .padding(.bottom, 76)

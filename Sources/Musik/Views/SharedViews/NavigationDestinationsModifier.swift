@@ -6,11 +6,14 @@ struct PlaylistDetailScreen: View {
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
 
     var body: some View {
-        if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
-            PlaylistDetailView(playlist: self.playlist, viewModel: self.viewModel)
-        } else {
-            SimplePlaylistDetailView(playlist: self.playlist, viewModel: self.viewModel)
+        Group {
+            if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
+                PlaylistDetailView(playlist: self.playlist, viewModel: self.viewModel)
+            } else {
+                SimplePlaylistDetailView(playlist: self.playlist, viewModel: self.viewModel)
+            }
         }
+        .textSize(\.songLists)
     }
 }
 

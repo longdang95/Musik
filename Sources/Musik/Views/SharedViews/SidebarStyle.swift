@@ -9,13 +9,19 @@ struct SidebarMetrics {
     let iconWidth: CGFloat
     let iconSize: CGFloat
     let textSize: CGFloat
+}
 
-    init(_ size: SidebarRowSize) {
-        (self.rowHeight, self.iconWidth, self.iconSize, self.textSize) = switch size {
-        case .small: (24, 18, 12, 11)
-        case .large: (34, 24, 17, 15)
-        default: (28, 20, 14, 13)
+extension SidebarMetrics {
+    init(_ size: SidebarRowSize, _ text: TextMetrics = .standard) {
+        let standard = switch size {
+        case .small: SidebarMetrics(rowHeight: 24, iconWidth: 18, iconSize: 12, textSize: 11)
+        case .large: SidebarMetrics(rowHeight: 34, iconWidth: 24, iconSize: 17, textSize: 15)
+        default: SidebarMetrics(rowHeight: 28, iconWidth: 20, iconSize: 14, textSize: 13)
         }
+        self.init(
+            rowHeight: text.scaled(standard.rowHeight), iconWidth: text.scaled(standard.iconWidth),
+            iconSize: text.points(standard.iconSize), textSize: text.points(standard.textSize)
+        )
     }
 }
 

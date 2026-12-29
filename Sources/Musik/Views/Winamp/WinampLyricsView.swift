@@ -24,11 +24,12 @@ private struct WinampLyricsLines: View {
 
     var body: some View {
         let current = self.lyrics.currentLine
+        let metrics = self.lyrics.metrics
         let top = (self.lyrics.top * self.scale).rounded()
         ZStack(alignment: .topLeading) {
             Color.clear
             ForEach(self.lyrics.visibleLines) { line in
-                WinampLyricsLineView(line: line, isCurrent: line.id == current, skin: self.skin, scale: self.scale)
+                WinampLyricsLineView(line: line, isCurrent: line.id == current, skin: self.skin, metrics: metrics, scale: self.scale)
                     .offset(y: line.top * self.scale + top)
             }
         }
@@ -47,6 +48,7 @@ private struct WinampLyricsLineView: View {
     let line: WinampLyricsLayout.Line
     let isCurrent: Bool
     let skin: WinampSkin
+    let metrics: WinampTextMetrics
     let scale: CGFloat
 
     var body: some View {
@@ -57,10 +59,10 @@ private struct WinampLyricsLineView: View {
             self.isCurrent ? Color(cgColor: background.cgColor) : .clear
             ForEach(self.line.rows) { row in
                 WinampText(lettering: row.lettering(color: colors.text, background: background), scale: self.scale)
-                    .frame(width: row.width * self.scale, height: WinampLyricsLayout.rowHeight * self.scale)
+                    .frame(width: row.width * self.scale, height: self.metrics.lyricsRowHeight * self.scale)
                     .offset(
                         x: ((width - row.width) / 2).rounded() * self.scale,
-                        y: (CGFloat(row.id) * WinampLyricsLayout.rowHeight + WinampLyricsLayout.lineGap / 2) * self.scale
+                        y: (CGFloat(row.id) * self.metrics.lyricsRowHeight + self.metrics.lineGap / 2) * self.scale
                     )
             }
         }

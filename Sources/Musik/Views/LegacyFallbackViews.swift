@@ -59,6 +59,7 @@ struct SimplePlaylistDetailView: View {
                             }
                             self.loadingMore
                         }
+                        .scrollTargetLayout()
                     }
                     .padding([.horizontal, .top], 20)
                     .padding(.bottom, 100)
@@ -69,6 +70,7 @@ struct SimplePlaylistDetailView: View {
             .deepColorText()
         }
         .winampScrollBar()
+        .keepsRowsInView { Array(detail.tracks.indices) } playing: { detail.tracks.playingIndex(in: self.playerService) }
     }
 
     private func table(_ detail: PlaylistDetail) -> some View {
@@ -81,6 +83,7 @@ struct SimplePlaylistDetailView: View {
             }
             self.loadingMore.frame(maxWidth: .infinity)
         }
+        .scrollTargetLayout()
         .padding(.bottom, 12)
     }
 
@@ -129,7 +132,7 @@ struct SimplePlaylistDetailView: View {
                 self.play(index, in: tracks)
             } label: {
                 SongTableLabel(song: track, number: index + 1, like: like, artist: artist) {
-                    Self.standardLabel(track, index: index).opacity(track.isPlayable ? 1 : 0.5)
+                    SimplePlaylistRowLabel(track: track, index: index).opacity(track.isPlayable ? 1 : 0.5)
                 }
             }
             .buttonStyle(.plain)
@@ -149,33 +152,43 @@ struct SimplePlaylistDetailView: View {
         .onAppear { self.viewModel.loadMoreIfNeeded(appearingAt: index, of: tracks.count) }
     }
 
-    private static func standardLabel(_ track: Song, index: Int) -> some View {
-        HStack(spacing: 12) {
-            Text("\(index + 1)").font(.callout.monospacedDigit()).foregroundStyle(.artworkSecondary).frame(width: 28, alignment: .trailing)
-            Self.artwork(track.thumbnailURL, size: 36, radius: 4)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(track.title).lineLimit(1)
-                Text(track.artistsDisplay).font(.caption).foregroundStyle(.artworkSecondary).lineLimit(1)
-            }
-            Spacer()
-            if track.duration != nil {
-                Text(track.durationDisplay).font(.caption.monospacedDigit()).foregroundStyle(.artworkSecondary)
-            }
-        }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 8)
-    }
-
     private func play(_ index: Int, in tracks: [Song]) {
         guard tracks.indices.contains(index), tracks[index].isPlayable else { return }
         let start = tracks[...index].filter(\.isPlayable).count - 1
         Task { await self.playerService.playQueue(tracks.filter(\.isPlayable), startingAt: start) }
     }
 
-    private static func artwork(_ url: URL?, size: CGFloat, radius: CGFloat) -> some View {
+    fileprivate static func artwork(_ url: URL?, size: CGFloat, radius: CGFloat) -> some View {
         AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
             .frame(width: size, height: size)
             .artworkShape(cornerRadius: radius)
+    }
+}
+
+private struct SimplePlaylistRowLabel: View {
+    let track: Song
+    let index: Int
+    @Environment(\.textMetrics) private var metrics
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text("\(self.index + 1)")
+                .font(self.metrics.font(.callout).monospacedDigit())
+                .foregroundStyle(.artworkSecondary)
+                .frame(width: self.metrics.scaled(28), alignment: .trailing)
+            SimplePlaylistDetailView.artwork(self.track.thumbnailURL, size: self.metrics.scaled(36), radius: 4)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(self.track.title).lineLimit(1)
+                Text(self.track.artistsDisplay).font(self.metrics.font(.caption)).foregroundStyle(.artworkSecondary).lineLimit(1)
+            }
+            Spacer()
+            if self.track.duration != nil {
+                Text(self.track.durationDisplay).font(self.metrics.font(.caption).monospacedDigit()).foregroundStyle(.artworkSecondary)
+            }
+        }
+        .font(self.metrics.font(.body))
+        .padding(.vertical, 6)
+        .padding(.horizontal, 8)
     }
 }
 
@@ -192,6 +205,7 @@ private extension LoadingState {
 struct SimpleLyricsView: View {
     @Environment(PlayerService.self) private var playerService
     @Environment(SyncedLyricsService.self) private var syncedLyricsService
+    @Environment(\.textMetrics) private var metrics
 
     let client: any YTMusicClientProtocol
     var showsHeader = true
@@ -207,7 +221,7 @@ struct SimpleLyricsView: View {
                 }
                 self.content.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(width: self.preferredWidth)
+            .frame(width: self.preferredWidth.map(self.metrics.panelWidth))
             .compatGlass(interactive: true, in: .rect(cornerRadius: 20), isEnabled: self.showsPanel)
         }
         .looksUpLyrics(client: self.client)
@@ -218,11 +232,11 @@ struct SimpleLyricsView: View {
     @ViewBuilder
     private var content: some View {
         if self.playerService.currentTrack == nil {
-            Self.message("play.circle", String(localized: "No Song Playing"), String(localized: "Play a song to view its lyrics here."))
+            self.message("play.circle", String(localized: "No Song Playing"), String(localized: "Play a song to view its lyrics here."))
         } else if self.syncedLyricsService.isLoading(for: self.playerService.currentTrack) {
             VStack(spacing: 16) {
                 ProgressView().frame(width: 20, height: 20)
-                Text(String(localized: "Loading lyrics...")).font(.subheadline).foregroundStyle(.artworkSecondary)
+                Text(String(localized: "Loading lyrics...")).font(self.metrics.font(.subheadline)).foregroundStyle(.artworkSecondary)
             }
         } else {
             switch self.syncedLyricsService.currentLyrics {
@@ -235,31 +249,31 @@ struct SimpleLyricsView: View {
                     Task { await self.playerService.seek(to: Double(timeMs) / 1000.0) }
                 }
             case let .plain(plain):
-                Self.plainLyrics(plain)
+                self.plainLyrics(plain)
             case .unavailable:
-                Self.message("music.note", String(localized: "No Lyrics Available"), String(localized: "There aren't any lyrics available for this song."))
+                self.message("music.note", String(localized: "No Lyrics Available"), String(localized: "There aren't any lyrics available for this song."))
             }
         }
     }
 
-    private static func plainLyrics(_ lyrics: Lyrics) -> some View {
+    private func plainLyrics(_ lyrics: Lyrics) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(lyrics.text).font(.system(size: 15, weight: .medium)).lineSpacing(8).textSelection(.enabled).padding(.vertical, 20)
+                Text(lyrics.text).font(self.metrics.font(15, weight: .medium)).lineSpacing(8).textSelection(.enabled).padding(.vertical, 20)
                 if let source = lyrics.source {
                     Divider()
-                    Text(source).font(.caption).foregroundStyle(.artworkTertiary).padding(.vertical, 12)
+                    Text(source).font(self.metrics.font(.caption)).foregroundStyle(.artworkTertiary).padding(.vertical, 12)
                 }
             }
             .padding(.horizontal, 16)
         }
     }
 
-    private static func message(_ icon: String, _ title: String, _ detail: String) -> some View {
+    private func message(_ icon: String, _ title: String, _ detail: String) -> some View {
         VStack(spacing: 12) {
             Image(systemName: icon).font(.system(size: 40)).foregroundStyle(.artworkTertiary)
-            Text(title).font(.headline).foregroundStyle(.artworkSecondary)
-            Text(detail).font(.subheadline).foregroundStyle(.artworkTertiary).multilineTextAlignment(.center).padding(.horizontal, 24)
+            Text(title).font(self.metrics.font(.headline)).foregroundStyle(.artworkSecondary)
+            Text(detail).font(self.metrics.font(.subheadline)).foregroundStyle(.artworkTertiary).multilineTextAlignment(.center).padding(.horizontal, 24)
         }
     }
 }

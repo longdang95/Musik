@@ -35,9 +35,9 @@ struct SongTableColumns: Hashable {
         )
     }
 
-    func widths(in width: CGFloat) -> [CGFloat] {
+    func widths(in width: CGFloat, metrics: TextMetrics = .standard) -> [CGFloat] {
         let shares = self.columns.map(Self.share)
-        let fixed = self.columns.map { $0 == .number ? self.numberWidth : $0 == .time ? Self.timeWidth : 0 }
+        let fixed = self.columns.map { metrics.scaled($0 == .number ? self.numberWidth : $0 == .time ? Self.timeWidth : 0) }
         let flexible = max(0, width - fixed.reduce(0, +))
         let total = shares.reduce(0, +)
         var used: CGFloat = 0

@@ -11,13 +11,17 @@ struct WinampLyricsSource {
 final class WinampLyrics {
     struct Focus: Equatable {
         let line: Int?
+        let metrics: WinampTextMetrics
         let scale: CGFloat
         let isRomanized: Bool
     }
 
     private struct Position {
         let content: WinampLyricsContent
+        let metrics: WinampTextMetrics
         let offset: CGFloat
+        let line: Int
+        let lineFraction: CGFloat
     }
 
     @ObservationIgnored private let winamp: WinampPlayer
@@ -53,7 +57,8 @@ final class WinampLyrics {
 
     var layout: WinampLyricsLayout {
         let source = WinampLyricsLayout.Source(
-            content: self.content, font: self.winamp.themes.activeSkin?.font, scale: self.winamp.layout.scale, isRomanized: self.isRomanized
+            content: self.content, font: self.winamp.themes.activeSkin?.font, metrics: self.metrics,
+            scale: self.winamp.layout.scale, isRomanized: self.isRomanized
         )
         if let cachedLayout, cachedLayout.source == source {
             return cachedLayout
@@ -61,6 +66,10 @@ final class WinampLyrics {
         let layout = WinampLyricsLayout(source)
         self.cachedLayout = layout
         return layout
+    }
+
+    var metrics: WinampTextMetrics {
+        self.winamp.textMetrics
     }
 
     var currentLine: Int? {
@@ -71,7 +80,7 @@ final class WinampLyrics {
     }
 
     var focus: Focus {
-        Focus(line: self.currentLine, scale: self.winamp.layout.scale, isRomanized: self.isRomanized)
+        Focus(line: self.currentLine, metrics: self.metrics, scale: self.winamp.layout.scale, isRomanized: self.isRomanized)
     }
 
     var visibleLines: [WinampLyricsLayout.Line] {
@@ -102,7 +111,7 @@ final class WinampLyrics {
     var scrollControl: WinampControl {
         let maximum = self.maximumOffset
         let value = maximum > 0 ? self.offset / maximum : 0
-        let page = self.frame.height - WinampLyricsLayout.rowHeight
+        let page = self.frame.height - self.metrics.lyricsRowHeight
         return self.winamp.layout.scroller(
             label: String(localized: "Scroll Lyrics"), text: maximum > 0 ? "\(Int((value * 100).rounded()))%" : nil,
             value: value, step: maximum > 0 ? page / maximum : 0
@@ -128,7 +137,10 @@ final class WinampLyrics {
 
     private var offset: CGFloat {
         guard let position, position.content == self.content else { return 0 }
-        return min(position.offset, self.maximumOffset)
+        guard position.metrics != self.metrics, let line = self.layout.lines[safe: position.line] else {
+            return min(position.offset, self.maximumOffset)
+        }
+        return min((line.top + position.lineFraction * line.height).rounded(), self.maximumOffset)
     }
 
     private var maximumOffset: CGFloat {
@@ -138,6 +150,10 @@ final class WinampLyrics {
     private func scroll(to offset: CGFloat) {
         let offset = min(max(offset, 0), self.maximumOffset)
         guard offset != self.offset else { return }
-        self.position = Position(content: self.content, offset: offset)
+        let line = self.layout.lines.last { $0.top <= offset }
+        self.position = Position(
+            content: self.content, metrics: self.metrics, offset: offset, line: line?.id ?? 0,
+            lineFraction: line.map { (offset - $0.top) / $0.height } ?? 0
+        )
     }
 }

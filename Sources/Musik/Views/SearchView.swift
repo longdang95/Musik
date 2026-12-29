@@ -21,7 +21,7 @@ struct SearchView: View {
                 SearchBar(viewModel: self.viewModel, isFocused: self.$isSearchFieldFocused)
                     .zIndex(1)
                 ArtworkDivider()
-                self.content(navigate: navigate)
+                self.content(navigate: navigate).textSize(\.searchResults)
             }
         }
         .onAppear { self.isSearchFieldFocused = self.skin == nil }
@@ -85,10 +85,14 @@ struct SearchView: View {
                     self.loadMore
                 }
             }
+            .scrollTargetLayout()
             .padding(.vertical, self.skin == nil || songs.isEmpty ? 8 : 0)
         }
         .topFade(style: .themeOnly)
         .winampScrollBar()
+        .keepsRowsInView { items.map(\.id) } playing: {
+            items.first { $0.song?.videoId == self.playerService.currentTrack?.videoId && $0.song != nil }?.id
+        }
     }
 
     private func rows(_ items: [SearchResultItem], navigate: @escaping ContextMenuNavigate) -> some View {
@@ -96,7 +100,7 @@ struct SearchView: View {
             SearchResultRow(item: item, index: index, client: self.viewModel.client, navigate: navigate) {
                 self.open(item, navigate: navigate)
             }
-            SongRowDivider(inset: 72)
+            SongRowDivider(inset: 24, content: 48)
         }
     }
 

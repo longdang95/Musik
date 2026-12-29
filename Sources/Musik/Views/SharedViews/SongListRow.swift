@@ -24,6 +24,7 @@ struct SongListRow: View {
     let client: any YTMusicClientProtocol
     let play: () -> Void
     @Environment(AuthService.self) private var authService
+    @Environment(\.textMetrics) private var metrics
 
     var body: some View {
         HoverObservingRow { isHovered in
@@ -41,7 +42,7 @@ struct SongListRow: View {
 
     private func standardContent(like: LikeButton) -> some View {
         HStack(spacing: 12) {
-            SongThumbnailView(song: self.song, size: self.density.thumbnailSize, cornerRadius: 4)
+            SongThumbnailView(song: self.song, size: self.metrics.scaled(self.density.thumbnailSize), cornerRadius: 4)
             HStack(spacing: 6) {
                 Text(self.song.title)
                     .foregroundStyle(.primary)
@@ -51,23 +52,23 @@ struct SongListRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Self.column(self.song.artistsDisplay, width: 150)
-            Self.column(self.song.album?.title ?? "", width: self.density.albumWidth)
+            self.column(self.song.artistsDisplay, width: 150)
+            self.column(self.song.album?.title ?? "", width: self.density.albumWidth)
             like
             Text(self.song.durationDisplay)
-                .font(.system(size: 12))
+                .font(self.metrics.font(12))
                 .foregroundStyle(.artworkSecondary)
-                .frame(width: 50, alignment: .trailing)
+                .frame(width: self.metrics.scaled(50), alignment: .trailing)
         }
-        .font(.system(size: 14))
+        .font(self.metrics.font(14))
         .padding(.vertical, self.density.verticalPadding)
         .padding(.horizontal, 4)
     }
 
-    private static func column(_ text: String, width: CGFloat) -> some View {
+    private func column(_ text: String, width: CGFloat) -> some View {
         Text(text)
             .foregroundStyle(.artworkSecondary)
             .lineLimit(1)
-            .frame(width: width, alignment: .leading)
+            .column(width, self.metrics)
     }
 }

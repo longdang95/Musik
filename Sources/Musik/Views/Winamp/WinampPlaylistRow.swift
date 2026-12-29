@@ -1,7 +1,6 @@
 import Foundation
 
 struct WinampPlaylistRow: Identifiable, Equatable {
-    static let height: CGFloat = 13
     private static let maximumLength = 300
 
     let id: QueueEntry.ID
