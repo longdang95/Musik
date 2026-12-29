@@ -85,7 +85,7 @@ struct TextSizeFitTests {
             scene.player.showQueue = true
             await Self.expectGrowth(of: ["Up Next", "Clear"], in: scene, area: \.queueAndLyrics)
             scene.player.queueDisplayMode = .sidepanel
-            await Self.expectGrowth(of: ["Up Next", "Shuffle"], in: scene, area: \.queueAndLyrics)
+            await Self.expectGrowth(of: ["Up Next", "Clear Queue"], in: scene, area: \.queueAndLyrics)
             scene.player.queueDisplayMode = .popup
             scene.player.showQueue = false
             scene.player.showLyrics = true

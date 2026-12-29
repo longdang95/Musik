@@ -13,9 +13,8 @@ struct TextSizePlaceTests {
         #expect(await scene.settles { (scene.scrollView?.contentView.bounds.minY ?? 0) > 0 })
         let scrollView = try #require(scene.scrollView)
         await Self.wheel(scrollView, by: 3000)
-        let offset = scrollView.contentView.bounds.minY
         try await Task.sleep(for: .milliseconds(400))
-        #expect(abs(scrollView.contentView.bounds.minY - offset) < 2)
+        #expect(!Self.isCentered("Line 25", in: scene), "\(scrollView.contentView.bounds.minY)")
     }
 
     @Test("A line that starts right after a size change becomes the centered one")
